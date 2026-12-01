@@ -1,0 +1,93 @@
+# ---------------------------------------------------------------
+# Quiz monorepo .gitignore
+# Covers: backend/, frontend-player/, frontend-group-dashboard/,
+#         frontend-content-editor/, shared/, ui/, data/, supabase/
+# Rule: commit package-lock.json, .env.example, and everything in data/.
+# ---------------------------------------------------------------
+
+# Dependencies (every workspace shares the root node_modules, but keep
+# nested installs out too in case one is run from inside an app folder)
+node_modules/
+**/node_modules/
+
+# Lockfile is required for reproducible builds on Render and Vercel.
+# Do NOT ignore package-lock.json.
+
+# Build output
+dist/
+build/
+out/
+*.tsbuildinfo
+.vite/
+.cache/
+
+# Test and coverage output
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# ---------------------------------------------------------------
+# Secrets and environment. Never commit real values.
+# ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.local
+.env*.local
+
+# Keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+secrets/
+*.secret.json
+
+# Supabase CLI local state (migrations and seed are committed)
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+
+# Google OAuth client secret files, if downloaded as JSON
+client_secret*.json
+*client_secret*.json
+
+# ---------------------------------------------------------------
+# Logs and local debug output
+# ---------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+debug.log
+
+# ---------------------------------------------------------------
+# Hosting platform local state
+# ---------------------------------------------------------------
+.vercel/
+.render/
+
+# ---------------------------------------------------------------
+# Editor and OS files
+# ---------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+*.swo
+*~
+
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+
+# Kiro / local AI tool state is per-developer
+.kiro/local/
