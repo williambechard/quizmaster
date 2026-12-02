@@ -1,6 +1,6 @@
-# 005 Content Editor (DRAFT, not started)
+# 005 Content Editor
 
-Status: draft for review. Nothing in this plan has been implemented.
+Status: decisions confirmed (as recommended). Implemented and passing automated checks. Waiting on the migration, the Google provider setup, and the manual checks in step G.
 
 ## Goal
 Let editors manage quiz content in `frontend-content-editor` without a developer:
@@ -91,3 +91,26 @@ Out of scope:
 
 ## Done when
 Every step is checked, the decisions above are confirmed, the RLS and audit checks are recorded, and the plan is moved to `plan/completed/`.
+
+## Status
+Implemented:
+- A. Migration `20261203000000_editor_support.sql`: audit triggers on editors, question sets, and questions; a trigger that stops the last active admin from being removed; `claim_editor()` to link a signed-in user to their editor row; `current_editor_role()`; and `replace_questions()`, which replaces a set's questions in one transaction under the caller's permissions.
+- B. Shared: CSV parser and importer (same rules as the game, 1 MB and 500-row limits), row conversion, and tests (18 shared tests pass, including the content tests).
+- C. Sign-in with Google (PKCE), session check against `editors`, sign-out, and a sign-in screen for non-editors.
+- D. Set list with status and owner, new set, set editor (title, questions, type-specific fields, reorder, remove, validation with the game's schema, save, publish and unpublish).
+- E. CSV import with a preview, a row-level error list, a button that stays off while any row is wrong, and replacement of questions for sets the editor may change.
+- F. Editor list for admins, and a read-only results view.
+
+Deviations:
+1. Sets are not soft-deleted. Unpublish is the way to take a set out of play.
+2. The CSV `set_title` becomes the set title, and the short name is typed in the import screen. Re-importing with the same short name replaces that set's questions, if the editor may change it.
+3. There is no separate question-count view. The set list uses the question count that RLS already allows.
+4. Screen tests cover sign-in, the set list, the set editor's ownership rule, question fields, CSV import gating, and results. The editor list has no screen test yet.
+5. Audit rows for editor changes come from the database triggers. Sign-in linking (`claim_editor`) also writes an audit row when it links an editor to their account.
+
+Still to do (step G):
+- Apply the migration: `supabase db push`. It is a new file, `20261203000000_editor_support.sql`.
+- Add the first admin in the SQL editor: `insert into public.editors (email, role) values ('<your Google email>', 'admin');`
+- Set up the Google provider as in `13_deployment.md`, with the editor app's Vercel URL and localhost as redirect URLs.
+- RLS check with three accounts (anonymous, active editor, inactive editor), and the audit check.
+- Manual run: create a set by CSV, publish it, and confirm the backend loads it within a minute.

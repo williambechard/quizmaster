@@ -1,11 +1,25 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import copy from "@quiz/data/copy.config.json";
-import { App } from "./App";
+import { MemoryRouter } from "react-router";
+import { describe, expect, it, vi } from "vitest";
+import { AppRoutes } from "./routes";
 
-describe("App", () => {
-  it("renders the app title from the shared copy file", () => {
-    render(<App />);
-    expect(screen.getByRole("heading", { name: copy.app.title })).toBeInTheDocument();
+vi.mock("../hooks/useEditorSession", () => ({
+  useEditorSession: () => ({ status: "signed-out" }),
+}));
+
+vi.mock("../services/editorApi", () => ({
+  signInWithGoogle: vi.fn().mockResolvedValue(null),
+  claimEditorRole: vi.fn(),
+  signOut: vi.fn(),
+}));
+
+describe("editor app", () => {
+  it("shows the Google sign-in screen to signed-out visitors", () => {
+    render(
+      <MemoryRouter>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("button", { name: "Sign in with Google" })).toBeInTheDocument();
   });
 });

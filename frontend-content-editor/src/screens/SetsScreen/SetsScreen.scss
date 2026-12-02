@@ -1,0 +1,44 @@
+@use "tokens" as *;
+
+.sets-screen {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  padding: $space-6;
+
+  &__title {
+    margin: 0;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: $space-3;
+      text-align: left;
+      border-bottom: 1px solid $color-background;
+    }
+  }
+
+  &__new {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    max-width: 28rem;
+
+    input {
+      min-height: $size-touch-target;
+      padding: $space-2 $space-3;
+      font-size: $font-size-md;
+    }
+  }
+
+  &__error {
+    margin: 0;
+    color: $color-danger;
+  }
+}
