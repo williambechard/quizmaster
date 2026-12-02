@@ -1,6 +1,0 @@
-Complete plans 002 and 003; draft plan 004 (Supabase persistence)
-
-Plans 002 (realtime room flow) and 003 (rounds, scoring, bonuses) are
-complete. The developer ran full games locally with several browser
-windows. Plan 004 is a draft for review: question sets, games, results,
-and the join log move to Supabase, with a write queue for outages.
