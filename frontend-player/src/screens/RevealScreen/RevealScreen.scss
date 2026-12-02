@@ -1,0 +1,65 @@
+@use "tokens" as *;
+
+.reveal-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-4;
+  padding: $space-8 $space-4;
+  text-align: center;
+
+  &__progress,
+  &__next {
+    margin: 0;
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  &__verdict {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    margin: 0;
+
+    &[data-correct="yes"] {
+      color: $color-success;
+    }
+
+    &[data-correct="no"] {
+      color: $color-danger;
+    }
+  }
+
+  &__answer {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-medium;
+    margin: 0;
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: $space-3 $space-6;
+    margin: 0;
+
+    div {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dt {
+      font-size: $font-size-sm;
+      color: $color-text-secondary;
+    }
+
+    dd {
+      margin: 0;
+      font-size: $font-size-lg;
+      font-weight: $font-weight-bold;
+    }
+  }
+
+  &__team {
+    margin: 0;
+    font-size: $font-size-md;
+  }
+}

@@ -1,0 +1,471 @@
+// One running game: rounds, answers, reveals, streaks, team bonuses, and the final standing
+// (design/01_game_rules.md). Time comes from an injected clock and the server only moves
+// forward when tick() is called, so every rule can be tested with a fake clock.
+import type {
+  BonusAnnouncement,
+  BonusesConfig,
+  GameConfig,
+  GameEnded,
+  PlayerResult,
+  QuestionSet,
+  RevealView,
+  RoundView,
+  StandingRow,
+} from "@quiz/shared";
+import {
+  isWellFormed,
+  isCorrect,
+  scoreAnswer,
+  type AnswerValue,
+  type Question,
+} from "../../engine/scoring/scoreAnswer";
+import { multiplierFor, nextStreak } from "../../engine/scoring/streak";
+import {
+  comebackWinners,
+  fastestFingersWinners,
+  mostConfidentlyIncorrectWinners,
+  teamStreakQualifiers,
+  type AnswerRecord,
+} from "../../engine/bonuses/bonusRules";
+import { rankStandings } from "../../engine/bonuses/standings";
+
+export interface GameTeam {
+  id: number;
+  name: string;
+  colorToken: string;
+}
+
+export interface GamePlayer {
+  id: string;
+  teamId: number;
+}
+
+export interface GameOutput {
+  /** Sent to every client in the room. */
+  broadcast(name: string, payload: unknown): void;
+  /** Sent to one player's socket. */
+  toPlayer(playerId: string, name: string, payload: unknown): void;
+}
+
+export interface GameRecord {
+  roomCode: string;
+  endedAt: string;
+  standings: StandingRow[];
+  playerPoints: { playerId: string; teamId: number; points: number }[];
+}
+
+export interface ResultsWriter {
+  write(record: GameRecord): void;
+}
+
+export interface GameSessionDeps {
+  roomCode: string;
+  set: QuestionSet;
+  rounds: number;
+  timeLimitSeconds: number;
+  teams: GameTeam[];
+  players: GamePlayer[];
+  game: GameConfig;
+  bonuses: BonusesConfig;
+  rng: () => number;
+  now: () => number;
+  output: GameOutput;
+  results: ResultsWriter;
+  connectedPlayerIds: () => ReadonlySet<string>;
+}
+
+export type SubmitError =
+  "wrong_round" | "not_in_game" | "round_closed" | "invalid_answer" | "already_answered";
+
+export type SubmitResult = { ok: true } | { ok: false; error: SubmitError };
+
+export interface GameSession {
+  start(): void;
+  submit(playerId: string, roundNumber: number, value: AnswerValue): SubmitResult;
+  tick(): void;
+  /** Host "next": reveals the current question, or moves on from a reveal. */
+  advance(): void;
+  skipReveal(): void;
+  pause(): void;
+  resume(): void;
+  end(): void;
+  isEnded(): boolean;
+}
+
+interface Answer {
+  value: AnswerValue;
+  elapsedMs: number;
+}
+
+interface RoundRecord extends AnswerRecord {
+  roundNumber: number;
+}
+
+export function createGameSession(deps: GameSessionDeps): GameSession {
+  const { game, bonuses, output, rng, now } = deps;
+  const questions: Question[] = deps.set.questions.slice(0, deps.rounds);
+  const totalRounds = questions.length;
+  const teamById = new Map(deps.teams.map((team) => [team.id, team]));
+  const playerTeam = new Map(deps.players.map((player) => [player.id, player.teamId]));
+
+  let roundIndex = 0;
+  let phase: "question" | "reveal" | "ended" = "question";
+  let paused = false;
+  let pausedAt = 0;
+  let phaseEndsAt = 0;
+  let roundStartedAt = 0;
+  let answers = new Map<string, Answer>();
+  const history: RoundRecord[] = [];
+  const teamTotals = new Map<number, number>(deps.teams.map((team) => [team.id, 0]));
+  const playerTotals = new Map<string, number>(deps.players.map((player) => [player.id, 0]));
+  const streaks = new Map<string, number>();
+  let lastCheckpointRound = 0;
+
+  function currentQuestion(): Question {
+    const question = questions[roundIndex];
+    if (!question) {
+      throw new Error("no current question");
+    }
+    return question;
+  }
+
+  function limitMs(question: Question): number {
+    return (question.timeLimitSeconds ?? deps.timeLimitSeconds) * 1000;
+  }
+
+  function basePointsFor(question: Question): number {
+    return question.basePoints ?? game.questions.basePoints;
+  }
+
+  function teamScores(): { teamId: number; name: string; colorToken: string; total: number }[] {
+    return deps.teams.map((team) => ({
+      teamId: team.id,
+      name: team.name,
+      colorToken: team.colorToken,
+      total: teamTotals.get(team.id) ?? 0,
+    }));
+  }
+
+  function roundView(): RoundView {
+    const question = currentQuestion();
+    const options =
+      question.type === "multiple_choice"
+        ? question.options
+        : question.type === "true_false"
+          ? ["True", "False"]
+          : null;
+    return {
+      roundNumber: roundIndex + 1,
+      totalRounds,
+      kind: question.type,
+      text: question.text,
+      options,
+      timeLimitSeconds: limitMs(question) / 1000,
+      deadlineMs: phaseEndsAt,
+      serverNowMs: now(),
+      paused,
+    };
+  }
+
+  function startRound(): void {
+    phase = "question";
+    answers = new Map();
+    roundStartedAt = now();
+    phaseEndsAt = roundStartedAt + limitMs(currentQuestion());
+    output.broadcast("round:started", roundView());
+  }
+
+  function awardBonus(key: string, teamId: number, roundNumber: number): void {
+    const definition = bonuses.bonuses.find((bonus) => bonus.key === key);
+    const team = teamById.get(teamId);
+    if (!definition || !team) {
+      return;
+    }
+    teamTotals.set(teamId, (teamTotals.get(teamId) ?? 0) + definition.points);
+    const announcement: BonusAnnouncement = {
+      key,
+      title: definition.title,
+      teamId,
+      teamName: team.name,
+      points: definition.points,
+      roundNumber,
+    };
+    output.broadcast("bonus:announced", announcement);
+  }
+
+  function awardRandomBonuses(records: readonly AnswerRecord[], roundNumber: number): void {
+    for (const bonus of bonuses.bonuses.filter((candidate) => candidate.type === "random")) {
+      const probability = bonus.probability ?? 0;
+      if (bonus.key === "team-streak") {
+        for (const teamId of teamStreakQualifiers(records)) {
+          if (rng() < probability) {
+            awardBonus(bonus.key, teamId, roundNumber);
+          }
+        }
+      } else if (bonus.key === "lucky-draw" && deps.teams.length > 0 && rng() < probability) {
+        const index = Math.floor(rng() * deps.teams.length);
+        const picked = deps.teams[index];
+        if (picked) {
+          awardBonus(bonus.key, picked.id, roundNumber);
+        }
+      }
+    }
+  }
+
+  function awardCheckpointBonuses(roundNumber: number): void {
+    const window = history.filter((record) => record.roundNumber > lastCheckpointRound);
+    const comeback = comebackWinners(
+      [...teamTotals.entries()].map(([teamId, total]) => ({ teamId, total })),
+    );
+    const winners: Record<string, number[]> = {
+      "fastest-fingers": fastestFingersWinners(window),
+      "most-confidently-incorrect": mostConfidentlyIncorrectWinners(
+        window,
+        bonuses.bonuses.find((bonus) => bonus.key === "most-confidently-incorrect")
+          ?.confidenceWindowFraction ?? 1 / 3,
+      ),
+      comeback,
+    };
+    for (const bonus of bonuses.bonuses.filter((candidate) => candidate.type === "checkpoint")) {
+      for (const teamId of winners[bonus.key] ?? []) {
+        awardBonus(bonus.key, teamId, roundNumber);
+      }
+    }
+    lastCheckpointRound = roundNumber;
+  }
+
+  function reveal(): void {
+    const question = currentQuestion();
+    const roundNumber = roundIndex + 1;
+    const limit = limitMs(question);
+    const roundPoints = new Map<number, number>();
+    const records: RoundRecord[] = [];
+    const results: PlayerResult[] = [];
+
+    for (const player of deps.players) {
+      const answer = answers.get(player.id);
+      const preStreak = streaks.get(player.id) ?? 0;
+      const correctGuess = answer !== undefined && isCorrect(question, answer.value);
+      const streak = nextStreak(preStreak, correctGuess);
+      const multiplier = multiplierFor(streak, game.streaks.steps, game.streaks.maxMultiplier);
+      streaks.set(player.id, streak);
+
+      const score = answer
+        ? scoreAnswer({
+            question,
+            value: answer.value,
+            elapsedMs: answer.elapsedMs,
+            timeLimitMs: limit,
+            basePoints: basePointsFor(question),
+            speedBonusCap: game.questions.speedBonusCap,
+            multiplier,
+          })
+        : { correct: false, speedBonus: 0, points: 0 };
+
+      playerTotals.set(player.id, (playerTotals.get(player.id) ?? 0) + score.points);
+      teamTotals.set(player.teamId, (teamTotals.get(player.teamId) ?? 0) + score.points);
+      roundPoints.set(player.teamId, (roundPoints.get(player.teamId) ?? 0) + score.points);
+      records.push({
+        roundNumber,
+        playerId: player.id,
+        teamId: player.teamId,
+        answered: answer !== undefined,
+        correct: score.correct,
+        elapsedMs: answer?.elapsedMs ?? limit,
+        timeLimitMs: limit,
+      });
+      results.push({
+        roundNumber,
+        answered: answer !== undefined,
+        correct: score.correct,
+        points: score.points,
+        streak,
+        multiplier,
+        playerTotal: playerTotals.get(player.id) ?? 0,
+      });
+    }
+
+    history.push(...records);
+    awardRandomBonuses(records, roundNumber);
+
+    const checkpoint =
+      roundNumber % game.bonuses.checkpointIntervalRounds === 0 || roundNumber === totalRounds;
+    if (checkpoint) {
+      awardCheckpointBonuses(roundNumber);
+    }
+
+    const answerCounts = countAnswers(question);
+    const view: RevealView = {
+      roundNumber,
+      totalRounds,
+      correctAnswer: question.correctAnswer,
+      answerCounts,
+      teams: deps.teams.map((team) => ({
+        teamId: team.id,
+        name: team.name,
+        colorToken: team.colorToken,
+        roundPoints: roundPoints.get(team.id) ?? 0,
+        total: teamTotals.get(team.id) ?? 0,
+      })),
+      checkpoint,
+      standings: checkpoint ? rankStandings(teamScores()) : null,
+    };
+
+    phase = "reveal";
+    phaseEndsAt = now() + game.questions.revealSeconds * 1000;
+    output.broadcast("round:revealed", view);
+    deps.players.forEach((player, index) => {
+      const result = results[index];
+      if (result) {
+        output.toPlayer(player.id, "player:result", result);
+      }
+    });
+  }
+
+  function countAnswers(question: Question): Record<string, number> {
+    if (question.type === "numeric") {
+      const correct = [...answers.values()].filter((answer) =>
+        isCorrect(question, answer.value),
+      ).length;
+      return { correct, incorrect: answers.size - correct };
+    }
+    const options = question.type === "true_false" ? ["True", "False"] : question.options;
+    const counts: Record<string, number> = {};
+    for (const option of options) {
+      counts[option] = 0;
+    }
+    for (const answer of answers.values()) {
+      const key = String(answer.value);
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return counts;
+  }
+
+  function allConnectedAnswered(): boolean {
+    const connected = deps.connectedPlayerIds();
+    if (connected.size === 0) {
+      return false;
+    }
+    return [...connected].every((playerId) => answers.has(playerId));
+  }
+
+  function nextRound(): void {
+    if (roundIndex + 1 < totalRounds) {
+      roundIndex += 1;
+      startRound();
+    } else {
+      endGame();
+    }
+  }
+
+  function endGame(): void {
+    if (phase === "ended") {
+      return;
+    }
+    if (history.some((record) => record.roundNumber > lastCheckpointRound)) {
+      awardCheckpointBonuses(roundIndex + 1);
+    }
+    phase = "ended";
+    const standings = rankStandings(teamScores());
+    const ended: GameEnded = { roomCode: deps.roomCode, standings };
+    output.broadcast("game:ended", ended);
+    deps.results.write({
+      roomCode: deps.roomCode,
+      endedAt: new Date(now()).toISOString(),
+      standings,
+      playerPoints: deps.players.map((player) => ({
+        playerId: player.id,
+        teamId: player.teamId,
+        points: playerTotals.get(player.id) ?? 0,
+      })),
+    });
+  }
+
+  return {
+    start() {
+      roundIndex = 0;
+      startRound();
+    },
+
+    submit(playerId, roundNumber, value) {
+      if (phase !== "question") {
+        return { ok: false, error: "round_closed" };
+      }
+      if (roundNumber !== roundIndex + 1) {
+        return { ok: false, error: "wrong_round" };
+      }
+      if (!playerTeam.has(playerId)) {
+        return { ok: false, error: "not_in_game" };
+      }
+      if (paused || now() >= phaseEndsAt) {
+        return { ok: false, error: "round_closed" };
+      }
+      if (answers.has(playerId)) {
+        return { ok: false, error: "already_answered" };
+      }
+      if (!isWellFormed(currentQuestion(), value)) {
+        return { ok: false, error: "invalid_answer" };
+      }
+      answers.set(playerId, { value, elapsedMs: now() - roundStartedAt });
+      return { ok: true };
+    },
+
+    tick() {
+      if (phase === "ended" || paused) {
+        return;
+      }
+      if (phase === "question") {
+        if (now() >= phaseEndsAt || allConnectedAnswered()) {
+          reveal();
+        }
+      } else if (now() >= phaseEndsAt) {
+        nextRound();
+      }
+    },
+
+    advance() {
+      if (paused) {
+        return;
+      }
+      if (phase === "question") {
+        reveal();
+      } else if (phase === "reveal") {
+        nextRound();
+      }
+    },
+
+    skipReveal() {
+      if (phase === "reveal" && !paused) {
+        nextRound();
+      }
+    },
+
+    pause() {
+      if (phase === "ended" || paused) {
+        return;
+      }
+      paused = true;
+      pausedAt = now();
+      output.broadcast("round:started", roundView());
+    },
+
+    resume() {
+      if (!paused) {
+        return;
+      }
+      const pausedFor = now() - pausedAt;
+      roundStartedAt += pausedFor;
+      phaseEndsAt += pausedFor;
+      paused = false;
+      output.broadcast("round:started", roundView());
+    },
+
+    end() {
+      endGame();
+    },
+
+    isEnded() {
+      return phase === "ended";
+    },
+  };
+}

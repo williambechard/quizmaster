@@ -1,0 +1,48 @@
+@use "tokens" as *;
+
+.ui-question-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-6;
+  padding: $space-10;
+  text-align: center;
+
+  &__progress {
+    margin: 0;
+    font-size: $font-size-lg;
+    color: $color-text-secondary;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: $font-size-display;
+    font-weight: $font-weight-bold;
+    line-height: $line-height-tight;
+  }
+
+  &__timer {
+    margin: 0;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $color-brand-primary;
+  }
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: $space-4;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    font-size: $font-size-xl;
+
+    li {
+      padding: $space-6;
+      border-radius: $radius-lg;
+      background: $color-surface;
+      box-shadow: $shadow-sm;
+    }
+  }
+}

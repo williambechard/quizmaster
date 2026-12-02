@@ -1,4 +1,5 @@
-// Room state as sent to clients. Never contains tokens or token hashes.
+// Room and game state as sent to clients. Never contains tokens, token hashes, or
+// (before the reveal) correct answers.
 
 export type RoomPhase = "lobby" | "started" | "closed";
 
@@ -24,4 +25,73 @@ export interface RoomState {
   maxPlayers: number;
   teams: TeamView[];
   players: PlayerView[];
+}
+
+export type QuestionKind = "true_false" | "multiple_choice" | "numeric";
+
+/** The question as every audience sees it during the question phase. */
+export interface RoundView {
+  roundNumber: number;
+  totalRounds: number;
+  kind: QuestionKind;
+  text: string;
+  options: string[] | null;
+  timeLimitSeconds: number;
+  /** Server clock timestamps (ms since epoch). Clients use the offset to count down. */
+  deadlineMs: number;
+  serverNowMs: number;
+  paused: boolean;
+}
+
+export interface TeamRoundScore {
+  teamId: number;
+  name: string;
+  colorToken: string;
+  roundPoints: number;
+  total: number;
+}
+
+export interface StandingRow {
+  teamId: number;
+  name: string;
+  colorToken: string;
+  total: number;
+  rank: number;
+}
+
+/** Revealed to every audience at the end of a round. */
+export interface RevealView {
+  roundNumber: number;
+  totalRounds: number;
+  correctAnswer: string | number;
+  answerCounts: Record<string, number>;
+  teams: TeamRoundScore[];
+  checkpoint: boolean;
+  standings: StandingRow[] | null;
+}
+
+/** One bonus award. Players filter by teamId; the projector names the team. */
+export interface BonusAnnouncement {
+  key: string;
+  title: string;
+  teamId: number;
+  teamName: string;
+  points: number;
+  roundNumber: number;
+}
+
+/** Sent privately to each player when a round is revealed. */
+export interface PlayerResult {
+  roundNumber: number;
+  answered: boolean;
+  correct: boolean;
+  points: number;
+  streak: number;
+  multiplier: number;
+  playerTotal: number;
+}
+
+export interface GameEnded {
+  roomCode: string;
+  standings: StandingRow[];
 }

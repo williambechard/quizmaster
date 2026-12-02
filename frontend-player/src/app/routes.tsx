@@ -1,15 +1,51 @@
+import { useState } from "react";
 import { Route, Routes, useParams } from "react-router";
+import type { BonusAnnouncement } from "@quiz/shared";
+import { EndScreen } from "../screens/EndScreen/EndScreen";
 import { JoinScreen } from "../screens/JoinScreen/JoinScreen";
+import { QuestionScreen } from "../screens/QuestionScreen/QuestionScreen";
+import { RevealScreen } from "../screens/RevealScreen/RevealScreen";
 import { WaitingScreen } from "../screens/WaitingScreen/WaitingScreen";
+import { UIBonusBanner } from "../components/molecules/UIBonusBanner/UIBonusBanner";
 import { usePlayerSession } from "../hooks/usePlayerSession";
 
 function JoinRoute() {
   const { code = "" } = useParams();
   const session = usePlayerSession();
-  if (session.view.status === "waiting") {
-    return <WaitingScreen room={session.room} teamId={session.view.teamId} />;
+  const [dismissed, setDismissed] = useState<BonusAnnouncement | null>(null);
+  const teamId = session.view.status === "waiting" ? session.view.teamId : null;
+
+  let screen;
+  if (session.view.status !== "waiting") {
+    screen = <JoinScreen initialCode={code} onJoin={session.join} />;
+  } else if (session.ended) {
+    screen = (
+      <EndScreen
+        ended={session.ended}
+        teamId={teamId ?? 0}
+        playerTotal={session.result?.playerTotal ?? 0}
+      />
+    );
+  } else if (session.reveal) {
+    screen = <RevealScreen reveal={session.reveal} result={session.result} teamId={teamId ?? 0} />;
+  } else if (session.round) {
+    screen = <QuestionScreen round={session.round} onAnswer={session.answer} />;
+  } else {
+    screen = <WaitingScreen room={session.room} teamId={teamId ?? 0} />;
   }
-  return <JoinScreen initialCode={code} onJoin={session.join} />;
+
+  return (
+    <>
+      {screen}
+      {session.bonus && teamId !== null && session.bonus !== dismissed ? (
+        <UIBonusBanner
+          bonus={session.bonus}
+          teamId={teamId}
+          onDismiss={() => setDismissed(session.bonus)}
+        />
+      ) : null}
+    </>
+  );
 }
 
 export function AppRoutes() {

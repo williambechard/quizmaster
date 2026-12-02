@@ -1,7 +1,7 @@
 // Socket connection and session storage for the player app (design/04_realtime_protocol.md).
 // The player token is kept in sessionStorage: it survives a reload, not a closed tab
 // (plan 002, decision 2).
-import { CLIENT_EVENTS, type RoomState } from "@quiz/shared";
+import { CLIENT_EVENTS, SERVER_EVENTS, type RoomState } from "@quiz/shared";
 import { io, type Socket } from "socket.io-client";
 
 const SESSION_KEY = "quizmaster.player-session";
@@ -17,6 +17,8 @@ export type JoinResponse =
 
 export type ResumeResponse =
   { ok: true; roomCode: string; playerId: string; teamId: number } | { ok: false; error: string };
+
+export type AckResponse = { ok: true } | { ok: false; error: string };
 
 let socket: Socket | null = null;
 
@@ -62,12 +64,25 @@ export function resumeRoom(session: StoredSession): Promise<ResumeResponse> {
   return request<ResumeResponse>(CLIENT_EVENTS.sessionResume, session);
 }
 
+export function submitAnswer(
+  roomCode: string,
+  roundNumber: number,
+  answer: string | number,
+): Promise<AckResponse> {
+  return request<AckResponse>(CLIENT_EVENTS.answer, { roomCode, roundNumber, answer });
+}
+
+/** Subscribes to one server event. Returns an unsubscribe function. */
+export function onServerEvent<T>(name: string, handler: (payload: T) => void): () => void {
+  const socketInstance = getSocket();
+  const listener = (payload: T) => handler(payload);
+  socketInstance.on(name, listener);
+  return () => {
+    socketInstance.off(name, listener);
+  };
+}
+
 /** Subscribes to room state pushes. Returns an unsubscribe function. */
 export function onRoomState(handler: (state: RoomState) => void): () => void {
-  const socketInstance = getSocket();
-  const listener = (state: RoomState) => handler(state);
-  socketInstance.on("room:state", listener);
-  return () => {
-    socketInstance.off("room:state", listener);
-  };
+  return onServerEvent<RoomState>(SERVER_EVENTS.roomState, handler);
 }

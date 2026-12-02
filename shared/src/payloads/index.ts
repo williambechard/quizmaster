@@ -12,6 +12,16 @@ export const roomCodeSchema = z.string().trim().toUpperCase().regex(roomCodePatt
 export const createRoomBodySchema = z.strictObject({
   rounds: z.number().int().min(1).max(50),
   timeLimitSeconds: z.number().int().min(5).max(120),
+  setId: z
+    .string()
+    .regex(/^[a-z0-9-]{1,40}$/)
+    .default("sample-question-set"),
+});
+
+export const answerPayloadSchema = z.strictObject({
+  roomCode: roomCodeSchema,
+  roundNumber: z.number().int().min(1).max(50),
+  answer: z.union([z.string().min(1).max(100), z.number().finite()]),
 });
 
 export const joinPayloadSchema = z.strictObject({
@@ -64,6 +74,13 @@ export const ACK_ERRORS = [
   "already_started",
   "seat_not_found",
   "unauthorized",
+  "invalid_answer",
+  "wrong_round",
+  "round_closed",
+  "already_answered",
+  "not_in_game",
+  "unknown_question_set",
+  "not_running",
 ] as const;
 
 export type AckError = (typeof ACK_ERRORS)[number];

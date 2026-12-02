@@ -1,0 +1,40 @@
+@use "tokens" as *;
+
+.ui-reveal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  padding: $space-8;
+
+  &__answer {
+    margin: 0;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $color-success;
+  }
+
+  &__bars,
+  &__teams,
+  &__standings {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    font-size: $font-size-lg;
+  }
+
+  &__bar {
+    display: grid;
+    grid-template-columns: 12rem 1fr 3rem;
+    align-items: center;
+    gap: $space-4;
+  }
+
+  &__fill {
+    height: $space-4;
+    border-radius: $radius-pill;
+    background: $color-brand-primary;
+  }
+}

@@ -10,6 +10,8 @@ vi.mock("../services/roomSocket", () => ({
   joinRoom: vi.fn(),
   resumeRoom: vi.fn(),
   onRoomState: () => () => undefined,
+  onServerEvent: () => () => undefined,
+  submitAnswer: vi.fn(),
 }));
 
 describe("App", () => {

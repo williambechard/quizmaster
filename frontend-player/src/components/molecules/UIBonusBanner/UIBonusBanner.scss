@@ -1,0 +1,36 @@
+@use "tokens" as *;
+
+.ui-bonus-banner {
+  position: fixed;
+  inset: auto $space-4 $space-8;
+  z-index: $z-toast;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: $space-5;
+  border-radius: $radius-lg;
+  background: $color-brand-secondary;
+  color: $color-text-on-brand;
+  box-shadow: $shadow-md;
+  text-align: center;
+
+  &__title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    margin: 0;
+  }
+
+  &__detail {
+    margin: 0;
+    font-size: $font-size-sm;
+  }
+
+  &__close {
+    min-height: $size-touch-target;
+    border: none;
+    border-radius: $radius-pill;
+    background: $color-surface;
+    color: $color-text-primary;
+    font-weight: $font-weight-medium;
+  }
+}

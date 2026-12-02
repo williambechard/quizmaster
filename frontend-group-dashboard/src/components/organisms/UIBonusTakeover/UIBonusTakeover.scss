@@ -1,0 +1,32 @@
+@use "tokens" as *;
+
+.ui-bonus-takeover {
+  position: fixed;
+  inset: 0;
+  z-index: $z-modal;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $space-4;
+  background: $color-brand-secondary;
+  color: $color-text-on-brand;
+  text-align: center;
+
+  &__label {
+    margin: 0;
+    font-size: $font-size-lg;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $font-size-display;
+    font-weight: $font-weight-bold;
+  }
+
+  &__team {
+    margin: 0;
+    font-size: $font-size-xl;
+  }
+}

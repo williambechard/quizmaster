@@ -8,6 +8,7 @@ import type { RoomService } from "./services/rooms/roomService";
 import { isAllowedOrigin } from "./transport/http/middleware/cors";
 import { createHealthRouter } from "./transport/http/routes/health";
 import { createRoomsRouter } from "./transport/http/routes/rooms";
+import { createQuestionSetsRouter } from "./transport/http/routes/questionSets";
 
 export function createApp(env: Env, config: AppConfig, roomService: RoomService): Express {
   const app = express();
@@ -28,6 +29,7 @@ export function createApp(env: Env, config: AppConfig, roomService: RoomService)
   app.use(express.json({ limit: "100kb" }));
   app.use(createHealthRouter());
   app.use(createRoomsRouter(roomService));
+  app.use(createQuestionSetsRouter(config));
 
   return app;
 }

@@ -31,7 +31,12 @@ function setup() {
 }
 
 function createRoom(service: ReturnType<typeof setup>["service"], ip = "203.0.113.1") {
-  const result = service.createRoom({ clientIp: ip, rounds: 10, timeLimitSeconds: 20 });
+  const result = service.createRoom({
+    clientIp: ip,
+    rounds: 10,
+    timeLimitSeconds: 20,
+    setId: "sample-question-set",
+  });
   if (!result.ok) {
     throw new Error(`createRoom failed: ${result.error}`);
   }
@@ -58,7 +63,14 @@ describe("room creation", () => {
       }),
       now: () => 0,
     });
-    expect(disabled.createRoom({ clientIp: "1.1.1.1", rounds: 5, timeLimitSeconds: 20 })).toEqual({
+    expect(
+      disabled.createRoom({
+        clientIp: "1.1.1.1",
+        rounds: 5,
+        timeLimitSeconds: 20,
+        setId: "sample-question-set",
+      }),
+    ).toEqual({
       ok: false,
       error: "room_creation_disabled",
     });
@@ -72,7 +84,12 @@ describe("room creation", () => {
       createRoom(service, "198.51.100.7");
     }
     expect(
-      service.createRoom({ clientIp: "198.51.100.7", rounds: 5, timeLimitSeconds: 20 }),
+      service.createRoom({
+        clientIp: "198.51.100.7",
+        rounds: 5,
+        timeLimitSeconds: 20,
+        setId: "sample-question-set",
+      }),
     ).toEqual({
       ok: false,
       error: "rate_limited",

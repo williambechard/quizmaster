@@ -1,0 +1,11 @@
+Implement rounds, scoring, and bonuses (plan 003)
+
+Backend: question set loading, pure rules for scoring, streaks, team
+bonuses, and standings, a game session driven by an injected clock, a
+game service, and Socket.IO answer and host-control events. Answers stay
+hidden until the reveal (tested over Socket.IO). Room creation takes a
+question set ID, and GET /question-sets lists the loaded sets.
+
+Frontends: player question, reveal, bonus banner, and end screens;
+dashboard question set picker, projector question, reveal, bonus
+takeover, end panel, and host game controls.

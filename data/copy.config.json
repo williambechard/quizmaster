@@ -34,6 +34,35 @@
     "startButton": "Start game",
     "removeButton": "Remove",
     "emptyLobby": "No players yet.",
-    "createError": "Could not create the room. Try again in a moment."
+    "createError": "Could not create the room. Try again in a moment.",
+    "paused": "Paused",
+    "correctAnswer": "Correct answer",
+    "nextButton": "Next",
+    "pauseButton": "Pause",
+    "resumeButton": "Resume",
+    "endButton": "End game",
+    "endTitle": "Final standings",
+    "bonusLabel": "Bonus",
+    "chooseSet": "Question set",
+    "startedNote": "Game in progress"
+  },
+  "game": {
+    "answerLocked": "Answer locked. Waiting for the reveal.",
+    "secondsLeft": "seconds left",
+    "submit": "Submit",
+    "correct": "Correct!",
+    "incorrect": "Not this time",
+    "noAnswer": "No answer in time",
+    "points": "points",
+    "streak": "Streak",
+    "multiplier": "Multiplier",
+    "teamTotal": "Team total",
+    "nextRound": "Next question coming up...",
+    "endTitle": "Game over",
+    "placing": "Your team finished",
+    "yourTotal": "Your points",
+    "bonusWon": "Bonus won by your team",
+    "numberLabel": "Your answer",
+    "startedNote": "The game has started."
   }
 }

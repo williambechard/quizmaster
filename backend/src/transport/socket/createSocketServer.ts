@@ -1,10 +1,11 @@
-// Socket.IO transport for live room traffic. Every incoming payload is validated with the
-// shared schema before it reaches the room service. Host events check the host token that
-// was presented when the host socket connected (design/17_security.md).
+// Socket.IO transport for live room and game traffic. Every incoming payload is validated with
+// the shared schema before it reaches a service. Host events check the host token that was
+// presented when the host socket connected (design/17_security.md).
 import type { Server as HttpServer } from "node:http";
 import {
   CLIENT_EVENTS,
   SERVER_EVENTS,
+  answerPayloadSchema,
   heartbeatPayloadSchema,
   hostAuthSchema,
   joinPayloadSchema,
@@ -16,6 +17,8 @@ import {
 import { Server, type Socket } from "socket.io";
 import type { AppConfig } from "../../config/loadConfig";
 import type { Env } from "../../config/env";
+import type { GameOutput } from "../../services/game/gameSession";
+import type { GameService, HostAction } from "../../services/game/gameService";
 import type { RoomService } from "../../services/rooms/roomService";
 import { createRateLimiter } from "../../security/rateLimiter";
 import { clientIpFromForwardedFor } from "../http/clientIp";
@@ -25,12 +28,14 @@ export const MAX_SOCKET_PAYLOAD_BYTES = 16 * 1024;
 const EVENTS_PER_WINDOW = 30;
 const EVENT_WINDOW_MS = 10_000;
 const SWEEP_INTERVAL_MS = 30_000;
+const GAME_TICK_MS = 250;
 
 export interface RealtimeServer {
   io: Server;
+  outputFor(roomCode: string): GameOutput;
   /** Closes timed-out rooms and pushes the new state to anyone still listening. */
   sweep(): void;
-  /** Stops the sweep timer. Call before closing the HTTP server. */
+  /** Stops the timers. Call before closing the HTTP server. */
   dispose(): void;
 }
 
@@ -49,11 +54,20 @@ function clientIpOf(socket: Socket): string {
   );
 }
 
+const HOST_ACTIONS: Record<string, HostAction> = {
+  [CLIENT_EVENTS.hostNext]: "advance",
+  [CLIENT_EVENTS.hostSkipReveal]: "skipReveal",
+  [CLIENT_EVENTS.hostPause]: "pause",
+  [CLIENT_EVENTS.hostResume]: "resume",
+  [CLIENT_EVENTS.hostEnd]: "end",
+};
+
 export function createSocketServer(
   httpServer: HttpServer,
   env: Env,
   config: AppConfig,
   roomService: RoomService,
+  gameService: GameService,
 ): RealtimeServer {
   const io = new Server(httpServer, {
     cors: {
@@ -72,15 +86,28 @@ export function createSocketServer(
     now: () => Date.now(),
   });
 
-  function broadcast(roomCode: string): void {
+  function broadcastRoom(roomCode: string): void {
     const state = roomService.snapshot(roomCode);
     if (state) {
       io.to(roomChannel(roomCode)).emit(SERVER_EVENTS.roomState, state);
     }
   }
 
-  // Socket.IO checks the origin before the handshake. This middleware enforces the
-  // connection cap and authenticates the host connection.
+  function outputFor(roomCode: string): GameOutput {
+    return {
+      broadcast(name, payload) {
+        io.to(roomChannel(roomCode)).emit(name, payload);
+      },
+      toPlayer(playerId, name, payload) {
+        const socketId = roomService.socketIdForPlayer(roomCode, playerId);
+        if (socketId) {
+          io.to(socketId).emit(name, payload);
+        }
+      },
+    };
+  }
+
+  // Connection cap, plus host authentication from the handshake (never from the query string).
   io.use((socket, next) => {
     if (io.engine.clientsCount > config.game.limits.maxSocketsTotal) {
       next(new Error("too_many_connections"));
@@ -110,6 +137,13 @@ export function createSocketServer(
       : null;
   }
 
+  function seatJoined(socket: Socket, roomCode: string, playerId: string): void {
+    roomService.attachPlayerSocket(roomCode, playerId, socket.id);
+    socket.data.playerId = playerId;
+    socket.data.playerOf = roomCode;
+    void socket.join(roomChannel(roomCode));
+  }
+
   io.on("connection", (socket) => {
     // Excess events are dropped without an answer, so spam gets no feedback.
     socket.use((_packet, next) => {
@@ -135,8 +169,7 @@ export function createSocketServer(
         respond(ack, { ok: false, error: result.error });
         return;
       }
-      roomService.attachPlayerSocket(result.roomCode, result.playerId, socket.id);
-      void socket.join(roomChannel(result.roomCode));
+      seatJoined(socket, result.roomCode, result.playerId);
       respond(ack, {
         ok: true,
         roomCode: result.roomCode,
@@ -144,7 +177,7 @@ export function createSocketServer(
         playerToken: result.playerToken,
         teamId: result.teamId,
       });
-      broadcast(result.roomCode);
+      broadcastRoom(result.roomCode);
     });
 
     socket.on(CLIENT_EVENTS.sessionResume, (raw: unknown, ack: unknown) => {
@@ -161,15 +194,34 @@ export function createSocketServer(
         respond(ack, { ok: false, error: result.error });
         return;
       }
-      roomService.attachPlayerSocket(result.roomCode, result.playerId, socket.id);
-      void socket.join(roomChannel(result.roomCode));
+      seatJoined(socket, result.roomCode, result.playerId);
       respond(ack, {
         ok: true,
         roomCode: result.roomCode,
         playerId: result.playerId,
         teamId: result.teamId,
       });
-      broadcast(result.roomCode);
+      broadcastRoom(result.roomCode);
+    });
+
+    socket.on(CLIENT_EVENTS.answer, (raw: unknown, ack: unknown) => {
+      const parsed = answerPayloadSchema.safeParse(raw);
+      if (!parsed.success) {
+        respond(ack, { ok: false, error: "invalid_payload" });
+        return;
+      }
+      const playerId = socket.data.playerId;
+      if (typeof playerId !== "string" || socket.data.playerOf !== parsed.data.roomCode) {
+        respond(ack, { ok: false, error: "not_in_game" });
+        return;
+      }
+      const result = gameService.submit(
+        parsed.data.roomCode,
+        playerId,
+        parsed.data.roundNumber,
+        parsed.data.answer,
+      );
+      respond(ack, result.ok ? { ok: true } : { ok: false, error: result.error });
     });
 
     socket.on(CLIENT_EVENTS.heartbeat, (raw: unknown, ack: unknown) => {
@@ -194,10 +246,13 @@ export function createSocketServer(
         return;
       }
       const result = roomService.startRoom(parsed.data.roomCode, token);
-      respond(ack, result.ok ? { ok: true } : { ok: false, error: result.error });
-      if (result.ok) {
-        broadcast(parsed.data.roomCode);
+      if (!result.ok) {
+        respond(ack, { ok: false, error: result.error });
+        return;
       }
+      gameService.begin(parsed.data.roomCode);
+      respond(ack, { ok: true });
+      broadcastRoom(parsed.data.roomCode);
     });
 
     socket.on(CLIENT_EVENTS.removeSeat, (raw: unknown, ack: unknown) => {
@@ -222,20 +277,31 @@ export function createSocketServer(
         removed?.leave(roomChannel(parsed.data.roomCode));
       }
       respond(ack, { ok: true });
-      broadcast(parsed.data.roomCode);
+      broadcastRoom(parsed.data.roomCode);
     });
+
+    for (const [event, action] of Object.entries(HOST_ACTIONS)) {
+      socket.on(event, (raw: unknown, ack: unknown) => {
+        const parsed = startPayloadSchema.safeParse(raw);
+        if (!parsed.success) {
+          respond(ack, { ok: false, error: "invalid_payload" });
+          return;
+        }
+        if (hostTokenFor(socket, parsed.data.roomCode) === null) {
+          respond(ack, { ok: false, error: "forbidden" });
+          return;
+        }
+        const ran = gameService.control(parsed.data.roomCode, action);
+        respond(ack, ran ? { ok: true } : { ok: false, error: "not_running" });
+      });
+    }
 
     socket.on("disconnect", () => {
       for (const roomCode of roomService.detachSocket(socket.id)) {
-        broadcast(roomCode);
+        broadcastRoom(roomCode);
       }
     });
   });
-
-  const timer = setInterval(() => {
-    sweep();
-  }, SWEEP_INTERVAL_MS);
-  timer.unref();
 
   function sweep(): void {
     const result = roomService.sweep();
@@ -243,15 +309,24 @@ export function createSocketServer(
       io.to(roomChannel(closed.roomCode)).emit(SERVER_EVENTS.roomState, closed);
     }
     for (const roomCode of result.changed) {
-      broadcast(roomCode);
+      broadcastRoom(roomCode);
     }
   }
 
+  const sweepTimer = setInterval(sweep, SWEEP_INTERVAL_MS);
+  const gameTimer = setInterval(() => {
+    gameService.tick();
+  }, GAME_TICK_MS);
+  sweepTimer.unref();
+  gameTimer.unref();
+
   return {
     io,
+    outputFor,
     sweep,
     dispose() {
-      clearInterval(timer);
+      clearInterval(sweepTimer);
+      clearInterval(gameTimer);
     },
   };
 }

@@ -10,11 +10,22 @@ export const CLIENT_EVENTS = {
   heartbeat: "client:heartbeat",
   removeSeat: "room:remove-seat",
   start: "room:start",
+  answer: "answer:submit",
+  hostNext: "host:next",
+  hostSkipReveal: "host:skip-reveal",
+  hostPause: "host:pause",
+  hostResume: "host:resume",
+  hostEnd: "host:end",
 } as const;
 
 /** Events the server sends to clients. */
 export const SERVER_EVENTS = {
   roomState: "room:state",
+  roundStarted: "round:started",
+  roundRevealed: "round:revealed",
+  bonusAnnounced: "bonus:announced",
+  gameEnded: "game:ended",
+  playerResult: "player:result",
   error: "error",
 } as const;
 

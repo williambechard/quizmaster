@@ -11,9 +11,14 @@ let roomState: RoomState | null = null;
 vi.mock("../../../hooks/useHostRoom", () => ({
   useHostRoom: () => ({
     room: roomState,
+    round: null,
+    reveal: null,
+    bonus: null,
+    ended: null,
     error: null,
     start: startMock,
     removeSeat: removeMock,
+    control: vi.fn().mockResolvedValue(null),
   }),
 }));
 
@@ -39,7 +44,7 @@ const lobby: RoomState = {
 };
 
 describe("LobbyScreen", () => {
-  it("shows the room code, the players, and enables start once someone has joined", () => {
+  it("shows the room code and players, and enables start once someone has joined", () => {
     roomState = lobby;
     render(<LobbyScreen roomCode="K7XQ9M" hostToken={"t".repeat(43)} />);
 

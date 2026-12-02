@@ -1,7 +1,7 @@
 // Room lifecycle and lobby rules (design/06_rooms_and_joining.md). Pure in-memory state,
 // with the clock and join log injected so every rule can be tested with a fake clock.
 import { randomUUID } from "node:crypto";
-import type { RoomState, TeamView } from "@quiz/shared";
+import type { QuestionSet, RoomState, TeamView } from "@quiz/shared";
 import type { AppConfig } from "../../config/loadConfig";
 import { assignTeam, dealTeams, teamCountForPlayers } from "../../engine/teams/teamAssignment";
 import { generateRoomCode } from "../../security/roomCode";
@@ -29,7 +29,7 @@ interface Room {
   hostSocketId: string | null;
   hostLastSeenAt: number;
   emptySince: number | null;
-  settings: { rounds: number; timeLimitSeconds: number };
+  settings: { rounds: number; timeLimitSeconds: number; setId: string };
   teamCount: number;
   seats: Seat[];
   version: number;
@@ -44,7 +44,10 @@ export interface AuditEntry {
 
 export type CreateRoomResult =
   | { ok: true; roomCode: string; hostToken: string }
-  | { ok: false; error: "room_creation_disabled" | "rate_limited" | "too_many_rooms" };
+  | {
+      ok: false;
+      error: "room_creation_disabled" | "rate_limited" | "too_many_rooms" | "unknown_question_set";
+    };
 
 export type JoinResult =
   | { ok: true; roomCode: string; playerId: string; playerToken: string; teamId: number }
@@ -85,6 +88,7 @@ export interface RoomService {
     clientIp: string;
     rounds: number;
     timeLimitSeconds: number;
+    setId: string;
   }): CreateRoomResult;
   joinRoom(input: { clientIp: string; roomCode: string; displayName: string }): JoinResult;
   resumePlayer(input: { roomCode: string; playerToken: string }): ResumeResult;
@@ -97,6 +101,18 @@ export interface RoomService {
   snapshot(roomCode: string): RoomState | null;
   sweep(): SweepResult;
   auditLog(): readonly AuditEntry[];
+  gameSetup(roomCode: string): GameSetup | null;
+  connectedPlayerIds(roomCode: string): ReadonlySet<string>;
+  socketIdForPlayer(roomCode: string, playerId: string): string | null;
+}
+
+export interface GameSetup {
+  setId: string;
+  rounds: number;
+  timeLimitSeconds: number;
+  set: QuestionSet;
+  teams: { id: number; name: string; colorToken: string }[];
+  players: { id: string; teamId: number }[];
 }
 
 /** Trims, drops control characters, collapses spaces, and enforces 1 to 20 characters. */
@@ -212,12 +228,15 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
   }
 
   return {
-    createRoom({ clientIp, rounds, timeLimitSeconds }) {
+    createRoom({ clientIp, rounds, timeLimitSeconds, setId }) {
       if (!deps.creationEnabled) {
         return { ok: false, error: "room_creation_disabled" };
       }
       if (createLimiter.isLimited(clientIp)) {
         return { ok: false, error: "rate_limited" };
+      }
+      if (!config.questionSets[setId]) {
+        return { ok: false, error: "unknown_question_set" };
       }
       if (openRoomCount() >= limits.maxActiveRooms) {
         return { ok: false, error: "too_many_rooms" };
@@ -234,7 +253,7 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
         hostSocketId: null,
         hostLastSeenAt: now(),
         emptySince: now(),
-        settings: { rounds, timeLimitSeconds },
+        settings: { rounds, timeLimitSeconds, setId },
         teamCount: teamCountForPlayers(tiers, 0),
         seats: [],
         version: 1,
@@ -464,6 +483,42 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
         }
       }
       return { closed, changed };
+    },
+
+    gameSetup(roomCode) {
+      const room = findRoom(roomCode);
+      const set = room ? config.questionSets[room.settings.setId] : undefined;
+      if (!room || !set) {
+        return null;
+      }
+      return {
+        setId: room.settings.setId,
+        rounds: room.settings.rounds,
+        timeLimitSeconds: room.settings.timeLimitSeconds,
+        set,
+        teams: config.teams.teams.slice(0, room.teamCount).map((team) => ({
+          id: team.id,
+          name: team.name,
+          colorToken: team.colorToken,
+        })),
+        players: room.seats.map((seat) => ({ id: seat.id, teamId: seat.teamId })),
+      };
+    },
+
+    connectedPlayerIds(roomCode) {
+      const room = findRoom(roomCode);
+      const connected = new Set<string>();
+      for (const seat of room?.seats ?? []) {
+        if (seat.socketId !== null) {
+          connected.add(seat.id);
+        }
+      }
+      return connected;
+    },
+
+    socketIdForPlayer(roomCode, playerId) {
+      const seat = findRoom(roomCode)?.seats.find((candidate) => candidate.id === playerId);
+      return seat?.socketId ?? null;
     },
 
     auditLog() {

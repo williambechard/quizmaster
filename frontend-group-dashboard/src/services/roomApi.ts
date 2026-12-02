@@ -7,14 +7,26 @@ export interface CreatedRoom {
 
 export type CreateRoomOutcome = { ok: true; room: CreatedRoom } | { ok: false; error: string };
 
+export interface QuestionSetSummary {
+  id: string;
+  title: string;
+  questionCount: number;
+}
+
+export async function listQuestionSets(): Promise<QuestionSetSummary[]> {
+  const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/question-sets`);
+  return response.ok ? ((await response.json()) as QuestionSetSummary[]) : [];
+}
+
 export async function createRoom(
   rounds: number,
   timeLimitSeconds: number,
+  setId: string,
 ): Promise<CreateRoomOutcome> {
   const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/rooms`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ rounds, timeLimitSeconds }),
+    body: JSON.stringify({ rounds, timeLimitSeconds, setId }),
   });
   if (response.status === 201) {
     return { ok: true, room: (await response.json()) as CreatedRoom };

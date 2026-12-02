@@ -5,6 +5,19 @@ import { Router } from "express";
 import { createRoomBodySchema } from "@quiz/shared";
 import type { RoomService } from "../../../services/rooms/roomService";
 
+function statusFor(error: string): number {
+  switch (error) {
+    case "room_creation_disabled":
+      return 403;
+    case "rate_limited":
+      return 429;
+    case "unknown_question_set":
+      return 400;
+    default:
+      return 409;
+  }
+}
+
 export function createRoomsRouter(roomService: RoomService): Router {
   const router = Router();
 
@@ -19,19 +32,14 @@ export function createRoomsRouter(roomService: RoomService): Router {
       clientIp: req.ip ?? "unknown",
       rounds: parsed.data.rounds,
       timeLimitSeconds: parsed.data.timeLimitSeconds,
+      setId: parsed.data.setId,
     });
 
     // The response holds the host token, so it must never be cached.
     res.set("Cache-Control", "no-store");
 
     if (!result.ok) {
-      const status =
-        result.error === "room_creation_disabled"
-          ? 403
-          : result.error === "rate_limited"
-            ? 429
-            : 409;
-      res.status(status).json({ error: result.error });
+      res.status(statusFor(result.error)).json({ error: result.error });
       return;
     }
 
