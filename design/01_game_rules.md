@@ -12,7 +12,7 @@ Each question stores its type, text, options (where relevant), correct answer, t
 ## Game setup (set by the host before start)
 - **Number of rounds:** The host picks X rounds. The quiz uses the first X questions from the selected question set, in order or shuffled (host choice).
 - **Time per question:** Default from `/data/game.config`. The host can override it.
-- **Team count:** Set automatically from player count (see Teams below). The host can override it in a special room.
+- **Team count:** Set automatically from player count (see Teams below). The host can override it.
 
 ## Pacing
 Each round has two phases:
@@ -65,11 +65,11 @@ Bonus pool and weights are configured in `/data/bonuses.config`. Each bonus has 
 "Confidently incorrect" means answered wrong early in the timer. The default is the first third of the timer. This is an assumption, see `14_open_questions.md`.
 
 ## Rooms and joining
-Full details are in `06_rooms_and_joining.md`. Summary:
-- **Standard room:** Players who join without a special code are placed in the open standard room. Once at least 2 players are present and 15 seconds have passed since the second player joined, any player in that room can press Start.
-- **Special room:** Created from the projector display. The room code and QR code show on screen. The host sets rounds, timers, and other options, then starts the game manually.
-- A room that has started does not accept new players. New joiners go into a new standard room.
-
+Every game is an event room created from the group dashboard. Full details are in `06_rooms_and_joining.md`. Summary:
+- The host creates the room. The projector shows a room code and QR code.
+- Players join by scanning the QR code or entering the room code in the player app.
+- Only the host can start the game, after players have joined the lobby.
+- A started room does not accept new players.
 ## Ending the game
 - The game ends after the final round. A final checkpoint bonus is evaluated, then the final team leaderboard shows.
 - The host can end the game early. Early end still evaluates the final checkpoint.

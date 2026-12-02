@@ -54,5 +54,5 @@ The engine never imports from transport or data access. Services call the engine
 ## Failure behavior
 - **Player disconnects:** Their session can resume within a grace period (default 2 minutes) using a stored player token. Their answers and points stay.
 - **Server restarts:** All live rooms are lost, since state is in memory. Results already written to Supabase remain. This is acceptable for v1 and is listed in `14_open_questions.md`.
-- **Free instance spin-down:** The projector and host clients send a heartbeat every 60 seconds while a special room is active. Render counts inbound WebSocket messages as activity, so the instance stays up during a game.
+- **Free instance spin-down:** The projector and host clients send a heartbeat every 60 seconds while a room is active. Render counts inbound WebSocket messages as activity, so the instance stays up during a game.
 - **Supabase unavailable:** Live games continue because content is loaded at game start. Results are queued in memory and retried.

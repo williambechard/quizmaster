@@ -3,8 +3,8 @@
 ## Views overview
 | View | Device | Who uses it | Login |
 |---|---|---|---|
-| Player | Phone or laptop browser | Every participant | None (name and room code) |
-| Projector | Large screen, read-only | Shared display | None. Creating a special room returns the host token. |
+| Player | Phone or laptop browser | Every participant | Room code only for the MVP. Google sign-in is a stretch goal (see `17_security.md`). |
+| Projector | Large screen, read-only | Shared display | None. Creating a room returns the host token. |
 | Host controls | Host's laptop or phone | Host | Host token from room creation |
 | Content editor | Browser (`frontend-content-editor/`) | Content editors | Google sign-in through Supabase Auth, limited to active editors |
 
@@ -12,8 +12,8 @@ The projector and host controls may run on the same laptop in two windows, or on
 
 ## Player view
 Screens, in order:
-1. **Join:** Room code input (optional, pre-filled from URL or QR) and display name.
-2. **Waiting:** Team assigned, list of players, Start button when the threshold is met.
+1. **Join:** Room code input (pre-filled from the QR link) and display name.
+2. **Waiting:** Team assigned, list of players, waits for the host to start.
 3. **Question:** Question text, answer options or number input, countdown, submit state.
 4. **Answer submitted:** Confirmation that the answer is locked in. Shows waiting for others.
 5. **Reveal:** Correct answer, whether the player was right, points earned, streak and multiplier.
@@ -35,19 +35,20 @@ The projector uses display-size tokens. It does not show individual player names
 
 ## Host controls
 Shown on the host device, not the projector:
-- Create special room, with question set, rounds, time per question, and team override.
-- Start game (special room), skip reveal, pause and resume, end game.
+- Create room, with question set, rounds, time per question, and team override.
+- Start game, skip reveal, pause and resume, end game.
 - Live counts: players joined, answers received for the current round.
+- Lobby list with each player's join time and the live join log, so the host can spot a join that looks wrong. Remove a seat from here.
 - Preview of the next question and the team layout.
 - A panic option that cancels the current bonus.
 
 ## Setup flow for a large group
 1. Host opens the projector page. No login is needed.
-2. Host chooses a question set and settings, then creates a special room.
+2. Host chooses a question set and settings, then creates the room.
 3. Host opens the projector view. The lobby shows the room code and QR code.
 4. Players scan the QR code and join.
 5. Host presses Start when ready.
 6. Game runs with the host controlling pace.
 
-## Setup flow for small groups
-Players open the public join page, enter a code or go to the standard room, and wait for the Start threshold. No host or projector is required. Settings use defaults from `/data`.
+## Joining the room
+Players scan the QR code on the projector, which opens the join screen with the code filled in. Or they open the player app, type the room code, and enter a display name. The player waits in the lobby until the host starts the game. Players cannot start the game and cannot join once it has started.

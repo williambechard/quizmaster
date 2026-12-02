@@ -11,14 +11,14 @@
 | Event | Payload | Who may send |
 |---|---|---|
 | `room:join` | `{ roomCode?, displayName, playerToken? }` | Player |
-| `room:create-special` | `{ settings }` | Projector page, rate limited. Returns `roomCode` and `hostToken`. |
-| `room:start` | `{ roomCode }` | Any player in a standard room once the threshold is met; host in a special room |
+| `room:create` | `{ settings }` | Group dashboard, rate limited. Returns `roomCode` and `hostToken`. |
+| `room:start` | `{ roomCode, hostToken }` | Host only |
 | `answer:submit` | `{ roomCode, roundId, answer }` | Player, once per round |
 | `host:skip-reveal` | `{ roomCode, hostToken }` | Host |
 | `host:pause` / `host:resume` | `{ roomCode, hostToken }` | Host |
 | `host:end` | `{ roomCode, hostToken }` | Host |
 | `session:resume` | `{ roomCode, playerToken }` | Player after disconnect |
-| `client:heartbeat` | `{ roomCode }` | Projector and host pages, every 60 seconds while a special room is active. Keeps the Render instance awake. |
+| `client:heartbeat` | `{ roomCode }` | Projector and host pages, every 60 seconds while a room is active. Keeps the Render instance awake. |
 
 ## Server to client events
 | Event | Payload | Sent to |

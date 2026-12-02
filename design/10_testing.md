@@ -16,7 +16,7 @@
 | Layer | Test type | Requirement |
 |---|---|---|
 | Engine (scoring, streaks, team assignment, bonuses) | Unit | Every rule has a test, including edge cases (ties, zero players, cap reached) |
-| Services (room manager, game session) | Unit with fake timers | Room lifecycle, start threshold, overflow to new rooms |
+| Services (room manager, game session) | Unit with fake timers | Room lifecycle, host-only start, joins rejected after start, lobby timeouts |
 | Transport | Integration with a real Socket.IO server | Valid and invalid payloads, host authorization, answer deadlines |
 | Components | Component tests | Each component folder has a `.test.tsx` that covers rendering and user events |
 | Pages | Smoke tests | Each page renders with mocked hooks |
@@ -32,7 +32,7 @@
 5. A bug fix includes a test that fails before the fix.
 
 ## Load check
-Before each release, run a simulated load of 200 socket clients joining one special room, answering each round, and disconnecting one tenth of them mid-game. Target: no dropped state updates and server memory stays flat across the test.
+Before each release, run a simulated load of 200 socket clients joining one room, answering each round, and disconnecting one tenth of them mid-game. Target: no dropped state updates and server memory stays flat across the test.
 
 ## CI
 - Runs on every pull request: lint, type check, unit and component tests, stylelint.

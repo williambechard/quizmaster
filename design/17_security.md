@@ -34,6 +34,7 @@ Security is part of the design, not a final review step. Every feature, every de
 | Secret | Lives in | Readable by | Rule |
 |---|---|---|---|
 | Supabase service role key | Render env var `SUPABASE_SERVICE_ROLE_KEY` | Backend process only | Never in a frontend, `data/`, logs, or the repo |
+| Join log hash key | Render env var JOIN_LOG_HASH_KEY | Backend process only | Keys the IP hashes in join_log. Rotating it breaks matching for old rows, so rotate only on suspected exposure. |
 | Supabase anon key | Vercel env vars for the editor app (`VITE_SUPABASE_ANON_KEY`) | Public by design | Safe only because RLS is enforced. Not used by the player app. |
 | Google OAuth client secret | Supabase Auth provider settings | Supabase only | Never in the repo or in any `.env` file of this project |
 | Supabase database password | Supabase dashboard and CI secret | Migration tooling only | Rotate if shared |
@@ -59,7 +60,7 @@ Security is part of the design, not a final review step. Every feature, every de
 - Multiple devices joined under one name are allowed. Each device gets its own token and counts as its own player.
 
 ### Hosts
-- Creating a special room returns a `roomCode` and a `hostToken`. The token is random, at least 256 bits, and bound to that one room.
+- Creating a room returns a `roomCode` and a `hostToken`. The token is random, at least 256 bits, and bound to that one room.
 - The server stores only a hash. The token is compared in constant time.
 - The token is sent to the host controls page in the URL fragment (`#token=...`). Fragments are not sent to the server in normal page requests, so they do not appear in server logs.
 - After the host page reads the fragment, it removes it from the address bar with `history.replaceState`. This limits leaks through browser history and shared screens.
@@ -68,14 +69,14 @@ Security is part of the design, not a final review step. Every feature, every de
 - The projector page never holds the host token. The projector page is read-only.
 - The token expires when the room closes.
 
-### Special room creation
-- Anyone with the projector URL can create a special room. This is the accepted v1 risk for skipping host login.
+### Room creation
+- Anyone with the group dashboard URL can create a room. This is the accepted v1 risk for skipping host login (open decision P2 in `14_open_questions.md`).
 - Mitigations:
   - Rate limit room creation per IP address. The limit is generous enough for one office network, so it counts room creations, not connections.
-  - Cap the number of active special rooms.
+  - Cap the number of open rooms.
   - Close rooms that have no connected host or players after an inactivity timeout.
-  - A kill switch: the `SPECIAL_ROOMS_ENABLED` environment variable turns creation off without a deploy.
-- Open question D11 in `14_open_questions.md` asks whether this is acceptable or whether a shared quiz-night passcode should be added.
+  - A kill switch: the `ROOM_CREATION_ENABLED` environment variable turns creation off without a deploy.
+- Decision P2 in `14_open_questions.md` asks whether this is acceptable or whether a shared quiz-night passcode should be added.
 
 ### Content editors
 - Sign-in uses Google through Supabase Auth with the PKCE flow.
@@ -88,6 +89,36 @@ Security is part of the design, not a final review step. Every feature, every de
 - Roles: `admin` manages the `editors` table and all sets. `editor` manages only sets they created.
 - Every change to `editors`, and every set deletion or publish, writes to `audit_log` (see `05_data_model.md`).
 
+## Player access
+Decided for the MVP: room code and QR code only (option A). Google sign-in (option B) is a stretch goal after the MVP.
+
+The room code proves that a person saw the room. It does not prove that the person works here. The options:
+
+| Option | What it proves | Strength | Cost | Status |
+|---|---|---|---|---|
+| A. Room code and QR code only | The person saw the code on screen or in a shared link | Medium. A photo of the projector shares the code with anyone. | None for players | MVP |
+| B. Room code and Google sign-in restricted to the company Workspace domain | The person holds an active company Google account | High. Personal accounts are rejected. | One sign-in per phone, about 5 to 10 seconds. Requires a Google account on the phone. | Stretch, after MVP |
+| C. Room code and office Wi-Fi check | The phone is on the office network | Low. Remote staff and mobile data fail. | Breaks hybrid and remote staff | Not planned |
+
+### MVP controls for option A
+- Codes are 6 random characters with no look-alikes, so guessing is impractical.
+- Wrong-code attempts are rate limited per IP address and per socket.
+- A room accepts joins only while it is in the lobby. Once the host starts, the code is dead.
+- The lobby closes after 5 minutes with no connected host or no connected players (see `06_rooms_and_joining.md`).
+- The host can see the player list on the dashboard. Anyone who joins and should not be there can be removed before the start.
+
+### Hook for option B
+The join handler calls one access gate before it creates a seat. In the MVP, the gate accepts any request with a valid room code. Option B adds a second check inside that gate without changing the join flow, the room code, or the client's join screen.
+
+If option B is built later:
+- The player app signs in with Supabase Auth, using the same Google provider and PKCE flow as the content editor app.
+- The backend checks each join against the Supabase session. The user must exist, `email_verified` must be true, and the Google hosted domain claim (`hd`) must equal the company domain. Confirm the claim name and where Supabase exposes it when the Google provider is configured.
+- The backend stores a hash of the verified user ID as the room's seat for that person. One verified identity holds one seat per room. This blocks duplicate joins and impersonation.
+- Verified identities are never sent to other players or to the projector. Only the display name is shown.
+- The player app then uses the Supabase client. This changes the earlier rule that the player app does not use Supabase. The dashboard still does not use it.
+- Identity hashes follow the retention rule in `05_data_model.md` and are deleted with the event results.
+
+Not planned: a rotating QR code. It only blocks photos taken after the lobby closes, and the lobby is short.
 ## Database and Row Level Security
 1. RLS is enabled on every table in the `public` schema. A CI check queries `pg_tables` and fails if any table has RLS off.
 2. Policies are deny-by-default. Each table lists its policies explicitly in a migration.
@@ -105,8 +136,7 @@ Security is part of the design, not a final review step. Every feature, every de
 - An answer is accepted only when: the player is in the room, the round ID matches the current round, the round is in the question phase, the server clock is before the deadline, and the player has not already answered this round.
 - Deadlines and countdowns use server timestamps. Clients show the time, but they do not decide it.
 - Room codes:
-  - Standard rooms: 4 characters, no look-alikes.
-  - Special rooms: 6 characters, because a special room is joinable by anyone with its code and the larger space makes guessing impractical.
+  - Room codes: 6 characters, no look-alikes. The larger space makes guessing impractical.
   - Join attempts are rate limited per IP and per socket. A failed-code flood is logged.
 
 ## Input validation and output encoding
@@ -163,6 +193,13 @@ Security is part of the design, not a final review step. Every feature, every de
 
 ## Logging, monitoring, and incidents
 - Structured logs with levels. Security events are logged: failed host authorization, rate-limit hits, failed editor sign-in, rejected payloads (type only, no content).
+- Every join attempt is recorded in `join_log` with server time, outcome, display name, and keyed IP hash. The raw IP address is never stored or logged.
+- Rogue-user signals the host and the logs surface:
+  - A join after the room started (outcome `room_started`), which shows someone holding an old code.
+  - A burst of wrong codes or joins from one IP hash in a short window (outcome `wrong_code` or `rate_limited`).
+  - Several joins with the same display name within seconds.
+  - Joins that arrive in the last minutes before the host starts, when the lobby has been open a long time without a host.
+- The host can remove a seat from the lobby. The removal is logged with the time and the host action.
 - Alerts on error-rate spikes and on repeated authorization failures.
 - Incident response, in order:
   1. End or pause affected rooms.
