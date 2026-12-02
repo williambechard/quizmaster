@@ -1,6 +1,7 @@
 // One running game: rounds, answers, reveals, streaks, team bonuses, and the final standing
 // (design/01_game_rules.md). Time comes from an injected clock and the server only moves
 // forward when tick() is called, so every rule can be tested with a fake clock.
+import type { GameResultRecord } from "../../data/persistence";
 import type {
   BonusAnnouncement,
   BonusesConfig,
@@ -10,7 +11,6 @@ import type {
   QuestionSet,
   RevealView,
   RoundView,
-  StandingRow,
 } from "@quiz/shared";
 import {
   isWellFormed,
@@ -38,6 +38,8 @@ export interface GameTeam {
 export interface GamePlayer {
   id: string;
   teamId: number;
+  displayName: string;
+  joinedAt: string;
 }
 
 export interface GameOutput {
@@ -47,18 +49,14 @@ export interface GameOutput {
   toPlayer(playerId: string, name: string, payload: unknown): void;
 }
 
-export interface GameRecord {
-  roomCode: string;
-  endedAt: string;
-  standings: StandingRow[];
-  playerPoints: { playerId: string; teamId: number; points: number }[];
-}
+export type GameRecord = GameResultRecord;
 
 export interface ResultsWriter {
-  write(record: GameRecord): void;
+  write(record: GameResultRecord): void;
 }
 
 export interface GameSessionDeps {
+  gameId: string;
   roomCode: string;
   set: QuestionSet;
   rounds: number;
@@ -119,6 +117,9 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
   const teamTotals = new Map<number, number>(deps.teams.map((team) => [team.id, 0]));
   const playerTotals = new Map<string, number>(deps.players.map((player) => [player.id, 0]));
   const streaks = new Map<string, number>();
+  const correctCounts = new Map<string, number>();
+  const bestStreaks = new Map<string, number>();
+  const bonusLog: GameResultRecord["bonuses"] = [];
   let lastCheckpointRound = 0;
 
   function currentQuestion(): Question {
@@ -182,6 +183,13 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
       return;
     }
     teamTotals.set(teamId, (teamTotals.get(teamId) ?? 0) + definition.points);
+    bonusLog.push({
+      roundNumber,
+      bonusKey: key,
+      teamId,
+      teamName: team.name,
+      points: definition.points,
+    });
     const announcement: BonusAnnouncement = {
       key,
       title: definition.title,
@@ -249,6 +257,10 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
       const streak = nextStreak(preStreak, correctGuess);
       const multiplier = multiplierFor(streak, game.streaks.steps, game.streaks.maxMultiplier);
       streaks.set(player.id, streak);
+      if (correctGuess) {
+        correctCounts.set(player.id, (correctCounts.get(player.id) ?? 0) + 1);
+      }
+      bestStreaks.set(player.id, Math.max(bestStreaks.get(player.id) ?? 0, streak));
 
       const score = answer
         ? scoreAnswer({
@@ -370,14 +382,20 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
     const ended: GameEnded = { roomCode: deps.roomCode, standings };
     output.broadcast("game:ended", ended);
     deps.results.write({
-      roomCode: deps.roomCode,
+      gameId: deps.gameId,
       endedAt: new Date(now()).toISOString(),
       standings,
-      playerPoints: deps.players.map((player) => ({
+      teams: deps.teams.map((team) => ({ teamId: team.id, name: team.name })),
+      players: deps.players.map((player) => ({
         playerId: player.id,
         teamId: player.teamId,
+        displayName: player.displayName,
         points: playerTotals.get(player.id) ?? 0,
+        bestStreak: bestStreaks.get(player.id) ?? 0,
+        correctCount: correctCounts.get(player.id) ?? 0,
+        joinedAt: player.joinedAt,
       })),
+      bonuses: bonusLog,
     });
   }
 

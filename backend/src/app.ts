@@ -5,12 +5,18 @@ import helmet from "helmet";
 import type { AppConfig } from "./config/loadConfig";
 import type { Env } from "./config/env";
 import type { RoomService } from "./services/rooms/roomService";
+import type { QuestionSetSource } from "./data/questionSetCache";
 import { isAllowedOrigin } from "./transport/http/middleware/cors";
 import { createHealthRouter } from "./transport/http/routes/health";
 import { createRoomsRouter } from "./transport/http/routes/rooms";
 import { createQuestionSetsRouter } from "./transport/http/routes/questionSets";
 
-export function createApp(env: Env, config: AppConfig, roomService: RoomService): Express {
+export function createApp(
+  env: Env,
+  config: AppConfig,
+  roomService: RoomService,
+  questionSets: QuestionSetSource,
+): Express {
   const app = express();
 
   app.disable("x-powered-by");
@@ -29,7 +35,7 @@ export function createApp(env: Env, config: AppConfig, roomService: RoomService)
   app.use(express.json({ limit: "100kb" }));
   app.use(createHealthRouter());
   app.use(createRoomsRouter(roomService));
-  app.use(createQuestionSetsRouter(config));
+  app.use(createQuestionSetsRouter(questionSets));
 
   return app;
 }

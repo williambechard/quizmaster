@@ -44,6 +44,7 @@ export function createGameService(deps: GameServiceDeps): GameService {
         return false;
       }
       const session = createGameSession({
+        gameId: setup.gameId,
         roomCode,
         set: setup.set,
         rounds: setup.rounds,

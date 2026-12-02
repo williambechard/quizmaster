@@ -3,6 +3,8 @@
 import { randomUUID } from "node:crypto";
 import type { QuestionSet, RoomState, TeamView } from "@quiz/shared";
 import type { AppConfig } from "../../config/loadConfig";
+import { staticQuestionSets, type QuestionSetSource } from "../../data/questionSetCache";
+import type { GameRow } from "../../data/persistence";
 import { assignTeam, dealTeams, teamCountForPlayers } from "../../engine/teams/teamAssignment";
 import { generateRoomCode } from "../../security/roomCode";
 import { createRateLimiter } from "../../security/rateLimiter";
@@ -76,11 +78,20 @@ export interface SweepResult {
   changed: string[];
 }
 
+export interface RoomHooks {
+  onGameCreated?(row: GameRow): void;
+  onAudit?(entry: AuditEntry): void;
+}
+
 export interface RoomServiceDeps {
   config: AppConfig;
   creationEnabled: boolean;
   joinLog: JoinLog;
   now: () => number;
+  /** Where question sets come from. Defaults to the bundled sample set. */
+  questionSets?: QuestionSetSource;
+  /** Persistence hooks. Optional, so the rules can run without a database. */
+  hooks?: RoomHooks;
 }
 
 export interface RoomService {
@@ -107,12 +118,13 @@ export interface RoomService {
 }
 
 export interface GameSetup {
+  gameId: string;
   setId: string;
   rounds: number;
   timeLimitSeconds: number;
   set: QuestionSet;
   teams: { id: number; name: string; colorToken: string }[];
-  players: { id: string; teamId: number }[];
+  players: { id: string; teamId: number; displayName: string; joinedAt: string }[];
 }
 
 /** Trims, drops control characters, collapses spaces, and enforces 1 to 20 characters. */
@@ -134,6 +146,9 @@ export function containsBlockedTerm(name: string, blocklist: readonly string[]):
 
 export function createRoomService(deps: RoomServiceDeps): RoomService {
   const { config, joinLog, now } = deps;
+  const questionSets: QuestionSetSource =
+    deps.questionSets ?? staticQuestionSets(config.questionSets);
+  const hooks = deps.hooks ?? {};
   const rules = config.game.rooms;
   const limits = config.game.limits;
   const tiers = config.game.teamTiers;
@@ -156,7 +171,9 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
   }
 
   function logAudit(action: string, roomCode: string, detail: Record<string, string> = {}): void {
-    audit.push({ at: nowIso(), action, roomCode, detail });
+    const entry: AuditEntry = { at: nowIso(), action, roomCode, detail };
+    audit.push(entry);
+    hooks.onAudit?.(entry);
   }
 
   function activeSeats(room: Room): Seat[] {
@@ -235,7 +252,7 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
       if (createLimiter.isLimited(clientIp)) {
         return { ok: false, error: "rate_limited" };
       }
-      if (!config.questionSets[setId]) {
+      if (!questionSets.get(setId)) {
         return { ok: false, error: "unknown_question_set" };
       }
       if (openRoomCount() >= limits.maxActiveRooms) {
@@ -260,6 +277,15 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
       };
       rooms.set(roomCode, room);
       logAudit("room.created", roomCode, { rounds: String(rounds) });
+      hooks.onGameCreated?.({
+        id: room.id,
+        roomCode,
+        questionSetSlug: setId,
+        rounds,
+        timeLimitSeconds,
+        teamCount: room.teamCount,
+        createdAt: nowIso(),
+      });
       return { ok: true, roomCode, hostToken };
     },
 
@@ -487,11 +513,12 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
 
     gameSetup(roomCode) {
       const room = findRoom(roomCode);
-      const set = room ? config.questionSets[room.settings.setId] : undefined;
+      const set = room ? questionSets.get(room.settings.setId) : undefined;
       if (!room || !set) {
         return null;
       }
       return {
+        gameId: room.id,
         setId: room.settings.setId,
         rounds: room.settings.rounds,
         timeLimitSeconds: room.settings.timeLimitSeconds,
@@ -501,7 +528,12 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
           name: team.name,
           colorToken: team.colorToken,
         })),
-        players: room.seats.map((seat) => ({ id: seat.id, teamId: seat.teamId })),
+        players: room.seats.map((seat) => ({
+          id: seat.id,
+          teamId: seat.teamId,
+          displayName: seat.displayName,
+          joinedAt: seat.joinedAt,
+        })),
       };
     },
 

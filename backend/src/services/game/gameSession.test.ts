@@ -14,10 +14,11 @@ const set: QuestionSet = {
   ],
 };
 
+const joinedAt = "2026-12-02T10:00:00.000Z";
 const players = [
-  { id: "p1", teamId: 1 },
-  { id: "p2", teamId: 1 },
-  { id: "p3", teamId: 2 },
+  { id: "p1", teamId: 1, displayName: "Ada", joinedAt },
+  { id: "p2", teamId: 1, displayName: "Grace", joinedAt },
+  { id: "p3", teamId: 2, displayName: "Linus", joinedAt },
 ];
 const teams = [
   { id: 1, name: "Red", colorToken: "team-1" },
@@ -39,6 +40,7 @@ function setup(options: { rounds?: number; timeLimitSeconds?: number } = {}) {
     toPlayer: (playerId, name, payload) => sent.push({ name, payload, playerId }),
   };
   const session = createGameSession({
+    gameId: "game-1",
     roomCode: "ABCDEF",
     set,
     rounds: options.rounds ?? 3,

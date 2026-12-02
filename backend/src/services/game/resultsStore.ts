@@ -1,17 +1,23 @@
-// In-memory results store (plan 003, decision 9). The Supabase writer replaces this in the
-// persistence plan and keeps the same write() shape.
-import type { GameRecord, ResultsWriter } from "./gameSession";
+// In-memory results store, kept for tests and as a bounded record of recent games. The
+// database write happens through the write queue in server.ts.
+import type { GameResultRecord } from "../../data/persistence";
+import type { ResultsWriter } from "./gameSession";
+
+const MAX_RECORDS = 500;
 
 export interface MemoryResultsStore extends ResultsWriter {
-  readonly records: readonly GameRecord[];
+  readonly records: readonly GameResultRecord[];
 }
 
 export function createMemoryResultsStore(): MemoryResultsStore {
-  const records: GameRecord[] = [];
+  const records: GameResultRecord[] = [];
   return {
     records,
     write(record) {
       records.push(record);
+      if (records.length > MAX_RECORDS) {
+        records.shift();
+      }
     },
   };
 }

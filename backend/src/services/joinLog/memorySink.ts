@@ -1,6 +1,8 @@
-// In-memory join log sink. Rows are lost on restart (decision 5 in plan 002).
-// The Supabase-backed sink replaces this in the persistence plan.
+// In-memory join log sink. Kept for tests and as a bounded view of recent attempts. The
+// database write happens through the write queue in server.ts.
 import type { JoinLogRow, JoinLogSink } from "./joinLog";
+
+const MAX_ROWS = 5000;
 
 export interface MemoryJoinLogSink extends JoinLogSink {
   readonly rows: readonly JoinLogRow[];
@@ -12,6 +14,9 @@ export function createMemoryJoinLogSink(): MemoryJoinLogSink {
     rows,
     write(row) {
       rows.push(row);
+      if (rows.length > MAX_ROWS) {
+        rows.shift();
+      }
     },
   };
 }

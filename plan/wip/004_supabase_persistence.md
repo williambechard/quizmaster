@@ -1,6 +1,6 @@
 # 004 Supabase Persistence and Content (DRAFT, not started)
 
-Status: draft for review. Nothing in this plan has been implemented.
+Status: decisions confirmed. Implementation in progress. Decision 1 is changed: when the database has no active question sets, the backend falls back to the bundled sample set and logs it.
 
 ## Goal
 Move content and results from in-memory and JSON to Supabase:
@@ -84,3 +84,22 @@ Out of scope:
 
 ## Done when
 Every step is checked, the decisions above are confirmed, the manual check is recorded, and the plan is moved to `plan/completed/`.
+
+## Status
+Implemented in code and passing automated checks. Waiting on the developer to apply the migrations to the dev project and run the manual check.
+
+Done:
+- Migrations: `20261202000000_content.sql` (question sets, questions, editors, `is_editor()`, `is_admin()`, policies) and `20261202000100_games_results.sql` (games, results, bonus events, audit log, the `join_log` foreign key, read policies for editors). Seed in `supabase/seed.sql`.
+- Backend: question set cache with fallback to the bundled sample (decision 1 as confirmed), Supabase persistence (service role only), an ordered write queue with retry and a size cap, deterministic IDs so retries do not duplicate rows, and wiring for game rows, join logs, results, and audit entries.
+- Tests: queue ordering, retry, permanent-failure drop, and cap; cache fallback and refresh failure; the write-order path through the room flow; deterministic UUIDs. Backend total: 108 passing.
+
+Deviations:
+1. `question_sets` has a `slug` column and `games` stores `question_set_slug`. The API uses slugs, so this avoids a lookup on every room creation.
+2. `questions` stores `external_id` (for example `q01`) next to the UUID, to match the JSON sample.
+3. Bonus events are written with the game result at the end, not as each bonus is awarded. This keeps one write per game.
+4. Memory stores for join logs and results are capped (5,000 and 500 rows), so a long-running process does not grow without limit.
+
+Still open:
+- Step B (database tests for RLS) is not written. Check it with the manual SQL below.
+- Manual check (step F): apply the two new migrations with `supabase db push`, paste `supabase/seed.sql` into the SQL editor (`db push` does not run seeds), set the real `SUPABASE_URL` and service role key in `backend/.env`, play a short game, then confirm rows in `games`, `game_results`, `player_results`, `bonus_events`, and `join_log`.
+- Plan 005 (content editor) is not started.
