@@ -58,4 +58,16 @@ describe("question set cache", () => {
     await cache.refresh();
     expect(cache.get("live-set")?.title).toBe("Live");
   });
+  it("gives up on a database read that never returns and keeps the current sets", async () => {
+    const logs: string[] = [];
+    const cache = createQuestionSetCache({
+      load: () => new Promise<Record<string, QuestionSet>>(() => undefined),
+      fallback,
+      log: (message) => logs.push(message),
+      timeoutMs: 20,
+    });
+    await cache.refresh();
+    expect(cache.origin()).toBe("fallback");
+    expect(logs.some((line) => line.includes("timed out"))).toBe(true);
+  });
 });

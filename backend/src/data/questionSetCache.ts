@@ -35,6 +35,18 @@ export interface QuestionSetCacheDeps {
   load(): Promise<Record<string, QuestionSet>>;
   fallback: Record<string, QuestionSet>;
   log(message: string): void;
+  /** Longest wait for a database read before keeping the current sets. */
+  timeoutMs?: number;
+}
+
+const DEFAULT_TIMEOUT_MS = 10_000;
+
+function withTimeout<T>(work: Promise<T>, timeoutMs: number): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`timed out after ${timeoutMs} ms`)), timeoutMs);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
 }
 
 export function createQuestionSetCache(deps: QuestionSetCacheDeps): QuestionSetCache {
@@ -47,7 +59,7 @@ export function createQuestionSetCache(deps: QuestionSetCacheDeps): QuestionSetC
     origin: () => origin,
     async refresh() {
       try {
-        const loaded = await deps.load();
+        const loaded = await withTimeout(deps.load(), deps.timeoutMs ?? DEFAULT_TIMEOUT_MS);
         if (Object.keys(loaded).length > 0) {
           current = loaded;
           origin = "database";

@@ -2,15 +2,22 @@
 // on the backend only (design/17_security.md). Every write is an upsert or an insert keyed on
 // IDs the backend generates, so a retried write cannot create a duplicate.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import WebSocket from "ws";
 import { questionSetSchema, type QuestionSet } from "@quiz/shared";
 import type { AuditEntry } from "../services/rooms/roomService";
 import type { JoinLogRow } from "../services/joinLog/joinLog";
 import type { GameResultRecord, GameRow, PersistenceStore } from "./persistence";
 import { deterministicUuid } from "./uuid";
 
+type ClientOptions = NonNullable<Parameters<typeof createClient>[2]>;
+type RealtimeTransport = NonNullable<NonNullable<ClientOptions["realtime"]>["transport"]>;
+
 export function createServiceClient(url: string, serviceRoleKey: string): SupabaseClient {
+  // The backend never uses realtime. The transport is passed explicitly because the realtime
+  // client connects at construction, and Node 20 has no built-in WebSocket (Node 22 does).
   return createClient(url, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
+    realtime: { transport: WebSocket as unknown as RealtimeTransport },
   });
 }
 
