@@ -13,18 +13,20 @@
     "frontend-content-editor"
   ],
   "engines": {
-    "node": ">=20.19.0"
+    "node": "\u003e=20.19.0"
   },
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "lint": "eslint . && stylelint \"**/*.scss\"",
+    "lint": "eslint . \u0026\u0026 stylelint \"**/*.scss\"",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "dev": "concurrently -k -n backend,player,dashboard -c blue,green,magenta \"npm run dev --workspace @quiz/backend\" \"npm run dev --workspace @quiz/frontend-player\" \"npm run dev --workspace @quiz/frontend-group-dashboard\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "concurrently": "^9.2.5",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
