@@ -51,7 +51,7 @@ Out of scope (later plans):
 - [x] `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test`, and `npm run build` pass.
 - [x] Backend refuses to start without `JOIN_LOG_HASH_KEY`, and the error names the variable.
 - [x] Backend starts with a valid environment, and `/health` returns 200.
-- [ ] Migration applied to a local Supabase instance. Not run here: the Supabase CLI is not installed.
+- [ ] Migration applied to a local Supabase instance. Not run here: the Supabase CLI is not installed. Plan stays in `wip/` until this is checked.
 
 ## Carried over from plan 000
 - Frontend dev servers were not started in this environment. Confirm locally with `npm run dev --workspace <app>`.

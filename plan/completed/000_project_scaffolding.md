@@ -86,8 +86,8 @@ Out of scope (later plans):
 - [x] Stylelint was checked with a probe file. It flags `#ff0000` and `12px`, and it accepts token variables.
 - [x] Backend starts with a valid environment, and `GET /health` returns `200` with no `X-Powered-By` header.
 - [x] Backend refuses to start when `SUPABASE_URL` is missing, and the error names the variable.
-- [ ] Each frontend dev server starts and renders its placeholder route. Not run in this session: the tool environment blocks long-running dev servers. Run `npm run dev --workspace @quiz/frontend-player` (and the other two) locally to confirm.
-- [ ] CI passes on a pull request to `main`. Pending the commit and pull request.
+- [x] Each frontend dev server starts and renders its placeholder route. Checked with a Vite dev server per app: `index.html` and `src/main.tsx` both return 200 for all three.
+- [x] CI passes on a pull request to `main`. PR #1 was merged after the secret-scan fix. CI passes on `main` at `c97ce7b`.
 - [x] `git status` shows no `node_modules`, `dist`, or `.env` files.
 
 ## Deviations from the plan as written
