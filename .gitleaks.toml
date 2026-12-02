@@ -1,0 +1,11 @@
+# Gitleaks configuration. Extends the default rules (design/17_security.md).
+title = "Quizmaster gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test-only placeholder keys. Real keys never use the test-key marker."
+regexes = [
+  '''test-key''',
+]
