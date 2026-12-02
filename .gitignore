@@ -91,3 +91,6 @@ desktop.ini
 
 # Kiro / local AI tool state is per-developer
 .kiro/local/
+
+.vercel
+.env*
