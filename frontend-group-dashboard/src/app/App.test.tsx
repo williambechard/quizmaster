@@ -4,8 +4,8 @@ import copy from "@quiz/data/copy.config.json";
 import { App } from "./App";
 
 describe("App", () => {
-  it("renders the app title from the shared copy file", () => {
+  it("opens on the create-room screen", () => {
     render(<App />);
-    expect(screen.getByRole("heading", { name: copy.app.title })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: copy.host.createTitle })).toBeInTheDocument();
   });
 });

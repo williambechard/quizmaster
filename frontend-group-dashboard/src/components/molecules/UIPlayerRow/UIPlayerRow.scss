@@ -1,0 +1,34 @@
+@use "tokens" as *;
+
+.ui-player-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: $space-4;
+  padding: $space-3 $space-4;
+  border-bottom: 1px solid $color-background;
+  font-size: $font-size-md;
+
+  &[data-connected="no"] {
+    color: $color-text-secondary;
+  }
+
+  &__team {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  &__time {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  &__remove {
+    min-height: $size-touch-target;
+    padding: 0 $space-4;
+    border: 1px solid $color-danger;
+    border-radius: $radius-md;
+    background: transparent;
+    color: $color-danger;
+  }
+}

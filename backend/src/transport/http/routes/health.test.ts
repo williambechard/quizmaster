@@ -1,8 +1,8 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { createApp } from "../../../app";
 import { loadEnv } from "../../../config/env";
 import { loadConfig } from "../../../config/loadConfig";
+import { buildServer } from "../../../server";
 
 const env = loadEnv({
   CORS_ORIGINS: "https://quiz-player.example.com",
@@ -10,7 +10,8 @@ const env = loadEnv({
   SUPABASE_SERVICE_ROLE_KEY: "service-key-for-tests",
   JOIN_LOG_HASH_KEY: "a-test-key-that-is-at-least-32-characters-long",
 });
-const app = createApp(env, loadConfig());
+const server = buildServer(env, loadConfig());
+const app = server.httpServer;
 
 describe("GET /health", () => {
   it("returns 200 with status ok", async () => {

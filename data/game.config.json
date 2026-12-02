@@ -33,7 +33,8 @@
   "limits": {
     "maxActiveRooms": 50,
     "maxSocketsTotal": 2000,
-    "maxRoomCreatesPerIpPerHour": 10
+    "maxRoomCreatesPerIpPerHour": 10,
+    "wrongCodeAttemptsPerTenMinutes": 30
   },
   "retention": {
     "playerResultsDays": 90

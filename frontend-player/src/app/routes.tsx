@@ -1,15 +1,22 @@
-import { Route, Routes } from "react-router";
-import copy from "@quiz/data/copy.config.json";
+import { Route, Routes, useParams } from "react-router";
+import { JoinScreen } from "../screens/JoinScreen/JoinScreen";
+import { WaitingScreen } from "../screens/WaitingScreen/WaitingScreen";
+import { usePlayerSession } from "../hooks/usePlayerSession";
 
-// Placeholder until the join and question screens are built.
-function HomePlaceholder() {
-  return <h1>{copy.app.title}</h1>;
+function JoinRoute() {
+  const { code = "" } = useParams();
+  const session = usePlayerSession();
+  if (session.view.status === "waiting") {
+    return <WaitingScreen room={session.room} teamId={session.view.teamId} />;
+  }
+  return <JoinScreen initialCode={code} onJoin={session.join} />;
 }
 
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<HomePlaceholder />} />
+      <Route path="/" element={<JoinRoute />} />
+      <Route path="/join/:code" element={<JoinRoute />} />
     </Routes>
   );
 }

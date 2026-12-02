@@ -1,0 +1,31 @@
+@use "tokens" as *;
+
+.ui-room-code-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-4;
+  padding: $space-8;
+  background: $color-surface;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-md;
+
+  &__code {
+    font-size: $font-size-display;
+    font-weight: $font-weight-bold;
+    letter-spacing: 0.15em;
+    margin: 0;
+  }
+
+  &__qr {
+    width: 16rem;
+    height: 16rem;
+  }
+
+  &__hint {
+    font-size: $font-size-lg;
+    color: $color-text-secondary;
+    margin: 0;
+    text-align: center;
+  }
+}

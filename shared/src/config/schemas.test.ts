@@ -86,7 +86,12 @@ describe("gameConfigSchema rooms", () => {
       lobbyNoPlayersMinutes: 5,
       emptyRoomCloseMinutes: 2,
     },
-    limits: { maxActiveRooms: 50, maxSocketsTotal: 2000, maxRoomCreatesPerIpPerHour: 10 },
+    limits: {
+      maxActiveRooms: 50,
+      maxSocketsTotal: 2000,
+      maxRoomCreatesPerIpPerHour: 10,
+      wrongCodeAttemptsPerTenMinutes: 30,
+    },
     retention: { playerResultsDays: 90 },
   };
 

@@ -19,6 +19,14 @@ export default defineConfig({
       "@lib": src("lib"),
     },
   },
+  css: {
+    preprocessorOptions: {
+      scss: {
+        // Lets component styles write `@use "tokens" as *;` to reach the shared design tokens.
+        loadPaths: [fileURLToPath(new URL("../ui/src/styles", import.meta.url))],
+      },
+    },
+  },
   server: {
     // Packages are symlinked from the monorepo root, so Vite must be allowed to serve them.
     fs: { allow: [repoRoot] },
@@ -26,5 +34,6 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
+    css: false,
   },
 });

@@ -1,11 +1,20 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import copy from "@quiz/data/copy.config.json";
 import { App } from "./App";
 
+vi.mock("../services/roomSocket", () => ({
+  loadStoredSession: () => null,
+  clearStoredSession: () => undefined,
+  storeSession: () => undefined,
+  joinRoom: vi.fn(),
+  resumeRoom: vi.fn(),
+  onRoomState: () => () => undefined,
+}));
+
 describe("App", () => {
-  it("renders the app title from the shared copy file", () => {
+  it("opens on the join screen", () => {
     render(<App />);
-    expect(screen.getByRole("heading", { name: copy.app.title })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: copy.player.joinTitle })).toBeInTheDocument();
   });
 });

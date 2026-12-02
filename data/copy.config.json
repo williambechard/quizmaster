@@ -6,7 +6,16 @@
   "player": {
     "joinTitle": "Join the quiz",
     "roomCodeLabel": "Room code",
-    "nameLabel": "Your name"
+    "nameLabel": "Your name",
+    "errors": {
+      "join_refused": "We could not join that room. Check the code and try again.",
+      "room_full": "This game is full.",
+      "name_rejected": "Choose a name of 1 to 20 letters or numbers.",
+      "rate_limited": "Too many attempts. Wait a few minutes and try again.",
+      "invalid_payload": "Something went wrong. Please try again."
+    },
+    "waitingTitle": "You are in",
+    "waitingBody": "Wait for the host to start the game."
   },
   "projector": {
     "lobbyTitle": "Join with the room code",
@@ -14,5 +23,17 @@
   },
   "editor": {
     "signInTitle": "Sign in to edit questions"
+  },
+  "host": {
+    "createTitle": "Create a game",
+    "roundsLabel": "Number of rounds",
+    "timeLabel": "Seconds per question",
+    "createSubmit": "Create room",
+    "lobbyTitle": "Lobby",
+    "scanHint": "Scan the code or go to the player app and enter the room code.",
+    "startButton": "Start game",
+    "removeButton": "Remove",
+    "emptyLobby": "No players yet.",
+    "createError": "Could not create the room. Try again in a moment."
   }
 }

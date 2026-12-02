@@ -45,7 +45,7 @@ Projector typography and spacing use the same tokens with larger values set in `
 - Team colors come from `teams.config.json` and map to `$color-team-*`. The build step generates the mapping.
 
 ## Rules
-1. Component SCSS uses `@use "@styles/tokens" as *;` and nothing else for values.
+1. Component SCSS uses `@use "tokens" as *;` and nothing else for values.
 2. No hex colors, pixel sizes, or font sizes outside `tokens/`. A linter enforces this (Stylelint rule set, see `10_testing.md`).
 3. If a value is needed and no token fits, add a token. Do not add a one-off value to a component.
 4. Use relative units (`rem`) for font sizes and spacing through the tokens, so user zoom works.
@@ -56,7 +56,7 @@ Projector typography and spacing use the same tokens with larger values set in `
 
 ## Example
 ```scss
-@use "@styles/tokens" as *;
+@use "tokens" as *;
 
 .ui-button {
   padding: $space-3 $space-5;

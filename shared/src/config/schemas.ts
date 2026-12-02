@@ -50,6 +50,7 @@ export const gameConfigSchema = z.object({
     maxActiveRooms: positiveInt,
     maxSocketsTotal: positiveInt,
     maxRoomCreatesPerIpPerHour: positiveInt,
+    wrongCodeAttemptsPerTenMinutes: positiveInt,
   }),
   retention: z.object({
     playerResultsDays: positiveInt,
@@ -136,12 +137,27 @@ export const copyConfigSchema = z.object({
     joinTitle: z.string().min(1),
     roomCodeLabel: z.string().min(1),
     nameLabel: z.string().min(1),
+    waitingTitle: z.string().min(1),
+    waitingBody: z.string().min(1),
+    errors: z.record(z.string(), z.string().min(1)),
   }),
   projector: z.object({
     lobbyTitle: z.string().min(1),
     waitingForPlayers: z.string().min(1),
   }),
   editor: z.object({ signInTitle: z.string().min(1) }),
+  host: z.object({
+    createTitle: z.string().min(1),
+    roundsLabel: z.string().min(1),
+    timeLabel: z.string().min(1),
+    createSubmit: z.string().min(1),
+    lobbyTitle: z.string().min(1),
+    scanHint: z.string().min(1),
+    startButton: z.string().min(1),
+    removeButton: z.string().min(1),
+    emptyLobby: z.string().min(1),
+    createError: z.string().min(1),
+  }),
 });
 
 export const blocklistSchema = z.array(z.string().min(1).max(40));

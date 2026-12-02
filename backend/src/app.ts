@@ -4,10 +4,12 @@ import express, { type Express } from "express";
 import helmet from "helmet";
 import type { AppConfig } from "./config/loadConfig";
 import type { Env } from "./config/env";
+import type { RoomService } from "./services/rooms/roomService";
 import { isAllowedOrigin } from "./transport/http/middleware/cors";
 import { createHealthRouter } from "./transport/http/routes/health";
+import { createRoomsRouter } from "./transport/http/routes/rooms";
 
-export function createApp(env: Env, config: AppConfig): Express {
+export function createApp(env: Env, config: AppConfig, roomService: RoomService): Express {
   const app = express();
 
   app.disable("x-powered-by");
@@ -25,6 +27,7 @@ export function createApp(env: Env, config: AppConfig): Express {
   );
   app.use(express.json({ limit: "100kb" }));
   app.use(createHealthRouter());
+  app.use(createRoomsRouter(roomService));
 
   return app;
 }

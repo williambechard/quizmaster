@@ -1,0 +1,53 @@
+@use "tokens" as *;
+
+.join-screen {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: $space-8 $space-4;
+
+  &__title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    margin: 0;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+  }
+
+  &__label {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  &__input {
+    min-height: $size-touch-target;
+    padding: $space-3;
+    font-size: $font-size-md;
+    border-radius: $radius-md;
+    border: 1px solid $color-text-secondary;
+  }
+
+  &__submit {
+    min-height: $size-touch-target;
+    font-size: $font-size-md;
+    font-weight: $font-weight-medium;
+    border-radius: $radius-pill;
+    border: none;
+    background: $color-brand-primary;
+    color: $color-text-on-brand;
+  }
+
+  &__error {
+    color: $color-danger;
+    margin: 0;
+  }
+}
