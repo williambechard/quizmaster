@@ -1,0 +1,38 @@
+{
+  "$comment": "Team bonus definitions. See design/01_game_rules.md. Probabilities apply to random bonuses only.",
+  "bonuses": [
+    {
+      "key": "fastest-fingers",
+      "title": "Fastest Fingers",
+      "type": "checkpoint",
+      "points": 150
+    },
+    {
+      "key": "most-confidently-incorrect",
+      "title": "Most Confidently Incorrect",
+      "type": "checkpoint",
+      "points": 100,
+      "confidenceWindowFraction": 0.333
+    },
+    {
+      "key": "team-streak",
+      "title": "Team Streak",
+      "type": "random",
+      "points": 75,
+      "probability": 0.1
+    },
+    {
+      "key": "comeback",
+      "title": "Comeback",
+      "type": "checkpoint",
+      "points": 120
+    },
+    {
+      "key": "lucky-draw",
+      "title": "Lucky Draw",
+      "type": "random",
+      "points": 200,
+      "probability": 0.05
+    }
+  ]
+}

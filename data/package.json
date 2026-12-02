@@ -1,0 +1,9 @@
+{
+  "name": "@quiz/data",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tunable game configuration. JSON only. Read by the backend and both frontends.",
+  "exports": {
+    "./*": "./*"
+  }
+}

@@ -1,0 +1,11 @@
+# Supabase CLI configuration. Placeholder until the project is linked.
+# Run `supabase init` on a machine with the CLI installed to replace this file with the full default.
+project_id = "quizmaster"
+
+[api]
+enabled = true
+port = 54321
+
+[db]
+port = 54322
+major_version = 17

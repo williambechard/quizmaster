@@ -1,0 +1,41 @@
+{
+  "$comment": "Tunable gameplay values. Validated at backend startup. See design/01_game_rules.md and design/06_rooms_and_joining.md.",
+  "questions": {
+    "defaultTimeLimitSeconds": 20,
+    "revealSeconds": 8,
+    "basePoints": 100,
+    "speedBonusCap": 50
+  },
+  "teamTiers": [
+    { "maxPlayers": 40, "teams": 2 },
+    { "maxPlayers": 80, "teams": 4 },
+    { "maxPlayers": 120, "teams": 6 },
+    { "maxPlayers": 200, "teams": 8 }
+  ],
+  "streaks": {
+    "maxMultiplier": 3,
+    "steps": [
+      { "correctInRow": 3, "multiplier": 1.5 },
+      { "correctInRow": 5, "multiplier": 2 }
+    ]
+  },
+  "bonuses": {
+    "checkpointIntervalRounds": 5
+  },
+  "rooms": {
+    "maxPlayersPerRoom": 200,
+    "roomCodeLength": 6,
+    "reconnectGraceSeconds": 120,
+    "lobbyNoHostMinutes": 5,
+    "lobbyNoPlayersMinutes": 5,
+    "emptyRoomCloseMinutes": 2
+  },
+  "limits": {
+    "maxActiveRooms": 50,
+    "maxSocketsTotal": 2000,
+    "maxRoomCreatesPerIpPerHour": 10
+  },
+  "retention": {
+    "playerResultsDays": 90
+  }
+}

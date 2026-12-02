@@ -1,0 +1,18 @@
+{
+  "$comment": "User-facing text for every app. Keep copy here, not in components.",
+  "app": {
+    "title": "Quizmaster"
+  },
+  "player": {
+    "joinTitle": "Join the quiz",
+    "roomCodeLabel": "Room code",
+    "nameLabel": "Your name"
+  },
+  "projector": {
+    "lobbyTitle": "Join with the room code",
+    "waitingForPlayers": "Waiting for players"
+  },
+  "editor": {
+    "signInTitle": "Sign in to edit questions"
+  }
+}

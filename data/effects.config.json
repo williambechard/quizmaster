@@ -1,0 +1,22 @@
+{
+  "$comment": "Motion timings and effect budgets. Read by ui/src/motion (TypeScript) and generated into SCSS tokens. See design/15_motion_and_effects.md.",
+  "durationsMs": {
+    "fast": 150,
+    "base": 300,
+    "slow": 600
+  },
+  "springs": {
+    "gentle": { "stiffness": 120, "damping": 14 },
+    "snappy": { "stiffness": 260, "damping": 22 }
+  },
+  "defaultLevel": {
+    "player": "medium",
+    "projector": "high"
+  },
+  "levels": {
+    "high": { "particlesPerBurst": 120, "particleCap": 300, "ambientLoops": true },
+    "medium": { "particlesPerBurst": 60, "particleCap": 150, "ambientLoops": true },
+    "low": { "particlesPerBurst": 20, "particleCap": 40, "ambientLoops": false },
+    "reduced": { "particlesPerBurst": 0, "particleCap": 0, "ambientLoops": false }
+  }
+}

@@ -1,0 +1,26 @@
+// Global reset and base typography. Imported once through styles/index.scss.
+@use "../tokens" as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  font-family: $font-family-base;
+  font-size: $font-size-md;
+  line-height: $line-height-normal;
+  color: $color-text-primary;
+  background: $color-background;
+}
+
+:focus-visible {
+  outline: 3px solid $color-focus;
+  outline-offset: 2px;
+}

@@ -1,0 +1,7 @@
+// Durations and easings for CSS. Values mirror data/effects.config.json durationsMs.
+// A later plan generates this file from the JSON so the two cannot drift.
+$motion-fast: 150ms;
+$motion-base: 300ms;
+$motion-slow: 600ms;
+
+$ease-standard: cubic-bezier(0.2, 0, 0, 1);
