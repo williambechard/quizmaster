@@ -162,6 +162,54 @@ export const copyConfigSchema = z.object({
 
 export const blocklistSchema = z.array(z.string().min(1).max(40));
 
+const questionBase = {
+  id: z.string().regex(/^[a-z0-9-]{1,40}$/, "id must be lowercase letters, digits, or hyphens"),
+  text: z.string().min(1).max(280),
+  timeLimitSeconds: z.number().int().min(5).max(120).optional(),
+  basePoints: z.number().int().min(0).max(10000).optional(),
+};
+
+const questionSchema = z.discriminatedUnion("type", [
+  z.strictObject({
+    ...questionBase,
+    type: z.literal("true_false"),
+    correctAnswer: z.enum(["True", "False"]),
+  }),
+  z
+    .strictObject({
+      ...questionBase,
+      type: z.literal("multiple_choice"),
+      options: z.array(z.string().min(1).max(100)).min(2).max(4),
+      correctAnswer: z.string().min(1).max(100),
+    })
+    .refine((question) => new Set(question.options).size === question.options.length, {
+      message: "options must be unique",
+    })
+    .refine((question) => question.options.includes(question.correctAnswer), {
+      message: "correctAnswer must be one of the options",
+    }),
+  z.strictObject({
+    ...questionBase,
+    type: z.literal("numeric"),
+    correctAnswer: z.number(),
+    tolerance: z.number().min(0).default(0),
+  }),
+]);
+
+export const questionSetSchema = z
+  .object({
+    title: z.string().min(1).max(80),
+    questions: z.array(questionSchema).min(1).max(50),
+  })
+  .refine(
+    (set) => new Set(set.questions.map((question) => question.id)).size === set.questions.length,
+    {
+      message: "question ids must be unique within a set",
+    },
+  );
+
+export type QuestionSet = z.infer<typeof questionSetSchema>;
+
 export type GameConfig = z.infer<typeof gameConfigSchema>;
 export type TeamsConfig = z.infer<typeof teamsConfigSchema>;
 export type BonusesConfig = z.infer<typeof bonusesConfigSchema>;

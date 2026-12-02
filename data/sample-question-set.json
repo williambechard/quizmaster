@@ -1,0 +1,95 @@
+{
+  "$comment": "Placeholder question set for testing games until the content platform exists. Replace or remove once real content is loaded. Types: true_false, multiple_choice, numeric. Optional per-question timeLimitSeconds and basePoints override data/game.config.json.",
+  "title": "Sample quiz (placeholder content)",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "true_false",
+      "text": "The Eiffel Tower is in Paris.",
+      "correctAnswer": "True"
+    },
+    {
+      "id": "q02",
+      "type": "true_false",
+      "text": "Water boils at 100 degrees Celsius at sea level.",
+      "correctAnswer": "True"
+    },
+    {
+      "id": "q03",
+      "type": "true_false",
+      "text": "The Great Wall of China is visible to the naked eye from the Moon.",
+      "correctAnswer": "False"
+    },
+    {
+      "id": "q04",
+      "type": "true_false",
+      "text": "Octopuses have three hearts.",
+      "correctAnswer": "True"
+    },
+    {
+      "id": "q05",
+      "type": "multiple_choice",
+      "text": "Which planet is closest to the Sun?",
+      "options": ["Venus", "Mercury", "Mars", "Earth"],
+      "correctAnswer": "Mercury"
+    },
+    {
+      "id": "q06",
+      "type": "multiple_choice",
+      "text": "What is the chemical symbol for gold?",
+      "options": ["Au", "Ag", "Gd", "Go"],
+      "correctAnswer": "Au"
+    },
+    {
+      "id": "q07",
+      "type": "multiple_choice",
+      "text": "Which language has the most native speakers worldwide?",
+      "options": ["Mandarin Chinese", "English", "Spanish", "Hindi"],
+      "correctAnswer": "Mandarin Chinese"
+    },
+    {
+      "id": "q08",
+      "type": "multiple_choice",
+      "text": "In which year did the first iPhone go on sale?",
+      "options": ["2005", "2007", "2009", "2010"],
+      "correctAnswer": "2007",
+      "timeLimitSeconds": 25
+    },
+    {
+      "id": "q09",
+      "type": "multiple_choice",
+      "text": "Which organ produces insulin?",
+      "options": ["Liver", "Pancreas", "Kidney", "Stomach"],
+      "correctAnswer": "Pancreas"
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "text": "What is the capital of Australia?",
+      "options": ["Sydney", "Melbourne", "Canberra", "Perth"],
+      "correctAnswer": "Canberra"
+    },
+    {
+      "id": "q11",
+      "type": "numeric",
+      "text": "How many bones are in the adult human body?",
+      "correctAnswer": 206,
+      "tolerance": 0
+    },
+    {
+      "id": "q12",
+      "type": "numeric",
+      "text": "How many minutes are in a day?",
+      "correctAnswer": 1440,
+      "tolerance": 0
+    },
+    {
+      "id": "q13",
+      "type": "numeric",
+      "text": "What is the boiling point of water in degrees Fahrenheit at sea level?",
+      "correctAnswer": 212,
+      "tolerance": 0,
+      "basePoints": 150
+    }
+  ]
+}

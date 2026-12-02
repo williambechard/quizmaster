@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  questionSetSchema,
   bonusesConfigSchema,
   effectsConfigSchema,
   gameConfigSchema,
@@ -105,5 +106,45 @@ describe("gameConfigSchema rooms", () => {
       rooms: { ...validGame.rooms, roomCodeLength: 4 },
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe("questionSetSchema", () => {
+  const trueFalse = { id: "q01", type: "true_false", text: "Water is wet.", correctAnswer: "True" };
+  const choice = {
+    id: "q02",
+    type: "multiple_choice",
+    text: "Pick one.",
+    options: ["A", "B"],
+    correctAnswer: "A",
+  };
+
+  it("accepts a valid mixed set", () => {
+    const result = questionSetSchema.safeParse({ title: "Mixed", questions: [trueFalse, choice] });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a correct answer that is not one of the options", () => {
+    const result = questionSetSchema.safeParse({
+      title: "Bad",
+      questions: [{ ...choice, correctAnswer: "C" }],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects duplicate question ids within a set", () => {
+    const result = questionSetSchema.safeParse({
+      title: "Dupes",
+      questions: [trueFalse, { ...trueFalse }],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("gives numeric questions a tolerance of zero by default", () => {
+    const result = questionSetSchema.parse({
+      title: "Numbers",
+      questions: [{ id: "q03", type: "numeric", text: "Count", correctAnswer: 206 }],
+    });
+    expect(result.questions[0]).toMatchObject({ tolerance: 0 });
   });
 });
