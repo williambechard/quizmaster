@@ -1,6 +1,6 @@
-# 003 Rounds, Scoring, and Bonuses (DRAFT, not started)
+# 003 Rounds, Scoring, and Bonuses
 
-Status: implemented and passing automated checks. The manual browser run is still open (see Status).
+Status: complete. Automated checks pass and the developer played a full game locally with several browser windows.
 
 ## Goal
 Run a full game after the host starts it:
@@ -94,7 +94,7 @@ Implementation note: a correct answer uses the streak after it is counted, so th
 - [ ] Engine rules have boundary tests (decisions 2, 3, 5, 6, 7).
 - [ ] Payload test: no correct answer appears in any event before the reveal.
 - [ ] Integration test: a full game of three rounds with three players runs to the end with the expected final team totals.
-- [ ] Manual run in two or three browser windows, recorded in this plan. Not possible in the authoring environment without a browser.
+- [x] Manual run: completed by the developer locally with several browser windows. Reported as working.
 
 ## Risks
 - **Timing.** Phones with bad clocks. Mitigated by server deadlines and countdowns from the offset (`04_realtime_protocol.md`).
@@ -119,5 +119,5 @@ Deviations and implementation notes:
 7. Results are kept in memory, as decided.
 
 Still open:
-- Manual check (step H): run the backend, the dashboard, and two or three player windows locally, play a short game, and record the result here. Not possible without a browser.
-- The question set picker shows only the sample set until the content platform loads real sets.
+- Manual check (step H): completed by the developer locally. Reported as working.
+- The question set picker lists only the sample set until plan 004 loads real sets from Supabase.

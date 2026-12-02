@@ -1,6 +1,6 @@
-# 002 Realtime Room Flow (DRAFT, not started)
+# 002 Realtime Room Flow
 
-Status: implemented. Automated checks pass. The manual browser check is still open (see Status below).
+Status: complete. Automated checks pass and the developer ran a game locally with several browser windows.
 
 ## Goal
 Make a room work end to end, from creation to start, over Socket.IO:
@@ -101,7 +101,7 @@ Wrong-code limit: 30 wrong codes per IP per 10 minutes, so one mistyped code at 
 ### J. Verification
 - [ ] `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test`, and `npm run build` pass.
 - [ ] The backend integration tests pass against a real Socket.IO server.
-- [ ] Manual check: run the backend, the dashboard, and the player app locally. Create a room, join from two browser windows, start the game, and try a fourth join. Record the result in the plan.
+- [x] Manual check: run locally by the developer. Players joined from several browser windows and the game ran normally.
 - [ ] Join log: each attempt appears in the in-memory log with the expected outcome, and no raw IP address or wrong code is recorded.
 - [ ] `/health` still returns 200.
 
@@ -129,5 +129,5 @@ Deviations from the draft:
 3. The test setup calls Testing Library `cleanup` after each test, because Vitest globals are off.
 
 Still open:
-- Manual check (step J): run the backend, dashboard, and player app locally in two browser windows. Create a room, join from both windows, start the game, and try a late join. Record the result here. Not run here: no browser available.
-- Join log check: the in-memory log is verified by the integration and unit tests. Confirm it manually once the browser check is done.
+- Manual check (step J): completed by the developer locally. Reported as working.
+- Join log: verified by the integration and unit tests. Persistence of the join log moves to plan 004.
