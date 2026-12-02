@@ -1,0 +1,29 @@
+// Palette and semantic colors. Placeholder values until brand colors are chosen.
+$color-brand-primary: #3b5bdb;
+$color-brand-secondary: #7048e8;
+
+$color-neutral-0: #ffffff;
+$color-neutral-100: #f8f9fa;
+$color-neutral-700: #343a40;
+$color-neutral-900: #121417;
+
+$color-text-primary: $color-neutral-900;
+$color-text-secondary: $color-neutral-700;
+$color-text-on-brand: $color-neutral-0;
+$color-surface: $color-neutral-0;
+$color-background: $color-neutral-100;
+$color-focus: #1c7ed6;
+
+$color-success: #2b8a3e;
+$color-danger: #c92a2a;
+$color-warning: #e67700;
+
+// One color per possible team (up to 8). Names match teams.config.json colorToken values.
+$color-team-1: #e03131;
+$color-team-2: #1971c2;
+$color-team-3: #2f9e44;
+$color-team-4: #f08c00;
+$color-team-5: #9c36b5;
+$color-team-6: #e8590c;
+$color-team-7: #0c8599;
+$color-team-8: #d6336c;

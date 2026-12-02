@@ -66,6 +66,6 @@ Rules:
 The component rule keeps logic in `Name.tsx`. Complex logic should move out to `hooks/` or `lib/`, so the component stays small. A component file should not grow past about 150 lines. If it does, split it into molecules.
 
 ## Imports
-- Use the path aliases defined in `16_project_structure.md`: `@quiz/ui`, `@quiz/shared`, `@data/*`, and the app-local aliases.
+- Use the path aliases defined in `16_project_structure.md`: `@quiz/ui`, `@quiz/shared`, `@quiz/data/*`, and the app-local aliases.
 - Components import tokens through `@quiz/ui` styles. They do not import each other's SCSS.
 - Screens do not import SCSS for components.

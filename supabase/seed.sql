@@ -1,0 +1,2 @@
+-- Seed data for local development. Added with the content plan.
+-- Intentionally empty: no real content or credentials belong in the repository.

@@ -1,0 +1,40 @@
+{
+  "customSyntax": "postcss-scss",
+  "ignoreFiles": ["ui/src/styles/tokens/**"],
+  "plugins": ["stylelint-declaration-strict-value"],
+  "rules": {
+    "scale-unlimited/declaration-strict-value": [
+      [
+        "/color/",
+        "background",
+        "font-size",
+        "font-family",
+        "font-weight",
+        "line-height",
+        "padding",
+        "margin",
+        "gap",
+        "border-radius",
+        "box-shadow",
+        "z-index",
+        "transition-duration",
+        "animation-duration"
+      ],
+      {
+        "ignoreValues": [
+          "inherit",
+          "initial",
+          "unset",
+          "transparent",
+          "currentColor",
+          "none",
+          "auto",
+          "0",
+          "0px"
+        ],
+        "message": "Use a design token from ui/src/styles/tokens instead of a literal value (design/08_styling_tokens.md).",
+        "disableFix": true
+      }
+    ]
+  }
+}

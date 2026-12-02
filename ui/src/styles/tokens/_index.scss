@@ -1,0 +1,11 @@
+// Single entry point for design tokens (design/08_styling_tokens.md).
+// Component SCSS imports this file and nothing else for values.
+@forward "colors";
+@forward "spacing";
+@forward "typography";
+@forward "radius";
+@forward "shadow";
+@forward "motion";
+@forward "breakpoints";
+@forward "z-index";
+@forward "size";

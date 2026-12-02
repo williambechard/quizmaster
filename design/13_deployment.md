@@ -28,9 +28,9 @@ The repo has four deployable or shared parts:
 - Root directory: repo root, so the workspace lockfile and all packages are present.
 - Build command: `npm ci && npm run build --workspace backend`.
 - Start command: `npm run start --workspace backend`.
-- Instance: free. It spins down after 15 minutes with no inbound traffic and takes about a minute to wake. Active special rooms keep it awake with heartbeats (see `04_realtime_protocol.md`). A spin-down during a game clears live state, so heartbeats are required.
+- Instance: free. It spins down after 15 minutes with no inbound traffic and takes about a minute to wake. Active rooms keep it awake with heartbeats (see `04_realtime_protocol.md`). A spin-down during a game clears live state, so heartbeats are required.
 - Health check path: `/health`.
-- Environment variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CORS_ORIGINS` (Vercel domains), `NODE_ENV`.
+- Environment variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CORS_ORIGINS` (Vercel domains), `NODE_ENV`, `JOIN_LOG_HASH_KEY`.
 - WebSocket support is on by default. CORS is restricted to the Vercel domains.
 
 ## Supabase
@@ -54,7 +54,7 @@ The repo has four deployable or shared parts:
 2. Apply any Supabase migrations to production.
 3. Deploy the server on Render and wait for the health check.
 4. Deploy the client on Vercel.
-5. Run the smoke check: create a special room, join with a second device, start, answer one round, end.
+5. Run the smoke check: create a room, join with a second device, start, answer one round, end.
 
 ## Rollback
 - Vercel: promote a previous deployment.

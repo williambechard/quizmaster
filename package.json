@@ -1,0 +1,38 @@
+{
+  "name": "quizmaster",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Live company quiz game: player web app, group dashboard, content editor, and backend.",
+  "workspaces": [
+    "data",
+    "shared",
+    "ui",
+    "backend",
+    "frontend-player",
+    "frontend-group-dashboard",
+    "frontend-content-editor"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "eslint . && stylelint \"**/*.scss\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "postcss-scss": "^4.0.9",
+    "prettier": "^3.10.1",
+    "stylelint": "^17.16.0",
+    "stylelint-declaration-strict-value": "^1.13.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

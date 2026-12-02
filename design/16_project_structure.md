@@ -73,10 +73,10 @@ ESLint import boundary rules enforce this in CI.
 |---|---|
 | `@quiz/shared` | `shared/src` |
 | `@quiz/ui` | `ui/src` |
-| `@data/*` | `data/*` |
+| `@quiz/data/*` | `data/*` (JSON config files, imported by package name) |
 | `@app/*`, `@screens/*`, `@components/*`, `@hooks/*`, `@services/*`, `@config/*`, `@lib/*` | Folders inside the current frontend `src/` |
 
-Aliases are defined once in `tsconfig.base.json` and mirrored in each app's Vite or Node config.
+Workspace packages (`@quiz/shared`, `@quiz/ui`, `@quiz/data`) resolve through npm workspace links, so no alias is needed for them. App-folder aliases are set in each frontend's `tsconfig.json` (`paths`) and `vite.config.ts` (`resolve.alias`).
 
 ## backend/
 
@@ -94,7 +94,7 @@ backend/
         handlers/             roomHandlers.ts, answerHandlers.ts, hostHandlers.ts
         middleware/           payload validation, host token check
     services/
-      rooms/                  room manager, lifecycle, overflow, heartbeat tracking
+      rooms/                  room manager, lifecycle, join rules, heartbeat tracking
       game/                   game session, round timers, checkpoints
       results/                writes results to Supabase
     engine/                   Pure game rules. No I/O.
@@ -277,7 +277,7 @@ data/
   README.md                   What each file controls and how to edit it safely
 ```
 
-Frontends import these JSON files through the `@data` alias at build time. The backend reads them from disk at start. Both validate them against schemas in `shared/`.
+Frontends and the backend import these JSON files by package name (`@quiz/data/<file>`). Both validate them against schemas in `shared/`.
 
 ## supabase/
 

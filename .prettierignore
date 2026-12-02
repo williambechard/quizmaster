@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+package-lock.json
+# Design and plan docs are free-form Markdown. Their formatting is reviewed by hand.
+design
+plan

@@ -1,0 +1,13 @@
+{
+  "$comment": "Up to 8 teams. Names and emblems are placeholders. colorToken must match a $color-team-N token in ui/src/styles/tokens/_colors.scss.",
+  "teams": [
+    { "id": 1, "name": "Red Rockets", "colorToken": "team-1", "emblem": "rocket" },
+    { "id": 2, "name": "Blue Bolts", "colorToken": "team-2", "emblem": "bolt" },
+    { "id": 3, "name": "Green Giants", "colorToken": "team-3", "emblem": "tree" },
+    { "id": 4, "name": "Yellow Stars", "colorToken": "team-4", "emblem": "star" },
+    { "id": 5, "name": "Purple Comets", "colorToken": "team-5", "emblem": "comet" },
+    { "id": 6, "name": "Orange Foxes", "colorToken": "team-6", "emblem": "fox" },
+    { "id": 7, "name": "Teal Turtles", "colorToken": "team-7", "emblem": "turtle" },
+    { "id": 8, "name": "Pink Panthers", "colorToken": "team-8", "emblem": "panther" }
+  ]
+}
