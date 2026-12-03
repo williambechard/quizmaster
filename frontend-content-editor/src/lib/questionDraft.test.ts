@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { QuestionDraft } from "@quiz/shared";
-import { moveQuestion, newQuestion, validateDraft } from "./questionDraft";
+import { newQuestion, validateDraft } from "./questionDraft";
 
 describe("newQuestion", () => {
   it("creates questions with unique IDs that match the game's ID rule", () => {
@@ -32,14 +32,5 @@ describe("validateDraft", () => {
 
   it("requires at least one question", () => {
     expect(validateDraft("Quiz", []).length).toBeGreaterThan(0);
-  });
-});
-
-describe("moveQuestion", () => {
-  it("swaps a question with its neighbour and leaves the ends alone", () => {
-    const list = [newQuestion("true_false"), newQuestion("numeric"), newQuestion("true_false")];
-    const [a, b, c] = list;
-    expect(moveQuestion(list, 0, 1).map((question) => question.id)).toEqual([b?.id, a?.id, c?.id]);
-    expect(moveQuestion(list, 0, -1)).toEqual(list);
   });
 });

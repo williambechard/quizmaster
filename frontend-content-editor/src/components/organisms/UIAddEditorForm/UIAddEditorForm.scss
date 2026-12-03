@@ -1,0 +1,15 @@
+@use "tokens" as *;
+
+.ui-add-editor-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: $space-4;
+
+  &__message {
+    width: 100%;
+    margin: 0;
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+}

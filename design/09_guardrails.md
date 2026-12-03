@@ -5,7 +5,7 @@ These rules apply to every change. When a rule conflicts with a deadline, the ru
 ## Code structure
 1. **Separation of concerns.** Rendering, state, data access, and game rules are in separate folders. See `07_frontend_structure.md` and `03_architecture.md`.
 2. **Atomic components.** Components are atoms, molecules, or organisms. No component reaches across levels with its own data access.
-3. **Three-file component rule.** Each component folder has `Name.tsx`, `Name.test.tsx`, and `Name.scss`, and nothing else unless a documented exception is added to these docs. Exception: third-party component libraries that `07_frontend_structure.md` names (antd in the editor) render their own internal styles. Our code still uses no inline styles and no CSS-in-JS.
+3. **Three-file component rule.** Each component folder has `Name.tsx`, `Name.test.tsx`, and `Name.scss`, and nothing else unless a documented exception is added to these docs. Exceptions: third-party component libraries that `07_frontend_structure.md` names (antd in the editor) render their own internal styles. Drag-and-drop position (dnd-kit's `transform` and `transition`, in the editor's sortable question) is set as an inline style at runtime, because the value changes on every pointer move. Our code still uses no other inline styles and no CSS-in-JS.
 4. **No spaghetti.** Files stay focused. Functions do one thing. Components stay under about 150 lines. Modules have one reason to change.
 5. **Pure engine.** Gameplay rules in `backend/src/engine/` are pure functions with no I/O. They are tested without a server.
 6. **No cross-layer imports.** Transport does not call the database. Components do not call Supabase. Engine does not import services.

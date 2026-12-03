@@ -1,23 +1,12 @@
 import { useState } from "react";
 import { CSV_MAX_BYTES, questionsFromCsv, type CsvImportResult } from "@quiz/shared";
 import { importQuestionSet, type EditorRole } from "../../services/editorApi";
+import { importBlockReason, slugFromTitle } from "../../lib/importRules";
 import "./CsvImportScreen.scss";
 
 export interface CsvImportScreenProps {
   userId: string;
   role: EditorRole;
-}
-
-const SLUG_PATTERN = /^[a-z0-9-]{1,40}$/;
-
-/** Why the import button is off, or null when the import can run. */
-export function importBlockReason(result: CsvImportResult | null, slug: string): string | null {
-  if (!result) return "Choose a CSV file first.";
-  if (result.issues.length > 0) return "Fix the rows with errors, then choose the file again.";
-  if (result.questions.length === 0) return "The file has no questions.";
-  if (!SLUG_PATTERN.test(slug))
-    return "The short name may only use lowercase letters, numbers, and hyphens.";
-  return null;
 }
 
 export function CsvImportScreen({ userId, role }: CsvImportScreenProps) {
@@ -38,13 +27,7 @@ export function CsvImportScreen({ userId, role }: CsvImportScreenProps) {
     const parsed = questionsFromCsv(await file.text());
     setResult(parsed);
     if (parsed.title && slug === "") {
-      setSlug(
-        parsed.title
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "")
-          .slice(0, 40),
-      );
+      setSlug(slugFromTitle(parsed.title));
     }
   }
 

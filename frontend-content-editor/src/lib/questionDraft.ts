@@ -32,8 +32,7 @@ export interface DraftIssue {
   message: string;
 }
 
-/**
- * Checks the whole set with the same schema the game uses. Each issue names the question by its
+/** Checks the whole set with the same schema the game uses. Each issue names the question by its
  * position in the list, so the editor can show it next to the right question.
  */
 export function validateDraft(title: string, questions: readonly QuestionDraft[]): DraftIssue[] {
@@ -47,22 +46,4 @@ export function validateDraft(title: string, questions: readonly QuestionDraft[]
       kind === "questions" && typeof index === "number" ? `Question ${index + 1}` : "Set";
     return { path: label, message: issue.message };
   });
-}
-
-/** Moves the question at `index` by `delta` places (-1 for up, +1 for down). */
-export function moveQuestion(
-  questions: readonly QuestionDraft[],
-  index: number,
-  delta: number,
-): QuestionDraft[] {
-  const target = index + delta;
-  if (target < 0 || target >= questions.length) {
-    return [...questions];
-  }
-  const copy = [...questions];
-  const [moved] = copy.splice(index, 1);
-  if (moved) {
-    copy.splice(target, 0, moved);
-  }
-  return copy;
 }

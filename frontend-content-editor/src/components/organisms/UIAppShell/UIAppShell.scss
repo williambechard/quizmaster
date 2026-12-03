@@ -1,0 +1,43 @@
+@use "tokens" as *;
+
+.ui-app-shell {
+  min-height: 100vh;
+  background: $color-background;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-4;
+    height: auto;
+    padding: $space-2 $space-6;
+    background: $color-surface;
+    border-bottom: 1px solid $color-neutral-100;
+  }
+
+  &__brand {
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__menu {
+    flex: 1;
+    min-width: 0;
+    border-bottom: 0;
+  }
+
+  &__account {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+  }
+
+  &__email {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  &__content {
+    padding: $space-6;
+  }
+}

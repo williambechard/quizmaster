@@ -1,0 +1,12 @@
+@use "tokens" as *;
+
+.ui-question-list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+
+  &__items {
+    margin: 0;
+    padding: 0;
+  }
+}

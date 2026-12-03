@@ -1,0 +1,24 @@
+@use "tokens" as *;
+
+.ui-import-preview {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+
+  &__summary {
+    margin: 0;
+    font-weight: $font-weight-medium;
+    color: $color-text-primary;
+  }
+
+  &__questions {
+    margin: 0;
+    padding-left: $space-5;
+  }
+
+  &__help {
+    margin: 0;
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+}

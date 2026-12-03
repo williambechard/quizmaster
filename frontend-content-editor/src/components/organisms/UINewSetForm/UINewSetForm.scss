@@ -1,0 +1,15 @@
+@use "tokens" as *;
+
+.ui-new-set-form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  max-width: 28rem;
+
+  &__title {
+    margin: 0;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { questionsFromCsv } from "@quiz/shared";
-import { importBlockReason } from "./CsvImportScreen";
+import { importBlockReason } from "../../lib/importRules";
 
 vi.mock("../../services/editorApi", () => ({
   loadSet: vi.fn(),

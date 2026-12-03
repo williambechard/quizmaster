@@ -1,0 +1,14 @@
+@use "tokens" as *;
+
+.ui-set-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: $space-4;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    min-width: 0;
+  }
+}

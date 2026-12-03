@@ -1,0 +1,10 @@
+@use "tokens" as *;
+
+.ui-sortable-question {
+  list-style: none;
+  margin: 0 0 $space-4;
+
+  &--dragging {
+    opacity: 0.9;
+  }
+}

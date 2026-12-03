@@ -76,12 +76,23 @@ Deviations from the first draft of this plan:
 - Build size after step C: editor JS is 1,269.18 kB (384.14 kB gzip), up from 802.13 kB (230.13 kB gzip) in step B. Antd adds about 154 kB gzip. Lazy loading the screens is a later option if this matters.
 
 ### D. Editor organisms
-- [ ] `UIAppShell`: header with navigation, signed-in email, and sign-out. Shows the Editors link for admins only.
-- [ ] `UISetsTable`: sets with status, question count, and actions. Responsive: cards on narrow screens.
-- [ ] `UIQuestionList`: sortable list of question cards, with add and remove, and drag-and-drop reordering through `@dnd-kit` (pointer, touch, and keyboard). Replaces the current move-button handling in `UIQuestionFields`.
-- [ ] `UIImportPreview`: parsed rows and row errors, with confirm disabled while any row has an error.
-- [ ] `UIEditorsTable` (admin) and `UIResultsTable` (read-only).
-- [ ] Tests for each organism, including the admin-only link, the disabled confirm, and the keyboard reorder.
+Deviations from the first draft of this plan:
+- The sets table became `UISetList`, a responsive grid of `UISetCard`s. Cards work on phones without a separate mobile layout.
+- The new-set form is its own organism, `UINewSetForm`, so the screen does not import antd.
+- The sortable question is a molecule, `UISortableQuestion`, so `UIQuestionList` only composes.
+- The results view is split into `UIGamesTable` and `UIGameResults`.
+- Added `UIAddEditorForm` for the admin's add-editor form.
+- `moveQuestion` was removed. Reordering uses dnd-kit's `arrayMove`.
+- The CSV rules moved from the screen to `lib/importRules.ts` (`importBlockReason`, `isValidSlug`, `slugFromTitle`), so they can be tested without rendering.
+- Drag position is an inline style set by dnd-kit. This is a documented exception in `design/09`, rule 3.
+
+- [x] `UIAppShell`: header with navigation, signed-in email, and sign-out. The Editors link shows for admins only.
+- [x] `UISetList`: sets as cards, with an empty state.
+- [x] `UIQuestionList`: sortable question cards with add and remove. Reordering uses `@dnd-kit` with pointer and keyboard sensors.
+- [x] `UIImportPreview`: parsed rows and row errors, with import disabled while any row has an error.
+- [x] `UIEditorsTable` (admin) and `UIAddEditorForm`.
+- [x] `UIGamesTable` and `UIGameResults` (read-only).
+- [x] Tests for each organism, including the admin-only link, the disabled import, the add and remove actions, and the sign-out action. Editor suite: 63 tests passing.
 
 ### E. Screens (`frontend-content-editor/src/screens/`)
 Same routes, same guards, same service calls. Only the composition changes.

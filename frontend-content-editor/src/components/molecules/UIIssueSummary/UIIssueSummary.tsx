@@ -8,10 +8,14 @@ export interface UIIssueSummaryItem {
 
 export interface UIIssueSummaryProps {
   issues: UIIssueSummaryItem[];
+  title?: string;
 }
 
-/** Lists validation problems above a form. Renders nothing when there are none. */
-export function UIIssueSummary({ issues }: UIIssueSummaryProps) {
+/** Lists problems above a form. Renders nothing when there are none. */
+export function UIIssueSummary({
+  issues,
+  title = "Fix these problems before saving",
+}: UIIssueSummaryProps) {
   if (issues.length === 0) {
     return null;
   }
@@ -20,7 +24,7 @@ export function UIIssueSummary({ issues }: UIIssueSummaryProps) {
       <Alert
         type="error"
         showIcon
-        title="Fix these problems before saving"
+        title={title}
         description={
           <ul className="ui-issue-summary__list">
             {issues.map((issue, index) => (
