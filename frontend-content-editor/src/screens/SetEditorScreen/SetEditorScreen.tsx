@@ -12,6 +12,7 @@ import {
   type SetDetail,
 } from "../../services/editorApi";
 import { filterQuestions } from "../../lib/questionSearch";
+import { useFeedback } from "../../hooks/useFeedback";
 import { newQuestion, validateDraft, type DraftIssue } from "../../lib/questionDraft";
 import "./SetEditorScreen.scss";
 
@@ -35,7 +36,7 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
   const [title, setTitle] = useState("");
   const [questions, setQuestions] = useState<QuestionDraft[]>([]);
   const [issues, setIssues] = useState<DraftIssue[]>([]);
-  const [message, setMessage] = useState<string | null>(null);
+  const feedback = useFeedback();
   const [live, setLive] = useState(false);
   const [query, setQuery] = useState("");
   // The ids of the questions the current search shows. Null means no search, so every question
@@ -100,25 +101,34 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
     const found = validateDraft(title, questions);
     setIssues(found);
     if (found.length > 0) {
-      setMessage("Fix the problems above before saving.");
+      feedback.notify("warning", "Fix the problems above before saving.");
       return;
     }
     const error = await saveSet(setId, title.trim(), questions);
-    setMessage(error ? `Not saved: ${error}` : "Saved.");
+    if (error) {
+      feedback.notify("error", `Not saved: ${error}`);
+    } else {
+      feedback.notify("success", "Saved.");
+    }
   }
 
   async function handlePublish(publish: boolean) {
     if (publish && questions.length === 0) {
-      setMessage("A set needs at least one question before it can be published.");
+      feedback.notify("warning", "A set needs at least one question before it can be published.");
       return;
     }
     const error = await setPublished(setId, publish);
     if (error) {
-      setMessage(`Not changed: ${error}`);
+      feedback.notify("error", `Not changed: ${error}`);
       return;
     }
     setLive(publish);
-    setMessage(publish ? "Published. The game picks it up within a minute." : "Unpublished.");
+    feedback.notify(
+      "success",
+      publish
+        ? "Published. The game picks it up within a minute."
+        : "Unpublished. The game no longer uses this set.",
+    );
   }
 
   const emptyMessage =
@@ -156,12 +166,6 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
         onAdd={handleAdd}
         onRemove={handleRemove}
       />
-
-      {message ? (
-        <p className="set-editor__message" role="status">
-          {message}
-        </p>
-      ) : null}
     </main>
   );
 }

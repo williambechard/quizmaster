@@ -5,12 +5,13 @@ import {
   type EditorRoleValue,
 } from "../../components/organisms/UIEditorsTable/UIEditorsTable";
 import { addEditor, listEditors, updateEditor, type EditorRecord } from "../../services/editorApi";
+import { useFeedback } from "../../hooks/useFeedback";
 import "./EditorsScreen.scss";
 
 /** Admin-only list of who may use the editor app. Access is granted here and nowhere else. */
 export function EditorsScreen() {
+  const feedback = useFeedback();
   const [editors, setEditors] = useState<EditorRecord[]>([]);
-  const [message, setMessage] = useState<string | null>(null);
 
   function reload() {
     void listEditors().then(setEditors);
@@ -26,7 +27,11 @@ export function EditorsScreen() {
 
   async function change(id: string, next: { role?: EditorRoleValue; isActive?: boolean }) {
     const error = await updateEditor(id, next);
-    setMessage(error ? `Not changed: ${error}` : "Saved.");
+    if (error) {
+      feedback.notify("error", `Not changed: ${error}`);
+    } else {
+      feedback.notify("success", "Editor updated.");
+    }
     reload();
   }
 
@@ -42,11 +47,6 @@ export function EditorsScreen() {
         <h2 className="editors-screen__subtitle">Add an editor</h2>
         <UIAddEditorForm onAdd={handleAdd} />
       </section>
-      {message ? (
-        <p className="editors-screen__message" role="status">
-          {message}
-        </p>
-      ) : null}
     </main>
   );
 }

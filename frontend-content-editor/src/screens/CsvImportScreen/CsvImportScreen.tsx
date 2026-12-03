@@ -5,6 +5,7 @@ import { UIIssueSummary } from "../../components/molecules/UIIssueSummary/UIIssu
 import { UIImportPreview } from "../../components/organisms/UIImportPreview/UIImportPreview";
 import { importQuestionSet, type EditorRole } from "../../services/editorApi";
 import { slugFromTitle } from "../../lib/importRules";
+import { useFeedback } from "../../hooks/useFeedback";
 import "./CsvImportScreen.scss";
 
 export interface CsvImportScreenProps {
@@ -13,14 +14,13 @@ export interface CsvImportScreenProps {
 }
 
 export function CsvImportScreen({ userId, role }: CsvImportScreenProps) {
+  const feedback = useFeedback();
   const [result, setResult] = useState<CsvImportResult | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [slug, setSlug] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
 
   async function handleFile(file: File) {
     setResult(null);
-    setMessage(null);
     setFileError(null);
     if (file.size > CSV_MAX_BYTES) {
       setFileError("The file is larger than 1 MB.");
@@ -42,11 +42,11 @@ export function CsvImportScreen({ userId, role }: CsvImportScreenProps) {
       userId,
       role,
     );
-    setMessage(
-      "error" in outcome
-        ? `Not imported: ${outcome.error}`
-        : "Imported. Open it from Question sets to publish.",
-    );
+    if ("error" in outcome) {
+      feedback.notify("error", `Not imported: ${outcome.error}`);
+    } else {
+      feedback.notify("success", "Imported. Open it from Question sets to publish.");
+    }
   }
 
   return (
@@ -76,12 +76,6 @@ export function CsvImportScreen({ userId, role }: CsvImportScreenProps) {
         onSlugChange={setSlug}
         onImport={() => void handleImport()}
       />
-
-      {message ? (
-        <p className="csv-import__message" role="status">
-          {message}
-        </p>
-      ) : null}
     </main>
   );
 }

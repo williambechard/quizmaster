@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { createSet, listSets, type EditorRole, type SetSummary } from "../../services/editorApi";
 import { UIButton } from "../../components/atoms/UIButton/UIButton";
+import { useFeedback } from "../../hooks/useFeedback";
 import { UINewSetModal } from "../../components/organisms/UINewSetModal/UINewSetModal";
 import { UISetList, type SetListItem } from "../../components/organisms/UISetList/UISetList";
 import "./SetsScreen.scss";
@@ -19,6 +20,7 @@ function ownerLabel(set: SetSummary, userId: string, role: EditorRole): string {
 /** Lists the question sets this editor can see, and creates new ones. */
 export function SetsScreen({ userId, role }: SetsScreenProps) {
   const navigate = useNavigate();
+  const feedback = useFeedback();
   const [sets, setSets] = useState<SetSummary[]>([]);
   const [creating, setCreating] = useState(false);
 
@@ -41,6 +43,7 @@ export function SetsScreen({ userId, role }: SetsScreenProps) {
       return result.error;
     }
     setCreating(false);
+    feedback.notify("success", "Set created. Add questions, then publish it when ready.");
     navigate(`/sets/${result.id}`);
     return null;
   }

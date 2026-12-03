@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { UIButton } from "../../atoms/UIButton/UIButton";
 import { UIFormField } from "../../molecules/UIFormField/UIFormField";
 import type { EditorRoleValue } from "../UIEditorsTable/UIEditorsTable";
+import { useFeedback } from "../../../hooks/useFeedback";
 import "./UIAddEditorForm.scss";
 
 export interface UIAddEditorFormProps {
@@ -12,15 +13,17 @@ export interface UIAddEditorFormProps {
 
 /** Adds a Google account to the editors list. Access is granted here and nowhere else. */
 export function UIAddEditorForm({ onAdd }: UIAddEditorFormProps) {
+  const feedback = useFeedback();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<EditorRoleValue>("editor");
-  const [message, setMessage] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const error = await onAdd(email.trim(), role);
-    setMessage(error ? `Not added: ${error}` : "Added. They can sign in with that Google account.");
-    if (!error) {
+    if (error) {
+      feedback.notify("error", `Not added: ${error}`);
+    } else {
+      feedback.notify("success", "Editor added. They can sign in with that Google account.");
       setEmail("");
     }
   }
@@ -54,11 +57,6 @@ export function UIAddEditorForm({ onAdd }: UIAddEditorFormProps) {
       <UIButton type="submit" variant="primary">
         Add editor
       </UIButton>
-      {message ? (
-        <p role="status" className="ui-add-editor-form__message">
-          {message}
-        </p>
-      ) : null}
     </form>
   );
 }
