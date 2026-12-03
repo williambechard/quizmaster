@@ -1,23 +1,21 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { UIAppShell } from "./UIAppShell";
 
-function renderShell(isAdmin: boolean, onSignOut = vi.fn()) {
+function renderShell(isAdmin: boolean, { onNavigate = vi.fn(), onSignOut = vi.fn() } = {}) {
   render(
-    <MemoryRouter>
-      <UIAppShell
-        brand="Quizmaster editor"
-        email="editor@example.com"
-        isAdmin={isAdmin}
-        activeKey="/"
-        onSignOut={onSignOut}
-      >
-        <p>Page body</p>
-      </UIAppShell>
-    </MemoryRouter>,
+    <UIAppShell
+      brand="Quizmaster editor"
+      email="editor@example.com"
+      isAdmin={isAdmin}
+      activeKey="/"
+      onNavigate={onNavigate}
+      onSignOut={onSignOut}
+    >
+      <p>Page body</p>
+    </UIAppShell>,
   );
-  return onSignOut;
+  return { onNavigate, onSignOut };
 }
 
 describe("UIAppShell", () => {
@@ -28,18 +26,29 @@ describe("UIAppShell", () => {
     expect(screen.getByText("Page body")).toBeInTheDocument();
   });
 
-  it("shows the Editors link to admins only", () => {
+  it("marks the current section's tab as selected", () => {
     renderShell(false);
-    expect(screen.queryByRole("link", { name: "Editors" })).toBeNull();
+    expect(screen.getByRole("tab", { name: "Question sets" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 
-  it("shows the Editors link to admins", () => {
+  it("shows the Editors tab to admins only", () => {
+    renderShell(false);
+    expect(screen.queryByRole("tab", { name: "Editors" })).toBeNull();
     renderShell(true);
-    expect(screen.getByRole("link", { name: "Editors" })).toHaveAttribute("href", "/editors");
+    expect(screen.getAllByRole("tab", { name: "Editors" })).not.toHaveLength(0);
+  });
+
+  it("navigates when a tab is chosen", () => {
+    const { onNavigate } = renderShell(false);
+    fireEvent.click(screen.getByRole("tab", { name: "Results" }));
+    expect(onNavigate).toHaveBeenCalledWith("/results");
   });
 
   it("signs out when the sign-out button is used", () => {
-    const onSignOut = renderShell(false);
+    const { onSignOut } = renderShell(false);
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     expect(onSignOut).toHaveBeenCalledTimes(1);
   });

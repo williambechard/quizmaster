@@ -33,6 +33,7 @@ function Shell({ session, children }: { session: ReadySession; children: ReactNo
       email={session.email}
       isAdmin={session.role === "admin"}
       activeKey={activeKey}
+      onNavigate={(path) => navigate(path)}
       onSignOut={() => {
         void signOut().then(() => navigate("/"));
       }}

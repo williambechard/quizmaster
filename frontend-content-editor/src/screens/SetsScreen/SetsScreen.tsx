@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { createSet, listSets, type EditorRole, type SetSummary } from "../../services/editorApi";
-import { UINewSetForm } from "../../components/organisms/UINewSetForm/UINewSetForm";
+import { UIButton } from "../../components/atoms/UIButton/UIButton";
+import { UINewSetModal } from "../../components/organisms/UINewSetModal/UINewSetModal";
 import { UISetList, type SetListItem } from "../../components/organisms/UISetList/UISetList";
 import "./SetsScreen.scss";
 
@@ -19,6 +20,7 @@ function ownerLabel(set: SetSummary, userId: string, role: EditorRole): string {
 export function SetsScreen({ userId, role }: SetsScreenProps) {
   const navigate = useNavigate();
   const [sets, setSets] = useState<SetSummary[]>([]);
+  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     void listSets().then(setSets);
@@ -38,21 +40,21 @@ export function SetsScreen({ userId, role }: SetsScreenProps) {
     if ("error" in result) {
       return result.error;
     }
+    setCreating(false);
     navigate(`/sets/${result.id}`);
     return null;
   }
 
   return (
     <main className="sets-screen">
-      <h1 className="sets-screen__title">Question sets</h1>
-      <div className="sets-screen__layout">
-        <section className="sets-screen__list">
-          <UISetList sets={items} />
-        </section>
-        <aside className="sets-screen__create">
-          <UINewSetForm onCreate={handleCreate} />
-        </aside>
-      </div>
+      <header className="sets-screen__header">
+        <h1 className="sets-screen__title">Question sets</h1>
+        <UIButton variant="primary" onClick={() => setCreating(true)}>
+          New set
+        </UIButton>
+      </header>
+      <UISetList sets={items} />
+      <UINewSetModal open={creating} onClose={() => setCreating(false)} onCreate={handleCreate} />
     </main>
   );
 }

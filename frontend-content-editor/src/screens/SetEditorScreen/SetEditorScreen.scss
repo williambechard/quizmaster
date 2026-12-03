@@ -3,7 +3,7 @@
 .set-editor {
   display: flex;
   flex-direction: column;
-  max-width: 48rem;
+  max-width: $size-form-max;
 
   &__message {
     margin: $space-4 0 0;

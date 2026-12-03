@@ -129,3 +129,10 @@ Deviations: the set title and save and publish actions are an organism, `UISetHe
 - [ ] Manual check: add a question, drag it to a new position, change its type, save, and publish. Confirm the set saves in Supabase.
 - [ ] Manual check: an editor without admin rights does not see the Editors link.
 - [ ] Move this plan to `plan/completed/` when every step is checked. This waits for the three manual checks above.
+
+### H. Layout revision (after the first review)
+- [x] Section navigation is a tab bar under the top bar (antd Tabs), replacing the horizontal menu. The tabs keep the Editors tab for admins only.
+- [x] Content width is capped by the size tokens ($size-content-max 72rem, $size-form-max 48rem, $size-narrow-max 24rem), so wide screens don't stretch the layout.
+- [x] The new-set form moved out of a permanent right-hand column. The sets page has a title row with a New set button, which opens the form in a dialog (UINewSetModal).
+- [x] Top bar wraps on narrow screens. Set cards reflow into one column on phones.
+- [ ] Review the new layout in the browser at phone and desktop widths.

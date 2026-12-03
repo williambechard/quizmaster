@@ -4,30 +4,34 @@
   min-height: 100vh;
   background: $color-background;
 
-  &__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: $space-4;
+  // Top bar: brand on the left, account on the right. Wraps on narrow screens.
+  &__top {
     height: auto;
-    padding: $space-2 $space-6;
+    padding: $space-3 $space-4;
+    line-height: $line-height-normal;
     background: $color-surface;
     border-bottom: 1px solid $color-neutral-100;
   }
 
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    max-width: $size-content-max;
+    margin: 0 auto;
+  }
+
   &__brand {
+    font-size: $font-size-lg;
     font-weight: $font-weight-bold;
     color: $color-text-primary;
   }
 
-  &__menu {
-    flex: 1;
-    min-width: 0;
-    border-bottom: 0;
-  }
-
   &__account {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: $space-3;
   }
@@ -35,9 +39,29 @@
   &__email {
     font-size: $font-size-sm;
     color: $color-text-secondary;
+    overflow-wrap: anywhere;
+  }
+
+  // Section tabs sit on the surface colour, aligned with the page content.
+  &__nav {
+    background: $color-surface;
+    border-bottom: 1px solid $color-neutral-100;
+  }
+
+  &__nav-inner {
+    max-width: $size-content-max;
+    margin: 0 auto;
+    padding: 0 $space-4;
+  }
+
+  &__tabs {
+    margin-bottom: 0;
   }
 
   &__content {
-    padding: $space-6;
+    width: 100%;
+    max-width: $size-content-max;
+    margin: 0 auto;
+    padding: $space-6 $space-4;
   }
 }
