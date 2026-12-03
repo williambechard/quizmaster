@@ -13,11 +13,10 @@ $size-narrow-max: 24rem;
 $size-carousel-card: 30rem;
 $size-carousel-shift: 75%;
 
-// Carousel: how much smaller and darker the cards beside the centre look. Cards stay fully opaque.
-$carousel-scale-near: 0.92;
-$carousel-scale-far: 0.84;
-$carousel-brightness-near: 0.94;
-$carousel-brightness-far: 0.86;
+// Carousel: each card further from the centre is this much smaller and darker than the one before.
+// Cards stay fully opaque.
+$carousel-scale-step: 0.08;
+$carousel-dim-step: 0.06;
 
 // Carousel dots: the hit area keeps a touch-friendly size. The dot shrinks with distance from the centre.
 $size-dot-target: 1.5rem;

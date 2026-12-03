@@ -22,34 +22,28 @@
     transform: translateX(var(--carousel-drag, 0px));
   }
 
+  // Every card beside the centre steps down by one notch per card of distance: smaller, darker,
+  // and further back in the stacking order. Three notches each side are drawn.
   @for $distance from 1 through 3 {
-    $scale: $carousel-scale-far;
-    $brightness: $carousel-brightness-far;
-    $layer: $z-carousel-far;
-    @if $distance == 1 {
-      $scale: $carousel-scale-near;
-      $brightness: $carousel-brightness-near;
-      $layer: $z-carousel-near;
-    }
-
     $before: -$size-carousel-shift * $distance;
     $after: $size-carousel-shift * $distance;
 
     &--prev-#{$distance} {
-      z-index: $layer;
-      transform: translateX(calc(var(--carousel-drag, 0px) + #{$before})) scale($scale);
-      filter: brightness($brightness);
+      z-index: $z-carousel-neighbour - $distance;
+      transform: translateX(calc(var(--carousel-drag, 0px) + #{$before}))
+        scale(1 - $carousel-scale-step * $distance);
+      filter: brightness(1 - $carousel-dim-step * $distance);
       cursor: pointer;
     }
 
     &--next-#{$distance} {
-      z-index: $layer;
-      transform: translateX(calc(var(--carousel-drag, 0px) + #{$after})) scale($scale);
-      filter: brightness($brightness);
+      z-index: $z-carousel-neighbour - $distance;
+      transform: translateX(calc(var(--carousel-drag, 0px) + #{$after}))
+        scale(1 - $carousel-scale-step * $distance);
+      filter: brightness(1 - $carousel-dim-step * $distance);
       cursor: pointer;
     }
   }
-
   // Neighbours are visible but their fields are not reachable. The click goes to the slot.
   &:not(&--current) &__content {
     pointer-events: none;

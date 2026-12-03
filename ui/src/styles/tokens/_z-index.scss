@@ -4,7 +4,7 @@ $z-overlay: 100;
 $z-modal: 200;
 $z-toast: 300;
 
-// Layers inside the question carousel: cards further from the centre sit lower.
-$z-carousel-far: 1;
-$z-carousel-near: 2;
-$z-carousel-centre: 3;
+// Layers inside the question carousel. The centre card sits above every neighbour, and a neighbour
+// sits lower the farther it is from the centre ($z-carousel-neighbour minus its distance).
+$z-carousel-centre: 100;
+$z-carousel-neighbour: 50;
