@@ -49,3 +49,9 @@
     padding: 0 $space-2;
   }
 }
+
+// Compact density matches the height of the controls beside it (antd's default input height).
+.ui-button--compact {
+  min-height: $size-control-compact;
+  padding: 0 $space-3;
+}

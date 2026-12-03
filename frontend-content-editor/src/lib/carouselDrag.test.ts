@@ -1,22 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { dragStep, isInteractiveTarget } from "./carouselDrag";
+import { isInteractiveTarget, snapSteps } from "./carouselDrag";
 
-describe("dragStep", () => {
-  it("moves to the next card when dragged far to the left", () => {
-    expect(dragStep(-80)).toBe(1);
+// A card 400px wide steps 300px per card at the 0.75 ratio.
+const CARD = 400;
+
+describe("snapSteps", () => {
+  it("moves one card when dragged left by most of a step", () => {
+    expect(snapSteps(-200, CARD)).toBe(1);
   });
 
-  it("moves to the previous card when dragged far to the right", () => {
-    expect(dragStep(80)).toBe(-1);
+  it("moves one card to the previous when dragged right", () => {
+    expect(snapSteps(200, CARD)).toBe(-1);
   });
 
-  it("does nothing for a short drag, so clicks still work", () => {
-    expect(dragStep(10)).toBe(0);
-    expect(dragStep(-10)).toBe(0);
+  it("moves two cards for a drag of about two steps", () => {
+    expect(snapSteps(-600, CARD)).toBe(2);
   });
 
-  it("counts a drag exactly at the threshold", () => {
-    expect(dragStep(-40, 40)).toBe(1);
+  it("moves nothing for a drag shorter than half a step, so the carousel snaps back", () => {
+    expect(snapSteps(-100, CARD)).toBe(0);
+    expect(snapSteps(40, CARD)).toBe(0);
+  });
+
+  it("moves nothing when the card width is unknown", () => {
+    expect(snapSteps(-300, 0)).toBe(0);
+  });
+
+  it("returns 0, not -0, for a short drag to the right", () => {
+    expect(Object.is(snapSteps(10, CARD), 0)).toBe(true);
   });
 });
 

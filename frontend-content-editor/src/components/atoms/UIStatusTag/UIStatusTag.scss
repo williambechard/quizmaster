@@ -1,8 +1,10 @@
 @use "tokens" as *;
 
 .ui-status-tag {
-  display: inline-block;
-  padding: $space-1 $space-3;
+  display: inline-flex;
+  align-items: center;
+  height: $size-control-compact;
+  padding: 0 $space-3;
   border-radius: $radius-pill;
   font-size: $font-size-xs;
   font-weight: $font-weight-medium;

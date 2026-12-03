@@ -1,8 +1,9 @@
 @use "tokens" as *;
 
 // All slots share one grid cell, so they stack on top of each other. Each one is pushed sideways
-// by its offset, which makes the neighbours peek out beside the centre card. Cards farther out
-// are a little smaller and darker, but never see-through: every card is fully opaque.
+// by its offset, which makes the neighbours peek out beside the centre card. While a pointer
+// drags, the stage sets --carousel-drag to how far the row has moved, and every card follows it.
+// Cards farther out are a little smaller and darker, but never see-through.
 .ui-carousel-slot {
   grid-area: 1 / 1;
   justify-self: center;
@@ -18,6 +19,7 @@
 
   &--current {
     z-index: $z-carousel-centre;
+    transform: translateX(var(--carousel-drag, 0px));
   }
 
   @for $distance from 1 through 3 {
@@ -30,16 +32,19 @@
       $layer: $z-carousel-near;
     }
 
+    $before: -$size-carousel-shift * $distance;
+    $after: $size-carousel-shift * $distance;
+
     &--prev-#{$distance} {
       z-index: $layer;
-      transform: translateX(-$size-carousel-shift * $distance) scale($scale);
+      transform: translateX(calc(var(--carousel-drag, 0px) + #{$before})) scale($scale);
       filter: brightness($brightness);
       cursor: pointer;
     }
 
     &--next-#{$distance} {
       z-index: $layer;
-      transform: translateX($size-carousel-shift * $distance) scale($scale);
+      transform: translateX(calc(var(--carousel-drag, 0px) + #{$after})) scale($scale);
       filter: brightness($brightness);
       cursor: pointer;
     }

@@ -38,13 +38,17 @@ export function UISetHeader({
         <UIStatusTag live={live} />
         {editable ? (
           <div className="ui-set-header__actions">
-            <UIButton variant="primary" onClick={onSave}>
+            <UIButton variant="primary" density="compact" onClick={onSave}>
               Save
             </UIButton>
             {live ? (
-              <UIButton onClick={() => onPublish(false)}>Unpublish</UIButton>
+              <UIButton density="compact" onClick={() => onPublish(false)}>
+                Unpublish
+              </UIButton>
             ) : (
-              <UIButton onClick={() => onPublish(true)}>Publish</UIButton>
+              <UIButton density="compact" onClick={() => onPublish(true)}>
+                Publish
+              </UIButton>
             )}
           </div>
         ) : null}

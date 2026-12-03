@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { QuestionDraft } from "@quiz/shared";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UIQuestionCarousel } from "./UIQuestionCarousel";
 
 const questions: QuestionDraft[] = [
@@ -125,12 +125,20 @@ describe("UIQuestionCarousel", () => {
 });
 
 describe("UIQuestionCarousel dragging and dots", () => {
+  beforeEach(() => {
+    // jsdom has no layout. A 400px card makes one step 300px at the 0.75 ratio.
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(400);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   const stage = () => document.querySelector(".ui-question-carousel__stage") as HTMLElement;
 
   it("moves to the next question when dragged to the left", () => {
     renderCarousel();
     fireEvent.pointerDown(stage(), { clientX: 300, button: 0 });
-    fireEvent.pointerUp(stage(), { clientX: 200 });
+    fireEvent.pointerUp(stage(), { clientX: 100 });
     expect(shownText()).toBe("Second question");
   });
 
@@ -138,8 +146,26 @@ describe("UIQuestionCarousel dragging and dots", () => {
     renderCarousel();
     fireEvent.click(screen.getByRole("button", { name: "Next question" }));
     fireEvent.pointerDown(stage(), { clientX: 100, button: 0 });
+    fireEvent.pointerUp(stage(), { clientX: 300 });
+    expect(shownText()).toBe("First question");
+  });
+
+  it("moves the row with the pointer while dragging", () => {
+    renderCarousel();
+    fireEvent.pointerDown(stage(), { clientX: 300, button: 0 });
+    fireEvent.pointerMove(stage(), { clientX: 180 });
+    expect(stage().style.getPropertyValue("--carousel-drag")).toBe("-120px");
+    expect(stage()).toHaveClass("is-dragging");
+  });
+
+  it("snaps back when released before half a step", () => {
+    renderCarousel();
+    fireEvent.pointerDown(stage(), { clientX: 300, button: 0 });
+    fireEvent.pointerMove(stage(), { clientX: 200 });
     fireEvent.pointerUp(stage(), { clientX: 200 });
     expect(shownText()).toBe("First question");
+    expect(stage().style.getPropertyValue("--carousel-drag")).toBe("0px");
+    expect(stage()).not.toHaveClass("is-dragging");
   });
 
   it("ignores a short drag", () => {

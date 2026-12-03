@@ -1,16 +1,21 @@
 // Pointer rules for dragging through the question carousel. Pure, so they are tested directly.
+import { CAROUSEL_STEP_RATIO } from "@quiz/ui";
 
-/** How far, in pixels, a drag must travel before it moves the carousel to another card. */
-export const DRAG_THRESHOLD_PX = 40;
+/** Pixels a press must move before it counts as a drag rather than a click. */
+export const DRAG_CLICK_PX = 5;
 
 /**
- * Turns a horizontal drag into a step. Dragging left (negative distance) shows the next card,
- * dragging right shows the previous one. Shorter drags do nothing, so a click still works.
+ * Turns a drag into whole card steps, rounded to the nearest card. Dragging left (negative
+ * distance) moves to the next card, dragging right moves to the previous one. A drag shorter
+ * than half a step moves nothing, so the carousel snaps back.
  */
-export function dragStep(distancePx: number, threshold: number = DRAG_THRESHOLD_PX): -1 | 0 | 1 {
-  if (distancePx <= -threshold) return 1;
-  if (distancePx >= threshold) return -1;
-  return 0;
+export function snapSteps(distancePx: number, cardWidthPx: number): number {
+  if (cardWidthPx <= 0) {
+    return 0;
+  }
+  const stepPx = cardWidthPx * CAROUSEL_STEP_RATIO;
+  // `|| 0` turns -0 into 0.
+  return -Math.round(distancePx / stepPx) || 0;
 }
 
 const INTERACTIVE_SELECTOR =
