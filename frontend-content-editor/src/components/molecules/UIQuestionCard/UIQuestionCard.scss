@@ -7,7 +7,13 @@
   height: $size-question-card;
   display: flex;
   flex-direction: column;
-  border: 2px solid $color-neutral-700;
+  border: 2px solid $color-neutral-900;
+  // Border fades from black at the centre to lighter farther out. The carousel sets the mix.
+  border-color: color-mix(
+    in srgb,
+    #{$color-neutral-900} var(--carousel-border-mix, 100%),
+    #{$color-neutral-0}
+  );
   border-radius: $radius-md;
   box-shadow: $shadow-lg;
 

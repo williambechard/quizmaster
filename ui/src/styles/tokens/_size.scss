@@ -17,6 +17,8 @@ $size-carousel-shift: 75%;
 // Cards stay fully opaque.
 $carousel-scale-step: 0.08;
 $carousel-dim-step: 0.06;
+// Card border: how much lighter each card's border gets per card of distance from the centre.
+$carousel-border-fade-step: 0.25;
 
 // Carousel dots: the hit area keeps a touch-friendly size. The dot shrinks with distance from the centre.
 $size-dot-target: 1.5rem;

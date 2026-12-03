@@ -9,6 +9,8 @@
   transform: translateX(calc((#{$x}) * #{$size-carousel-shift}))
     scale(calc(1 - #{$carousel-scale-step} * abs(#{$x})));
   filter: brightness(calc(1 - #{$carousel-dim-step} * abs(#{$x})));
+  // The question card's border colour is mixed from this share of black. Full black at the centre.
+  --carousel-border-mix: calc((1 - #{$carousel-border-fade-step} * abs(#{$x})) * 100%);
 }
 
 // All slots share one grid cell, so they stack on top of each other.
