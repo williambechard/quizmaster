@@ -36,8 +36,8 @@
 | A5 | Real-time | Node server holds live state. Supabase stores content and results only. | 03 |
 | A6 | Results | Saved to Supabase when a game ends | 05 |
 | A7 | Language | TypeScript throughout, Vitest, React Testing Library | 02 |
-| A8 | Question sets | One ordered list per set, no categories | 05 |
-| A9 | Rounds | Host picks X rounds, which uses the first X questions in the set | 01 |
+| A8 | Question sets | One list per set, no categories. Editors do not reorder; position is creation order. | 05 |
+| A9 | Rounds | Host picks X rounds. Each game draws X questions at random, in random order. | 01 |
 | A10 | Projector privacy | Individual player names hidden on the projector during play | 11 |
 
 ## Known risks

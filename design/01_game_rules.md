@@ -10,7 +10,7 @@
 Each question stores its type, text, options (where relevant), correct answer, time limit, and base point value. All values come from Supabase content, and defaults come from `/data` (see `05_data_model.md`).
 
 ## Game setup (set by the host before start)
-- **Number of rounds:** The host picks X rounds. The quiz uses the first X questions from the selected question set, in order or shuffled (host choice).
+- **Number of rounds:** The host picks X rounds. The quiz draws X questions at random from the selected set and asks them in random order. Each game draws its own selection, so one set can serve many games (plan 007).
 - **Time per question:** Default from `/data/game.config`. The host can override it.
 - **Team count:** Set automatically from player count (see Teams below). The host can override it.
 

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { QuestionDraft } from "@quiz/shared";
 import { UIIssueSummary } from "../../components/molecules/UIIssueSummary/UIIssueSummary";
-import { UIQuestionList } from "../../components/organisms/UIQuestionList/UIQuestionList";
+import { UISearchField } from "../../components/molecules/UISearchField/UISearchField";
+import { UIQuestionCarousel } from "../../components/organisms/UIQuestionCarousel/UIQuestionCarousel";
 import { UISetHeader } from "../../components/organisms/UISetHeader/UISetHeader";
 import {
   loadSet,
@@ -10,7 +11,8 @@ import {
   type EditorRole,
   type SetDetail,
 } from "../../services/editorApi";
-import { validateDraft, type DraftIssue } from "../../lib/questionDraft";
+import { filterQuestions } from "../../lib/questionSearch";
+import { newQuestion, validateDraft, type DraftIssue } from "../../lib/questionDraft";
 import "./SetEditorScreen.scss";
 
 export interface SetEditorScreenProps {
@@ -35,6 +37,11 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
   const [issues, setIssues] = useState<DraftIssue[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [live, setLive] = useState(false);
+  const [query, setQuery] = useState("");
+  // The ids of the questions the current search shows. Null means no search, so every question
+  // shows. The ids are fixed until the search text changes, so an edit that breaks a match does
+  // not make its card disappear mid-edit.
+  const [scope, setScope] = useState<Set<string> | null>(null);
 
   useEffect(() => {
     void loadSet(setId).then((set) => {
@@ -57,6 +64,37 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
   }
 
   const editable = canEditSet(loaded, userId, role);
+  const visible = scope ? questions.filter((question) => scope.has(question.id)) : questions;
+
+  function handleQueryChange(next: string) {
+    setQuery(next);
+    setScope(
+      next.trim() === "" ? null : new Set(filterQuestions(questions, next).map((q) => q.id)),
+    );
+  }
+
+  function handleAdd(): string {
+    const question = newQuestion("true_false");
+    setQuestions((current) => [...current, question]);
+    setScope((current) => (current ? new Set([...current, question.id]) : current));
+    return question.id;
+  }
+
+  function handleRemove(id: string) {
+    setQuestions((current) => current.filter((question) => question.id !== id));
+    setScope((current) => {
+      if (!current) return current;
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
+  }
+
+  function handleChange(next: QuestionDraft) {
+    setQuestions((current) =>
+      current.map((question) => (question.id === next.id ? next : question)),
+    );
+  }
 
   async function handleSave() {
     const found = validateDraft(title, questions);
@@ -83,6 +121,11 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
     setMessage(publish ? "Published. The game picks it up within a minute." : "Unpublished.");
   }
 
+  const emptyMessage =
+    query.trim() === ""
+      ? "No questions yet. Add the first one to start the set."
+      : `No questions match "${query.trim()}". Clear the search to see all questions.`;
+
   return (
     <main className="set-editor">
       <UISetHeader
@@ -97,7 +140,23 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
 
       <UIIssueSummary issues={issues} />
 
-      <UIQuestionList questions={questions} disabled={!editable} onChange={setQuestions} />
+      <div className="set-editor__search">
+        <UISearchField
+          value={query}
+          matchCount={scope ? visible.length : null}
+          total={questions.length}
+          onChange={handleQueryChange}
+        />
+      </div>
+
+      <UIQuestionCarousel
+        questions={visible}
+        disabled={!editable}
+        emptyMessage={emptyMessage}
+        onChange={handleChange}
+        onAdd={handleAdd}
+        onRemove={handleRemove}
+      />
 
       {message ? (
         <p className="set-editor__message" role="status">

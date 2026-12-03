@@ -55,7 +55,7 @@ Rules:
 - Ant Design (antd v6) is allowed in `frontend-content-editor` only, and only inside `components/molecules/` and `components/organisms/` (plan 006). Screens and atoms do not import antd. An ESLint rule enforces this.
 - Antd's own internal styles are an exception to the component rules in `09_guardrails.md`. Our code still uses no inline styles and no CSS-in-JS.
 - Projector and player views do not use antd. Their controls and motion are custom, so touch targets, game effects, and reduced motion follow `08` and `15` directly.
-- Drag-and-drop in the editor uses `@dnd-kit/core` and `@dnd-kit/sortable`.
+- The set editor shows one question at a time in a carousel with a search field. It does not use drag-and-drop (plan 007).
 
 ## Separation of concerns
 | Concern | Location |

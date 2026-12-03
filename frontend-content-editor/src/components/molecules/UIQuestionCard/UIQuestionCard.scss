@@ -1,39 +1,6 @@
 @use "tokens" as *;
 
 .ui-question-card {
-  &__title {
-    display: inline-flex;
-    align-items: center;
-    gap: $space-2;
-  }
-
-  &__handle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: $size-touch-target;
-    min-height: $size-touch-target;
-    border: 0;
-    border-radius: $radius-sm;
-    background: transparent;
-    color: $color-text-secondary;
-    cursor: grab;
-
-    &:active {
-      cursor: grabbing;
-    }
-
-    &:disabled {
-      cursor: not-allowed;
-      opacity: 0.5;
-    }
-
-    &:focus-visible {
-      outline: 3px solid $color-focus;
-      outline-offset: 2px;
-    }
-  }
-
   &__footer {
     display: flex;
     justify-content: flex-end;

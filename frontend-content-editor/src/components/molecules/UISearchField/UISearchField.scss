@@ -1,0 +1,13 @@
+@use "tokens" as *;
+
+.ui-search-field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+
+  &__status {
+    margin: 0;
+    font-size: $font-size-xs;
+    color: $color-text-secondary;
+  }
+}

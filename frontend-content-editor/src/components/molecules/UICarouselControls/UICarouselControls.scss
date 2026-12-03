@@ -1,0 +1,15 @@
+@use "tokens" as *;
+
+.ui-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-4;
+
+  &__counter {
+    min-width: 6rem;
+    text-align: center;
+    font-weight: $font-weight-medium;
+    color: $color-text-secondary;
+  }
+}

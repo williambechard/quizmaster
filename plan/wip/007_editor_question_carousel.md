@@ -1,6 +1,6 @@
 # 007 Editor Question Carousel and Search
 
-Status: decisions confirmed. Implementation in progress.
+Status: implemented and checked. Two manual checks remain in step G.
 
 ## Goal
 Replace the vertical question list in the set editor with a carousel that shows one question at a time, add a search bar that filters questions, and remove reordering. Each game draws its questions in random order, so one set can serve many games.
@@ -38,38 +38,38 @@ Out of scope:
 ## Steps
 
 ### A. Design docs
-- [ ] `design/04_realtime_protocol.md` or `design/03_architecture.md`: state that each game draws a random subset of the set in random order, from the server's CSPRNG.
-- [ ] `design/07_frontend_structure.md`: the set editor uses a carousel with search, not a sortable list.
-- [ ] `design/12_content_pipeline.md`: editors do not reorder questions. Position follows creation order and sets the editor's view order only.
+- [x] `design/04_realtime_protocol.md` or `design/03_architecture.md`: state that each game draws a random subset of the set in random order, from the server's CSPRNG.
+- [x] `design/07_frontend_structure.md`: the set editor uses a carousel with search, not a sortable list.
+- [x] `design/12_content_pipeline.md`: editors do not reorder questions. Position follows creation order and sets the editor's view order only.
 
 ### B. Backend: random order per game (`backend/src/engine/questions/`)
-- [ ] `shuffleQuestions(questions, rng)`: pure Fisher-Yates shuffle. Returns a new array and leaves the input unchanged.
-- [ ] Tests: the output is a permutation of the input, the input is unchanged, the order follows the injected `rng`, and an `rng` that always returns 0.999 keeps the original order.
-- [ ] `gameSession.ts`: `questions = shuffleQuestions(deps.set.questions, rng).slice(0, deps.rounds)`.
-- [ ] Backend tests pass unchanged, since the test `rng` keeps the original order.
-- [ ] Integration test: two games from one set can start with different first questions when `rng` differs.
+- [x] `shuffleQuestions(questions, rng)`: pure Fisher-Yates shuffle. Returns a new array and leaves the input unchanged.
+- [x] Tests: the output is a permutation of the input, the input is unchanged, the order follows the injected `rng`, and an `rng` that always returns 0.999 keeps the original order.
+- [x] `gameSession.ts`: `questions = shuffleQuestions(deps.set.questions, rng).slice(0, deps.rounds)`.
+- [x] Backend tests pass unchanged, since the test `rng` keeps the original order.
+- [x] Integration test: two games from one set can start with different first questions when `rng` differs.
 
 ### C. Filter rules (`frontend-content-editor/src/lib/questionSearch.ts`)
-- [ ] `filterQuestions(questions, query)` returns the matches in their original order.
-- [ ] Tests: text, option, correct-answer, and type matches; multi-word; no match; empty query returns everything; case-insensitive.
+- [x] `filterQuestions(questions, query)` returns the matches in their original order.
+- [x] Tests: text, option, correct-answer, and type matches; multi-word; no match; empty query returns everything; case-insensitive.
 
 ### D. Molecules
-- [ ] `UISearchField`: text input with a clear control (antd `allowClear`) and Escape to clear. Shows the match count.
-- [ ] `UICarouselControls`: previous, next, and the counter. Disabled at the ends.
-- [ ] `UIQuestionCard`: remove the number from the title. Show the type.
-- [ ] Tests for each.
+- [x] `UISearchField`: text input with a clear control (antd `allowClear`) and Escape to clear. Shows the match count.
+- [x] `UICarouselControls`: previous, next, and the counter. Disabled at the ends.
+- [x] `UIQuestionCard`: remove the number from the title. Show the type.
+- [x] Tests for each.
 
 ### E. Organism
-- [ ] `UIQuestionCarousel`: one `UIQuestionCard` at a time, the current index, arrow keys, add at the end, delete with the move rule in decision 5, and an empty state.
-- [ ] Tests: navigation, arrow keys, add moves to the new question, delete moves to a neighbour.
+- [x] `UIQuestionCarousel`: one `UIQuestionCard` at a time, the current index, arrow keys, add at the end, delete with the move rule in decision 5, and an empty state.
+- [x] Tests: navigation, arrow keys, add moves to the new question, delete moves to a neighbour.
 
 ### F. Set editor and cleanup
-- [ ] `SetEditorScreen` uses `UISearchField` and `UIQuestionCarousel` in place of `UIQuestionList`. The search filters the list the carousel shows.
-- [ ] Remove `UIQuestionList`, `UISortableQuestion`, and the drag handle from `UIQuestionCard`.
-- [ ] Remove `@dnd-kit/core` and `@dnd-kit/sortable` from the editor package.
-- [ ] Update `design/09_guardrails.md` rule 3: the dnd-kit exception no longer applies.
+- [x] `SetEditorScreen` uses `UISearchField` and `UIQuestionCarousel` in place of `UIQuestionList`. The search filters the list the carousel shows.
+- [x] Remove `UIQuestionList`, `UISortableQuestion`, and the drag handle from `UIQuestionCard`.
+- [x] Remove `@dnd-kit/core` and `@dnd-kit/sortable` from the editor package.
+- [x] Update `design/09_guardrails.md` rule 3: the dnd-kit exception no longer applies.
 
 ### G. Verification
-- [ ] Typecheck, lint, format, tests, and build pass across the monorepo.
+- [x] Typecheck, lint, format, tests, and build pass across the monorepo.
 - [ ] Manual check on the deployed editor: search by question text, answer, and type; clear with the button and with Escape; add and edit a question; save.
 - [ ] Manual check in a game: start two games from one set and confirm the question order differs.

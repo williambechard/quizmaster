@@ -7,7 +7,7 @@ A live, company-internal quiz game for large groups, up to about 200 players at 
 - Run a full quiz for up to 200 players with no install. Players join with a room code.
 - Keep the game fun and unpredictable through team scoring, streaks, and hidden bonuses.
 - Run every game from the group dashboard on a large screen, with players joining from their own devices.
-- Make questions easy to add and reorder without touching code.
+- Make questions easy to add, find, and edit without touching code. Each game draws its questions at random.
 - Feel polished on phones, with animation and effects that stay smooth on mid-range devices. See `15_motion_and_effects.md`.
 
 ## Non-goals (v1)

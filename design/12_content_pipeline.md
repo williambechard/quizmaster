@@ -4,7 +4,7 @@
 Editors can add and update quiz questions without a developer, and the game reads them reliably at start time.
 
 ## Ways to add content
-1. **Admin page (primary):** A web form in the content editor app (`frontend-content-editor/`). Create and edit question sets and questions, reorder them, and mark sets as active.
+1. **Admin page (primary):** A web form in the content editor app (`frontend-content-editor/`). Create and edit question sets and questions, and mark sets as active. Editors page through questions one at a time and can search them. Questions are not reordered.
 2. **CSV import (bulk):** Upload a CSV with one question per row. The importer validates every row and shows errors before saving. Nothing is saved until the editor confirms.
 3. **Supabase dashboard (fallback):** For emergencies only. Changes made here are not validated by the app, so they must follow the schema in `05_data_model.md`.
 
