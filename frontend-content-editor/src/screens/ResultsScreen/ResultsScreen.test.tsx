@@ -18,6 +18,7 @@ vi.mock("../../services/editorApi", () => ({
 describe("ResultsScreen", () => {
   it("lists past games", async () => {
     render(<ResultsScreen />);
-    await waitFor(() => expect(screen.getByText(/K7XQ9M/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("K7XQ9M")).toBeInTheDocument());
+    expect(screen.getByText("Finished")).toBeInTheDocument();
   });
 });

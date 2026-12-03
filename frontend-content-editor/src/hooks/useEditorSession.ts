@@ -9,7 +9,7 @@ export type EditorSession =
   | { status: "loading" }
   | { status: "signed-out" }
   | { status: "not-editor" }
-  | { status: "ready"; userId: string; role: EditorRole };
+  | { status: "ready"; userId: string; email: string; role: EditorRole };
 
 export async function resolveEditorSession(session: Session | null): Promise<EditorSession> {
   if (!session) {
@@ -20,7 +20,12 @@ export async function resolveEditorSession(session: Session | null): Promise<Edi
     await signOut();
     return { status: "not-editor" };
   }
-  return { status: "ready", userId: session.user.id, role };
+  return {
+    status: "ready",
+    userId: session.user.id,
+    email: session.user.email ?? "",
+    role,
+  };
 }
 
 export function useEditorSession(): EditorSession {

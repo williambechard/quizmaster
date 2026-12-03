@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { QuestionDraft } from "@quiz/shared";
-import { UIQuestionCard } from "../../components/molecules/UIQuestionCard/UIQuestionCard";
+import { UIIssueSummary } from "../../components/molecules/UIIssueSummary/UIIssueSummary";
+import { UIQuestionList } from "../../components/organisms/UIQuestionList/UIQuestionList";
+import { UISetHeader } from "../../components/organisms/UISetHeader/UISetHeader";
 import {
   loadSet,
   saveSet,
@@ -8,7 +10,7 @@ import {
   type EditorRole,
   type SetDetail,
 } from "../../services/editorApi";
-import { newQuestion, validateDraft, type DraftIssue } from "../../lib/questionDraft";
+import { validateDraft, type DraftIssue } from "../../lib/questionDraft";
 import "./SetEditorScreen.scss";
 
 export interface SetEditorScreenProps {
@@ -60,7 +62,7 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
     const found = validateDraft(title, questions);
     setIssues(found);
     if (found.length > 0) {
-      setMessage("Fix the problems below before saving.");
+      setMessage("Fix the problems above before saving.");
       return;
     }
     const error = await saveSet(setId, title.trim(), questions);
@@ -83,78 +85,25 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
 
   return (
     <main className="set-editor">
-      <h1 className="set-editor__title">{loaded.title}</h1>
-      <p className="set-editor__status">
-        {live ? "Live" : "Not published"} · short name: {loaded.slug}
-      </p>
-      {!editable ? (
-        <p className="set-editor__notice">You can view this set but not change it.</p>
+      <UISetHeader
+        title={title}
+        slug={loaded.slug}
+        live={live}
+        editable={editable}
+        onTitleChange={setTitle}
+        onSave={() => void handleSave()}
+        onPublish={(publish) => void handlePublish(publish)}
+      />
+
+      <UIIssueSummary issues={issues} />
+
+      <UIQuestionList questions={questions} disabled={!editable} onChange={setQuestions} />
+
+      {message ? (
+        <p className="set-editor__message" role="status">
+          {message}
+        </p>
       ) : null}
-
-      <label className="set-editor__field">
-        Title
-        <input
-          value={title}
-          disabled={!editable}
-          onChange={(event) => setTitle(event.target.value)}
-        />
-      </label>
-
-      <ol className="set-editor__questions">
-        {questions.map((question, index) => (
-          <li key={question.id}>
-            <UIQuestionCard
-              number={index + 1}
-              question={question}
-              disabled={!editable}
-              onChange={(next) =>
-                setQuestions(
-                  questions.map((current, position) => (position === index ? next : current)),
-                )
-              }
-              onRemove={() => setQuestions(questions.filter((_, position) => position !== index))}
-            />
-          </li>
-        ))}
-      </ol>
-
-      {editable ? (
-        <button
-          type="button"
-          onClick={() => setQuestions([...questions, newQuestion("true_false")])}
-        >
-          Add question
-        </button>
-      ) : null}
-
-      {issues.length > 0 ? (
-        <ul className="set-editor__issues" role="alert">
-          {issues.map((issue, index) => (
-            <li key={index}>
-              {issue.path}: {issue.message}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {editable ? (
-        <div className="set-editor__actions">
-          <button type="button" onClick={() => void handleSave()}>
-            Save
-          </button>
-          {live ? (
-            <button type="button" onClick={() => void handlePublish(false)}>
-              Unpublish
-            </button>
-          ) : (
-            <button type="button" onClick={() => void handlePublish(true)}>
-              Publish
-            </button>
-          )}
-        </div>
-      ) : null}
-
-      {message ? <p className="set-editor__message">{message}</p> : null}
     </main>
   );
 }

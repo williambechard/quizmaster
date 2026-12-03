@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { Link, Route, Routes, useNavigate, useParams } from "react-router";
+import { Route, Routes, useLocation, useNavigate, useParams } from "react-router";
 import copy from "@quiz/data/copy.config.json";
+import { UIAppShell } from "../components/organisms/UIAppShell/UIAppShell";
 import { useEditorSession, type EditorSession } from "../hooks/useEditorSession";
 import { signOut, type EditorRole } from "../services/editorApi";
 import { SignInScreen } from "../screens/SignInScreen/SignInScreen";
@@ -12,6 +13,7 @@ import { ResultsScreen } from "../screens/ResultsScreen/ResultsScreen";
 
 interface ReadySession {
   userId: string;
+  email: string;
   role: EditorRole;
 }
 
@@ -22,27 +24,21 @@ function SetEditorRoute({ userId, role }: ReadySession) {
 
 function Shell({ session, children }: { session: ReadySession; children: ReactNode }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // The set editor is reached from the sets list, so the list stays highlighted there.
+  const activeKey = pathname.startsWith("/sets/") ? "/" : pathname;
   return (
-    <div className="editor-shell">
-      <header className="editor-shell__header">
-        <span className="editor-shell__brand">{copy.app.title} editor</span>
-        <nav className="editor-shell__nav">
-          <Link to="/">Question sets</Link>
-          <Link to="/import">CSV import</Link>
-          <Link to="/results">Results</Link>
-          {session.role === "admin" ? <Link to="/editors">Editors</Link> : null}
-        </nav>
-        <button
-          type="button"
-          onClick={() => {
-            void signOut().then(() => navigate("/"));
-          }}
-        >
-          Sign out
-        </button>
-      </header>
-      <div className="editor-shell__body">{children}</div>
-    </div>
+    <UIAppShell
+      brand={`${copy.app.title} editor`}
+      email={session.email}
+      isAdmin={session.role === "admin"}
+      activeKey={activeKey}
+      onSignOut={() => {
+        void signOut().then(() => navigate("/"));
+      }}
+    >
+      {children}
+    </UIAppShell>
   );
 }
 
@@ -63,7 +59,11 @@ export function AppRoutes() {
     );
   }
 
-  const ready: ReadySession = { userId: session.userId, role: session.role };
+  const ready: ReadySession = {
+    userId: session.userId,
+    email: session.email,
+    role: session.role,
+  };
   return (
     <Shell session={ready}>
       <Routes>

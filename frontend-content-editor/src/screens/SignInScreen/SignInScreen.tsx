@@ -1,5 +1,7 @@
 import { useState } from "react";
 import copy from "@quiz/data/copy.config.json";
+import { UIButton } from "../../components/atoms/UIButton/UIButton";
+import { UIIssueSummary } from "../../components/molecules/UIIssueSummary/UIIssueSummary";
 import { signInWithGoogle } from "../../services/editorApi";
 import "./SignInScreen.scss";
 
@@ -21,22 +23,21 @@ export function SignInScreen({ notAuthorised }: SignInScreenProps) {
     <main className="sign-in-screen">
       <h1 className="sign-in-screen__title">{copy.editor.signInTitle}</h1>
       {notAuthorised ? (
-        <p className="sign-in-screen__notice" role="alert">
-          This Google account is not authorised to edit content.
-        </p>
+        <UIIssueSummary
+          title="Access denied"
+          issues={[
+            {
+              path: "Account",
+              message: "This Google account is not authorised to edit content.",
+            },
+          ]}
+        />
       ) : null}
-      <button
-        className="sign-in-screen__button"
-        type="button"
-        disabled={busy}
-        onClick={() => void handleSignIn()}
-      >
+      <UIButton variant="primary" disabled={busy} onClick={() => void handleSignIn()}>
         Sign in with Google
-      </button>
+      </UIButton>
       {error ? (
-        <p className="sign-in-screen__error" role="alert">
-          {error}
-        </p>
+        <UIIssueSummary title="Sign-in failed" issues={[{ path: "Google", message: error }]} />
       ) : null}
     </main>
   );

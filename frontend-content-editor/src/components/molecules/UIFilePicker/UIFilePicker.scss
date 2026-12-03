@@ -1,0 +1,8 @@
+@use "tokens" as *;
+
+.ui-file-picker {
+  &__text {
+    margin: 0;
+    color: $color-text-secondary;
+  }
+}

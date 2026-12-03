@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { SetsScreen } from "./SetsScreen";
@@ -13,13 +13,15 @@ vi.mock("../../services/editorApi", () => ({
 }));
 
 describe("SetsScreen", () => {
-  it("lists the sets with their status", async () => {
+  it("lists the sets with their status and a link to each editor", async () => {
     render(
       <MemoryRouter>
         <SetsScreen userId="me" role="editor" />
       </MemoryRouter>,
     );
     expect(await screen.findByText("Live")).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole("link", { name: "Quiz" })).toBeInTheDocument());
+    expect(screen.getByRole("heading", { name: "Quiz" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open" })).toHaveAttribute("href", "/sets/s1");
+    expect(screen.getByText(/Owner: You/)).toBeInTheDocument();
   });
 });

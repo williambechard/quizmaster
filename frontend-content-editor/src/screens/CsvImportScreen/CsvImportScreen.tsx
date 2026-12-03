@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { CSV_MAX_BYTES, questionsFromCsv, type CsvImportResult } from "@quiz/shared";
+import { UIFilePicker } from "../../components/molecules/UIFilePicker/UIFilePicker";
+import { UIIssueSummary } from "../../components/molecules/UIIssueSummary/UIIssueSummary";
+import { UIImportPreview } from "../../components/organisms/UIImportPreview/UIImportPreview";
 import { importQuestionSet, type EditorRole } from "../../services/editorApi";
-import { importBlockReason, slugFromTitle } from "../../lib/importRules";
+import { slugFromTitle } from "../../lib/importRules";
 import "./CsvImportScreen.scss";
 
 export interface CsvImportScreenProps {
@@ -15,11 +18,10 @@ export function CsvImportScreen({ userId, role }: CsvImportScreenProps) {
   const [slug, setSlug] = useState("");
   const [message, setMessage] = useState<string | null>(null);
 
-  async function handleFile(file: File | undefined) {
+  async function handleFile(file: File) {
     setResult(null);
     setMessage(null);
     setFileError(null);
-    if (!file) return;
     if (file.size > CSV_MAX_BYTES) {
       setFileError("The file is larger than 1 MB.");
       return;
@@ -47,8 +49,6 @@ export function CsvImportScreen({ userId, role }: CsvImportScreenProps) {
     );
   }
 
-  const blocked = importBlockReason(result, slug);
-
   return (
     <main className="csv-import">
       <h1 className="csv-import__title">CSV import</h1>
@@ -56,48 +56,32 @@ export function CsvImportScreen({ userId, role }: CsvImportScreenProps) {
         One row per question. Columns: set_title, position, type, text, option_1 to option_4,
         correct_answer, numeric_tolerance, time_limit_seconds, base_points.
       </p>
-      <input
-        type="file"
+
+      <UIFilePicker
         accept=".csv,text/csv"
-        onChange={(event) => void handleFile(event.target.files?.[0])}
+        label="Choose a CSV file"
+        onFile={(file) => void handleFile(file)}
       />
+
       {fileError ? (
-        <p className="csv-import__error" role="alert">
-          {fileError}
+        <UIIssueSummary
+          title="The file was not read"
+          issues={[{ path: "File", message: fileError }]}
+        />
+      ) : null}
+
+      <UIImportPreview
+        result={result}
+        slug={slug}
+        onSlugChange={setSlug}
+        onImport={() => void handleImport()}
+      />
+
+      {message ? (
+        <p className="csv-import__message" role="status">
+          {message}
         </p>
       ) : null}
-
-      {result ? (
-        <section className="csv-import__preview">
-          <p>
-            {result.questions.length} valid question(s), {result.issues.length} problem(s).
-          </p>
-          {result.issues.length > 0 ? (
-            <ul className="csv-import__issues" role="alert">
-              {result.issues.map((issue, index) => (
-                <li key={index}>
-                  Line {issue.line}: {issue.message}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <ol>
-            {result.questions.map((question) => (
-              <li key={question.id}>{question.text}</li>
-            ))}
-          </ol>
-          <label>
-            Short name
-            <input value={slug} onChange={(event) => setSlug(event.target.value)} />
-          </label>
-          <button type="button" disabled={blocked !== null} onClick={() => void handleImport()}>
-            Import
-          </button>
-          {blocked ? <p className="csv-import__help">{blocked}</p> : null}
-        </section>
-      ) : null}
-
-      {message ? <p>{message}</p> : null}
     </main>
   );
 }

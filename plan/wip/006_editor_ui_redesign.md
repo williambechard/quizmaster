@@ -96,12 +96,15 @@ Deviations from the first draft of this plan:
 
 ### E. Screens (`frontend-content-editor/src/screens/`)
 Same routes, same guards, same service calls. Only the composition changes.
-- [ ] `SignInScreen`: centered card with the Google sign-in button and the not-authorised message.
-- [ ] `SetsScreen`: header with the New set action, `UISetsTable`, and the empty state.
-- [ ] `SetEditorScreen`: title field, `UIQuestionList`, validation summary, and the save, publish, and unpublish actions. Keeps the current `canEditSet` rule.
-- [ ] `CsvImportScreen`: file picker, `UIImportPreview`, and confirm.
-- [ ] `EditorsScreen` and `ResultsScreen`: use the organisms from step D.
-- [ ] Update the existing screen tests where selectors change. Keep the behavior tests (permissions, save, publish, import limits) passing without weakening them.
+Deviations: the set title and save and publish actions are an organism, `UISetHeader`. The CSV drop zone is a molecule, `UIFilePicker`, built on antd's Upload, because screens cannot import antd. The sign-in button uses the `UIButton` atom.
+
+- [x] `SignInScreen`: sign-in button and the not-authorised message (both shown with `UIIssueSummary`).
+- [x] `SetsScreen`: `UISetList` and `UINewSetForm`, side by side on wide screens and stacked on narrow ones.
+- [x] `SetEditorScreen`: `UISetHeader`, `UIIssueSummary`, and `UIQuestionList` with drag reordering. Keeps the `canEditSet` rule.
+- [x] `CsvImportScreen`: `UIFilePicker`, `UIImportPreview`, and the 1 MB check.
+- [x] `EditorsScreen` and `ResultsScreen`: `UIEditorsTable`, `UIAddEditorForm`, `UIGamesTable`, and `UIGameResults`.
+- [x] `routes.tsx`: the shell is `UIAppShell`. The session now includes the signed-in email.
+- [x] Tests updated where the markup changed. Editor suite: 67 tests passing.
 
 ### F. Global styles and accessibility
 - [ ] Apply the antd theme through `ConfigProvider` in `app/App.tsx`.
