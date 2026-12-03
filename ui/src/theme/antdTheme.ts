@@ -15,7 +15,7 @@ export const antdTheme: ThemeBridge = {
   token: {
     colorPrimary: "#3b5bdb", // $color-brand-primary
     colorInfo: "#1c7ed6", // $color-focus
-    colorSuccess: "#2b8a3e", // $color-success
+    colorSuccess: "#287f3a", // $color-success
     colorWarning: "#e67700", // $color-warning
     colorError: "#c92a2a", // $color-danger
     colorTextBase: "#121417", // $color-text-primary

@@ -107,17 +107,25 @@ Deviations: the set title and save and publish actions are an organism, `UISetHe
 - [x] Tests updated where the markup changed. Editor suite: 67 tests passing.
 
 ### F. Global styles and accessibility
-- [ ] Apply the antd theme through `ConfigProvider` in `app/App.tsx`.
-- [ ] Visible focus style: `:focus-visible` uses the `$color-focus` token.
-- [ ] Respect reduced motion: turn off antd transitions and drag animations when the OS requests it.
-- [ ] Every form control has a label. Error messages are linked to their field.
-- [ ] Keyboard check: tab order follows the layout, and every action works with the keyboard, including reordering questions.
-- [ ] Contrast check for the theme colors against `4.5:1` for text, using the token values.
+- [x] Apply the antd theme through `ConfigProvider`. It is wrapped in `UIThemeProvider` (an organism), because `App.tsx` cannot import antd. The theme comes from the bridge (`@quiz/ui`).
+- [x] Visible focus style: `:focus-visible` uses the `$color-focus` token (global reset in `ui/`). Antd controls keep their own focus ring, set from the same token through the bridge.
+- [x] Respect reduced motion: the antd `motion` seed token is off when the OS requests reduced motion. The drag transition is also removed in that case (`UISortableQuestion`).
+- [x] Every form control has a label. Error messages are linked to their field (`UIFormField`).
+- [ ] Keyboard check: tab order follows the layout, and every action works with the keyboard, including reordering questions. The dnd-kit keyboard sensor is wired (`UIQuestionList`). A person has to confirm this in a browser.
+- [x] Contrast check. Results against WCAG AA:
+  - White on the primary button: 5.67:1. Passes.
+  - White on the danger button: 5.46:1. Passes.
+  - Brand link text on white: 5.67:1. Passes.
+  - Secondary text on background and on white: 10.9:1 and 11.5:1. Passes.
+  - Body text: 18.5:1. Passes.
+  - Error text on white: 5.46:1. Passes.
+  - Focus ring on white: 4.20:1. Passes the 3:1 minimum for UI.
+  - White on the success green (live tag): was 4.37:1, below 4.5:1. Fixed by darkening `$color-success` from `#2b8a3e` to `#287f3a` (5.02:1). The token and the bridge value both changed, and the bridge test still passes. This is a value change, not a palette change.
 
 ### G. Verification
-- [ ] `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, and `npm run build` pass for the editor and `ui/`.
-- [ ] Build output: record the editor bundle size before and after. Report the change in this plan.
-- [ ] Manual check on the Vercel preview of each screen at phone width and desktop width.
+- [x] `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, and `npm run build` pass across the monorepo. Suites: shared 18, ui 12, backend 109, player 12, dashboard 13, editor 68.
+- [x] Build output (editor JavaScript): 802.31 kB (230.09 kB gzip) before the plan, 1,648.08 kB (500.38 kB gzip) after. The increase is antd (Table, Upload, Menu, Tag, and their dependencies), which ships in the main chunk. Lazy-loading the screens would reduce the first load. This is a follow-up option.
+- [ ] Manual check on the Vercel preview of each screen at phone width and desktop width. Needs a deploy.
 - [ ] Manual check: add a question, drag it to a new position, change its type, save, and publish. Confirm the set saves in Supabase.
 - [ ] Manual check: an editor without admin rights does not see the Editors link.
-- [ ] Move this plan to `plan/completed/` when every step is checked.
+- [ ] Move this plan to `plan/completed/` when every step is checked. This waits for the three manual checks above.

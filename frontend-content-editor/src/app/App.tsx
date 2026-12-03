@@ -1,10 +1,13 @@
 import { BrowserRouter } from "react-router";
+import { UIThemeProvider } from "../components/organisms/UIThemeProvider/UIThemeProvider";
 import { AppRoutes } from "./routes";
 
 export function App() {
   return (
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
+    <UIThemeProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </UIThemeProvider>
   );
 }
