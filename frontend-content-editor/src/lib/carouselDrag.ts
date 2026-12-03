@@ -5,17 +5,24 @@ import { CAROUSEL_STEP_RATIO } from "@quiz/ui";
 export const DRAG_CLICK_PX = 5;
 
 /**
- * Turns a drag into whole card steps, rounded to the nearest card. Dragging left (negative
- * distance) moves to the next card, dragging right moves to the previous one. A drag shorter
- * than half a step moves nothing, so the carousel snaps back.
+ * How far the row has moved, in card steps, while a pointer drags. Dragging left gives a negative
+ * value, so the cards move left with the pointer. One step is the card width times the step ratio.
  */
-export function snapSteps(distancePx: number, cardWidthPx: number): number {
+export function dragProgress(distancePx: number, cardWidthPx: number): number {
   if (cardWidthPx <= 0) {
     return 0;
   }
-  const stepPx = cardWidthPx * CAROUSEL_STEP_RATIO;
+  return distancePx / (cardWidthPx * CAROUSEL_STEP_RATIO);
+}
+
+/**
+ * Turns a finished drag into whole card steps, rounded to the nearest card. Dragging left moves
+ * to the next card, dragging right moves to the previous one. A drag shorter than half a step
+ * moves nothing, so the carousel snaps back.
+ */
+export function snapSteps(distancePx: number, cardWidthPx: number): number {
   // `|| 0` turns -0 into 0.
-  return -Math.round(distancePx / stepPx) || 0;
+  return -Math.round(dragProgress(distancePx, cardWidthPx)) || 0;
 }
 
 const INTERACTIVE_SELECTOR =

@@ -14,7 +14,12 @@ import { UICarouselSlot } from "../../molecules/UICarouselSlot/UICarouselSlot";
 import { UIEmptyState } from "../../molecules/UIEmptyState/UIEmptyState";
 import { UIQuestionCard } from "../../molecules/UIQuestionCard/UIQuestionCard";
 import { UIConfirmModal } from "../UIConfirmModal/UIConfirmModal";
-import { DRAG_CLICK_PX, isInteractiveTarget, snapSteps } from "../../../lib/carouselDrag";
+import {
+  DRAG_CLICK_PX,
+  dragProgress,
+  isInteractiveTarget,
+  snapSteps,
+} from "../../../lib/carouselDrag";
 import "./UIQuestionCarousel.scss";
 
 /** How many cards are drawn on each side of the centre card. The stage clips any that do not fit. */
@@ -48,13 +53,15 @@ export function UIQuestionCarousel({
   const [currentId, setCurrentId] = useState<string | null>(null);
   // The question the editor asked to delete. Nothing is removed until they confirm.
   const [pendingId, setPendingId] = useState<string | null>(null);
-  // How far the row has been dragged, in pixels, and whether that counts as a drag yet.
-  const [dragPx, setDragPx] = useState(0);
+  // How far the row has been dragged, in card steps, and whether that counts as a drag yet.
+  const [dragSteps, setDragSteps] = useState(0);
   const [dragging, setDragging] = useState(false);
   // Where the current pointer press started, and whether it became a drag. A drag must not also
   // count as a click on the card under the pointer when it is released.
   const dragStartX = useRef<number | null>(null);
   const justDragged = useRef(false);
+  // Width of the centre card when the press started. One step is this width times the step ratio.
+  const dragCardWidth = useRef(0);
 
   if (questions.length === 0) {
     return (
@@ -106,6 +113,9 @@ export function UIQuestionCarousel({
     }
     dragStartX.current = event.clientX;
     justDragged.current = false;
+    dragCardWidth.current =
+      event.currentTarget.querySelector<HTMLElement>(".ui-carousel-slot--current")?.offsetWidth ??
+      0;
   }
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
@@ -114,7 +124,7 @@ export function UIQuestionCarousel({
     }
     // The row follows the pointer one-to-one, so the drag feels like moving the cards by hand.
     const distance = event.clientX - dragStartX.current;
-    setDragPx(distance);
+    setDragSteps(dragProgress(distance, dragCardWidth.current));
     setDragging(Math.abs(distance) > DRAG_CLICK_PX);
   }
 
@@ -124,16 +134,13 @@ export function UIQuestionCarousel({
     }
     const distance = event.clientX - dragStartX.current;
     dragStartX.current = null;
-    // The centre card's width sets how far one step is. It snaps to the nearest card.
-    const cardWidth =
-      event.currentTarget.querySelector<HTMLElement>(".ui-carousel-slot--current")?.offsetWidth ??
-      0;
-    const steps = snapSteps(distance, cardWidth);
+    // It snaps to the nearest card.
+    const steps = snapSteps(distance, dragCardWidth.current);
     if (Math.abs(distance) > DRAG_CLICK_PX) {
       justDragged.current = true;
     }
     setDragging(false);
-    setDragPx(0);
+    setDragSteps(0);
     if (steps !== 0) {
       centre(Math.min(questions.length - 1, Math.max(0, index + steps)));
     }
@@ -162,7 +169,7 @@ export function UIQuestionCarousel({
     >
       <div
         className={`ui-question-carousel__stage${dragging ? " is-dragging" : ""}`}
-        style={{ "--carousel-drag": `${dragPx}px` } as CSSProperties}
+        style={{ "--carousel-steps": String(dragSteps) } as CSSProperties}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

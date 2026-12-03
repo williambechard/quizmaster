@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { isInteractiveTarget, snapSteps } from "./carouselDrag";
+import { dragProgress, isInteractiveTarget, snapSteps } from "./carouselDrag";
 
 // A card 400px wide steps 300px per card at the 0.75 ratio.
 const CARD = 400;
+
+describe("dragProgress", () => {
+  it("measures the drag in card steps", () => {
+    expect(dragProgress(-150, CARD)).toBe(-0.5);
+    expect(dragProgress(300, CARD)).toBe(1);
+  });
+
+  it("is zero when the card width is unknown", () => {
+    expect(dragProgress(-150, 0)).toBe(0);
+  });
+});
 
 describe("snapSteps", () => {
   it("moves one card when dragged left by most of a step", () => {

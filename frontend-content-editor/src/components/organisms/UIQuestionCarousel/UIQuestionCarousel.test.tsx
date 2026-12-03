@@ -154,7 +154,7 @@ describe("UIQuestionCarousel dragging and dots", () => {
     renderCarousel();
     fireEvent.pointerDown(stage(), { clientX: 300, button: 0 });
     fireEvent.pointerMove(stage(), { clientX: 180 });
-    expect(stage().style.getPropertyValue("--carousel-drag")).toBe("-120px");
+    expect(stage().style.getPropertyValue("--carousel-steps")).toBe("-0.4");
     expect(stage()).toHaveClass("is-dragging");
   });
 
@@ -164,7 +164,7 @@ describe("UIQuestionCarousel dragging and dots", () => {
     fireEvent.pointerMove(stage(), { clientX: 200 });
     fireEvent.pointerUp(stage(), { clientX: 200 });
     expect(shownText()).toBe("First question");
-    expect(stage().style.getPropertyValue("--carousel-drag")).toBe("0px");
+    expect(stage().style.getPropertyValue("--carousel-steps")).toBe("0");
     expect(stage()).not.toHaveClass("is-dragging");
   });
 
