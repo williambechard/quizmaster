@@ -79,6 +79,33 @@ export default tseslint.config(
       ],
     },
   },
+  // Ant Design is allowed only in the editor's molecules and organisms
+  // (design/07_frontend_structure.md, plan 006).
+  {
+    files: ["frontend-content-editor/src/**/*.{ts,tsx}"],
+    ignores: [
+      "frontend-content-editor/src/components/molecules/**",
+      "frontend-content-editor/src/components/organisms/**",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@quiz/backend", "@quiz/backend/*", "**/backend/**"],
+              message: "frontends may not import backend code.",
+            },
+            {
+              group: ["antd", "antd/*", "@ant-design/*"],
+              message:
+                "antd is used only in components/molecules and components/organisms (design/07_frontend_structure.md).",
+            },
+          ],
+        },
+      ],
+    },
+  },
   {
     files: ["ui/**/*.{ts,tsx}"],
     rules: {

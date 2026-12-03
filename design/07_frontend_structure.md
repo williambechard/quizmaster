@@ -50,6 +50,13 @@ Rules:
 - No gameplay logic in components. Components display state and send intents.
 - Components receive data through props. Only screens and organisms that need live data call hooks.
 
+## Third-party component libraries
+- The shared design system is custom. A third-party component library may be used only where this doc names it.
+- Ant Design (antd v6) is allowed in `frontend-content-editor` only, and only inside `components/molecules/` and `components/organisms/` (plan 006). Screens and atoms do not import antd. An ESLint rule enforces this.
+- Antd's own internal styles are an exception to the component rules in `09_guardrails.md`. Our code still uses no inline styles and no CSS-in-JS.
+- Projector and player views do not use antd. Their controls and motion are custom, so touch targets, game effects, and reduced motion follow `08` and `15` directly.
+- Drag-and-drop in the editor uses `@dnd-kit/core` and `@dnd-kit/sortable`.
+
 ## Separation of concerns
 | Concern | Location |
 |---|---|

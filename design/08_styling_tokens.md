@@ -43,6 +43,7 @@ Projector typography and spacing use the same tokens with larger values set in `
 - Tokens are SCSS variables for build-time use.
 - Colors and theme values are also exposed as CSS custom properties on `:root`, so themes can switch at runtime (for example, a dark projector theme).
 - Team colors come from `teams.config.json` and map to `$color-team-*`. The build step generates the mapping.
+- Third-party component libraries get their theme from the theme bridge in `ui/src/theme/`. The bridge is the only JavaScript that holds token values. A test reads the SCSS token files and fails if a bridge value does not match its token. Antd v6 (editor only) reads the bridge through `ConfigProvider` (plan 006).
 
 ## Rules
 1. Component SCSS uses `@use "tokens" as *;` and nothing else for values.
