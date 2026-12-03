@@ -13,7 +13,7 @@ vi.mock("../../services/editorApi", () => ({
 }));
 
 describe("SetsScreen", () => {
-  it("lists the sets with their status and a link to each editor", async () => {
+  it("lists the sets with their status, each card linking to its editor", async () => {
     render(
       <MemoryRouter>
         <SetsScreen userId="me" role="editor" />
@@ -21,7 +21,7 @@ describe("SetsScreen", () => {
     );
     expect(await screen.findByText("Live")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Quiz" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open" })).toHaveAttribute("href", "/sets/s1");
+    expect(screen.getByRole("link", { name: /Quiz/ })).toHaveAttribute("href", "/sets/s1");
     expect(screen.getByText(/Owner: You/)).toBeInTheDocument();
   });
 });

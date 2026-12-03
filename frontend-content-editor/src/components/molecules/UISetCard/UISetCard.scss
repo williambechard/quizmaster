@@ -18,14 +18,8 @@
   }
 
   &__meta {
-    margin: $space-2 0 $space-4;
+    margin: $space-2 0 0;
     font-size: $font-size-sm;
     color: $color-text-secondary;
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $space-2;
   }
 }

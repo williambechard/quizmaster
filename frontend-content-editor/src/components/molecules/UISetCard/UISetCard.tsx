@@ -1,5 +1,4 @@
 import { Card } from "antd";
-import type { ReactNode } from "react";
 import { UIStatusTag } from "../../atoms/UIStatusTag/UIStatusTag";
 import "./UISetCard.scss";
 
@@ -9,18 +8,10 @@ export interface UISetCardProps {
   live: boolean;
   questionCount: number;
   ownerLabel: string;
-  actions: ReactNode;
 }
 
-/** One question set in the sets list: its name, status, size, owner, and actions. */
-export function UISetCard({
-  title,
-  slug,
-  live,
-  questionCount,
-  ownerLabel,
-  actions,
-}: UISetCardProps) {
+/** One question set in the sets list: its name, status, size, and owner. */
+export function UISetCard({ title, slug, live, questionCount, ownerLabel }: UISetCardProps) {
   return (
     <Card className="ui-set-card" size="small" hoverable>
       <div className="ui-set-card__header">
@@ -31,7 +22,6 @@ export function UISetCard({
         Short name: <code>{slug}</code> · {questionCount}{" "}
         {questionCount === 1 ? "question" : "questions"} · Owner: {ownerLabel}
       </p>
-      <div className="ui-set-card__actions">{actions}</div>
     </Card>
   );
 }

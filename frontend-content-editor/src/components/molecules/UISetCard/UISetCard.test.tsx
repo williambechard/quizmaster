@@ -11,7 +11,6 @@ describe("UISetCard", () => {
         live={true}
         questionCount={12}
         ownerLabel="You"
-        actions={null}
       />,
     );
     expect(screen.getByRole("heading", { name: "Office trivia" })).toBeInTheDocument();
@@ -23,29 +22,8 @@ describe("UISetCard", () => {
 
   it("uses the singular for one question", () => {
     render(
-      <UISetCard
-        title="Quick"
-        slug="quick"
-        live={false}
-        questionCount={1}
-        ownerLabel="You"
-        actions={null}
-      />,
+      <UISetCard title="Quick" slug="quick" live={false} questionCount={1} ownerLabel="You" />,
     );
     expect(screen.getByText(/1 question ·/)).toBeInTheDocument();
-  });
-
-  it("renders the actions slot", () => {
-    render(
-      <UISetCard
-        title="Quick"
-        slug="quick"
-        live={false}
-        questionCount={0}
-        ownerLabel="Other editor"
-        actions={<button type="button">Open</button>}
-      />,
-    );
-    expect(screen.getByRole("button", { name: "Open" })).toBeInTheDocument();
   });
 });

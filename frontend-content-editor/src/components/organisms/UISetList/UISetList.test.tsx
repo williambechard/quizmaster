@@ -24,13 +24,14 @@ describe("UISetList", () => {
     expect(screen.getByText(/No question sets yet/)).toBeInTheDocument();
   });
 
-  it("shows each set with a link to its editor", () => {
+  it("makes each whole card a link to its editor", () => {
     render(
       <MemoryRouter>
         <UISetList sets={sets} />
       </MemoryRouter>,
     );
-    expect(screen.getByRole("heading", { name: "Office trivia" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open" })).toHaveAttribute("href", "/sets/set-1");
+    const link = screen.getByRole("link", { name: /Office trivia/ });
+    expect(link).toHaveAttribute("href", "/sets/set-1");
+    expect(link).toContainElement(screen.getByRole("heading", { name: "Office trivia" }));
   });
 });
