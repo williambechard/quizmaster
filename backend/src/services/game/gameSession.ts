@@ -20,6 +20,7 @@ import {
   type Question,
 } from "../../engine/scoring/scoreAnswer";
 import { multiplierFor, nextStreak } from "../../engine/scoring/streak";
+import { shuffleQuestions } from "../../engine/questions/shuffleQuestions";
 import {
   comebackWinners,
   fastestFingersWinners,
@@ -101,7 +102,8 @@ interface RoundRecord extends AnswerRecord {
 
 export function createGameSession(deps: GameSessionDeps): GameSession {
   const { game, bonuses, output, rng, now } = deps;
-  const questions: Question[] = deps.set.questions.slice(0, deps.rounds);
+  // A random subset in random order, so the same set gives different games (plan 007).
+  const questions: Question[] = shuffleQuestions(deps.set.questions, rng).slice(0, deps.rounds);
   const totalRounds = questions.length;
   const teamById = new Map(deps.teams.map((team) => [team.id, team]));
   const playerTeam = new Map(deps.players.map((player) => [player.id, player.teamId]));

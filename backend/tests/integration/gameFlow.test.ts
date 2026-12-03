@@ -115,12 +115,20 @@ describe("a two-round game", () => {
     const firstRound = (await waitForEvent("round:started")) as {
       roundNumber: number;
       kind: string;
+      options: string[] | null;
     };
     expect(firstRound).toMatchObject({ roundNumber: 1 });
     expect(firstRound.kind).toBeDefined();
 
+    // The first question is random (plan 007), so answer in a form that fits its type.
+    const answer =
+      firstRound.kind === "true_false"
+        ? "True"
+        : firstRound.kind === "multiple_choice"
+          ? (firstRound.options?.[0] ?? "")
+          : 10;
     expect(
-      await ask(ada, "answer:submit", { roomCode: room.roomCode, roundNumber: 1, answer: "True" }),
+      await ask(ada, "answer:submit", { roomCode: room.roomCode, roundNumber: 1, answer }),
     ).toEqual({
       ok: true,
     });
@@ -128,13 +136,13 @@ describe("a two-round game", () => {
       await ask(grace, "answer:submit", {
         roomCode: room.roomCode,
         roundNumber: 1,
-        answer: "False",
+        answer,
       }),
     ).toEqual({
       ok: true,
     });
     expect(
-      await ask(ada, "answer:submit", { roomCode: room.roomCode, roundNumber: 1, answer: "True" }),
+      await ask(ada, "answer:submit", { roomCode: room.roomCode, roundNumber: 1, answer }),
     ).toEqual({
       ok: false,
       error: "already_answered",

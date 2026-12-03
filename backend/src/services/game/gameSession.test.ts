@@ -31,7 +31,7 @@ interface Sent {
   playerId?: string;
 }
 
-function setup(options: { rounds?: number; timeLimitSeconds?: number } = {}) {
+function setup(options: { rounds?: number; timeLimitSeconds?: number; rng?: () => number } = {}) {
   let clock = 1_000_000;
   const sent: Sent[] = [];
   const records: GameRecord[] = [];
@@ -49,7 +49,7 @@ function setup(options: { rounds?: number; timeLimitSeconds?: number } = {}) {
     players,
     game: config.game,
     bonuses: config.bonuses,
-    rng: () => 0.999,
+    rng: options.rng ?? (() => 0.999),
     now: () => clock,
     output,
     results: { write: (record) => records.push(record) },
@@ -67,6 +67,18 @@ function setup(options: { rounds?: number; timeLimitSeconds?: number } = {}) {
 }
 
 describe("game session", () => {
+  it("draws the questions in random order, so two games from one set can differ", () => {
+    const original = setup();
+    original.session.start();
+    const firstInOrder = original.named("round:started")[0]?.payload as { text: string };
+    expect(firstInOrder.text).toBe("First");
+
+    const shuffled = setup({ rng: () => 0 });
+    shuffled.session.start();
+    const firstShuffled = shuffled.named("round:started")[0]?.payload as { text: string };
+    expect(firstShuffled.text).not.toBe("First");
+  });
+
   it("never sends the correct answer before the reveal", () => {
     const game = setup();
     game.session.start();
