@@ -4,7 +4,6 @@ import { UISetHeader } from "./UISetHeader";
 
 const base = {
   title: "Office trivia",
-  slug: "office-trivia",
   onTitleChange: vi.fn(),
   onSave: vi.fn(),
   onPublish: vi.fn(),
@@ -22,8 +21,14 @@ describe("UISetHeader", () => {
   it("offers unpublish for a live set and sends false", () => {
     const onPublish = vi.fn();
     render(<UISetHeader {...base} live editable onPublish={onPublish} />);
+    expect(screen.getByText("Live")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Unpublish" }));
     expect(onPublish).toHaveBeenCalledWith(false);
+  });
+
+  it("does not show the short name", () => {
+    render(<UISetHeader {...base} live={false} editable />);
+    expect(screen.queryByText(/Short name/)).toBeNull();
   });
 
   it("hides the actions and locks the title when the editor cannot change the set", () => {

@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import type { QuestionDraft } from "@quiz/shared";
-import { UIButton } from "../../atoms/UIButton/UIButton";
+import { UIAddQuestionButton } from "../../molecules/UIAddQuestionButton/UIAddQuestionButton";
 import { UICarouselControls } from "../../molecules/UICarouselControls/UICarouselControls";
 import { UICarouselDots } from "../../molecules/UICarouselDots/UICarouselDots";
 import { UICarouselSlot } from "../../molecules/UICarouselSlot/UICarouselSlot";
@@ -50,13 +50,7 @@ export function UIQuestionCarousel({
     return (
       <UIEmptyState
         message={emptyMessage}
-        action={
-          disabled ? null : (
-            <UIButton variant="primary" onClick={() => setCurrentId(onAdd())}>
-              + Add question
-            </UIButton>
-          )
-        }
+        action={disabled ? null : <UIAddQuestionButton onClick={() => setCurrentId(onAdd())} />}
       />
     );
   }
@@ -173,7 +167,7 @@ export function UIQuestionCarousel({
 
       {disabled ? null : (
         <div className="ui-question-carousel__add">
-          <UIButton onClick={() => setCurrentId(onAdd())}>+ Add question</UIButton>
+          <UIAddQuestionButton onClick={() => setCurrentId(onAdd())} />
         </div>
       )}
 

@@ -1,12 +1,10 @@
 import { Input } from "antd";
 import { UIButton } from "../../atoms/UIButton/UIButton";
 import { UIStatusTag } from "../../atoms/UIStatusTag/UIStatusTag";
-import { UIFormField } from "../../molecules/UIFormField/UIFormField";
 import "./UISetHeader.scss";
 
 export interface UISetHeaderProps {
   title: string;
-  slug: string;
   live: boolean;
   editable: boolean;
   onTitleChange: (title: string) => void;
@@ -14,10 +12,12 @@ export interface UISetHeaderProps {
   onPublish: (publish: boolean) => void;
 }
 
-/** The set's name, status, and the save and publish actions. */
+/**
+ * One row: the title with a "T" marker, the live status, then Save and Publish or Unpublish.
+ * The row wraps on narrow screens.
+ */
 export function UISetHeader({
   title,
-  slug,
   live,
   editable,
   onTitleChange,
@@ -26,40 +26,33 @@ export function UISetHeader({
 }: UISetHeaderProps) {
   return (
     <header className="ui-set-header">
-      <div className="ui-set-header__status">
+      <div className="ui-set-header__row">
+        <Input
+          className="ui-set-header__title"
+          aria-label="Title"
+          prefix={<span className="ui-set-header__marker">T</span>}
+          value={title}
+          disabled={!editable}
+          onChange={(event) => onTitleChange(event.target.value)}
+        />
         <UIStatusTag live={live} />
-        <span className="ui-set-header__slug">
-          Short name: <code>{slug}</code>
-        </span>
+        {editable ? (
+          <div className="ui-set-header__actions">
+            <UIButton variant="primary" onClick={onSave}>
+              Save
+            </UIButton>
+            {live ? (
+              <UIButton onClick={() => onPublish(false)}>Unpublish</UIButton>
+            ) : (
+              <UIButton onClick={() => onPublish(true)}>Publish</UIButton>
+            )}
+          </div>
+        ) : null}
       </div>
 
       {editable ? null : (
         <p className="ui-set-header__notice">You can view this set but not change it.</p>
       )}
-
-      <UIFormField id="set-title" label="Title">
-        {(control) => (
-          <Input
-            {...control}
-            value={title}
-            disabled={!editable}
-            onChange={(event) => onTitleChange(event.target.value)}
-          />
-        )}
-      </UIFormField>
-
-      {editable ? (
-        <div className="ui-set-header__actions">
-          <UIButton variant="primary" onClick={onSave}>
-            Save
-          </UIButton>
-          {live ? (
-            <UIButton onClick={() => onPublish(false)}>Unpublish</UIButton>
-          ) : (
-            <UIButton onClick={() => onPublish(true)}>Publish</UIButton>
-          )}
-        </div>
-      ) : null}
     </header>
   );
 }

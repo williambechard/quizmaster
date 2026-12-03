@@ -130,7 +130,6 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
     <main className="set-editor">
       <UISetHeader
         title={title}
-        slug={loaded.slug}
         live={live}
         editable={editable}
         onTitleChange={setTitle}
