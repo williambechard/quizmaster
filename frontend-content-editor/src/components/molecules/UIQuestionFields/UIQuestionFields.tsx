@@ -1,9 +1,11 @@
-import { Input, InputNumber, Select } from "antd";
+import { Input, InputNumber, Radio, Select } from "antd";
 import type { QuestionDraft } from "@quiz/shared";
 import { QUESTION_TYPE_LABELS, newQuestion, type QuestionType } from "../../../lib/questionDraft";
 import { UIButton } from "../../atoms/UIButton/UIButton";
 import { UIFormField } from "../UIFormField/UIFormField";
 import "./UIQuestionFields.scss";
+
+type MultipleChoiceDraft = Extract<QuestionDraft, { type: "multiple_choice" }>;
 
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 4;
@@ -13,13 +15,38 @@ const TYPE_OPTIONS = (Object.keys(QUESTION_TYPE_LABELS) as QuestionType[]).map((
   label: QUESTION_TYPE_LABELS[value],
 }));
 
+/** Retypes one option. The correct answer is stored as the option's text, so it follows that option. */
+function changeOption(question: MultipleChoiceDraft, index: number, value: string): QuestionDraft {
+  const previous = question.options[index];
+  const options = question.options.map((current, position) =>
+    position === index ? value : current,
+  );
+  const followsCorrect = previous !== "" && previous === question.correctAnswer;
+  return {
+    ...question,
+    options,
+    correctAnswer: followsCorrect ? value : question.correctAnswer,
+  };
+}
+
+/** Removes the last option. If that option was the correct answer, no answer is chosen any more. */
+function removeLastOption(question: MultipleChoiceDraft): QuestionDraft {
+  const removed = question.options[question.options.length - 1];
+  const options = question.options.slice(0, -1);
+  const correctAnswer = removed === question.correctAnswer ? "" : question.correctAnswer;
+  return { ...question, options, correctAnswer };
+}
+
 export interface UIQuestionFieldsProps {
   question: QuestionDraft;
   disabled: boolean;
   onChange: (question: QuestionDraft) => void;
 }
 
-/** The form fields for one question. The fields shown depend on the question type. */
+/**
+ * The form fields for one question. The fields shown depend on the question type. Timing and
+ * points come from the game settings, so they are not edited per question (plan 007).
+ */
 export function UIQuestionFields({ question, disabled, onChange }: UIQuestionFieldsProps) {
   const prefix = `q-${question.id}`;
 
@@ -74,23 +101,37 @@ export function UIQuestionFields({ question, disabled, onChange }: UIQuestionFie
 
       {question.type === "multiple_choice" ? (
         <div className="ui-question-fields__options">
-          {question.options.map((option, index) => (
-            <UIFormField key={index} id={`${prefix}-option-${index}`} label={`Option ${index + 1}`}>
-              {(control) => (
-                <Input
-                  {...control}
-                  disabled={disabled}
+          <span className="ui-question-fields__hint">Tick the correct answer</span>
+          <Radio.Group
+            className="ui-question-fields__group"
+            disabled={disabled}
+            value={question.correctAnswer || undefined}
+            onChange={(event) => onChange({ ...question, correctAnswer: event.target.value })}
+          >
+            {question.options.map((option, index) => (
+              <div key={index} className="ui-question-fields__option">
+                <Radio
                   value={option}
-                  onChange={(event) => {
-                    const options = question.options.map((current, position) =>
-                      position === index ? event.target.value : current,
-                    );
-                    onChange({ ...question, options });
-                  }}
+                  disabled={disabled || option.trim() === ""}
+                  aria-label={`Option ${index + 1} is the correct answer`}
                 />
-              )}
-            </UIFormField>
-          ))}
+                <div className="ui-question-fields__option-text">
+                  <UIFormField id={`${prefix}-option-${index}`} label={`Option ${index + 1}`}>
+                    {(control) => (
+                      <Input
+                        {...control}
+                        disabled={disabled}
+                        value={option}
+                        onChange={(event) =>
+                          onChange(changeOption(question, index, event.target.value))
+                        }
+                      />
+                    )}
+                  </UIFormField>
+                </div>
+              </div>
+            ))}
+          </Radio.Group>
           <div className="ui-question-fields__buttons">
             <UIButton
               variant="link"
@@ -102,25 +143,11 @@ export function UIQuestionFields({ question, disabled, onChange }: UIQuestionFie
             <UIButton
               variant="link"
               disabled={disabled || question.options.length <= MIN_OPTIONS}
-              onClick={() => onChange({ ...question, options: question.options.slice(0, -1) })}
+              onClick={() => onChange(removeLastOption(question))}
             >
               Remove option
             </UIButton>
           </div>
-          <UIFormField id={`${prefix}-correct`} label="Correct option">
-            {(control) => (
-              <Select
-                {...control}
-                disabled={disabled}
-                value={question.correctAnswer || undefined}
-                placeholder="Choose"
-                options={question.options
-                  .filter((option) => option !== "")
-                  .map((option) => ({ value: option, label: option }))}
-                onChange={(value: string) => onChange({ ...question, correctAnswer: value })}
-              />
-            )}
-          </UIFormField>
         </div>
       ) : null}
 
@@ -151,30 +178,6 @@ export function UIQuestionFields({ question, disabled, onChange }: UIQuestionFie
           </UIFormField>
         </>
       ) : null}
-
-      <UIFormField id={`${prefix}-seconds`} label="Seconds (optional, 5 to 120)">
-        {(control) => (
-          <InputNumber
-            {...control}
-            className="ui-question-fields__number"
-            disabled={disabled}
-            value={question.timeLimitSeconds ?? null}
-            onChange={(value) => onChange({ ...question, timeLimitSeconds: value ?? undefined })}
-          />
-        )}
-      </UIFormField>
-
-      <UIFormField id={`${prefix}-points`} label="Points (optional)">
-        {(control) => (
-          <InputNumber
-            {...control}
-            className="ui-question-fields__number"
-            disabled={disabled}
-            value={question.basePoints ?? null}
-            onChange={(value) => onChange({ ...question, basePoints: value ?? undefined })}
-          />
-        )}
-      </UIFormField>
     </div>
   );
 }

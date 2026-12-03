@@ -11,6 +11,30 @@
     gap: $space-3;
   }
 
+  &__hint {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-text-secondary;
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+  }
+
+  // Radio button beside each option's text field.
+  &__option {
+    display: flex;
+    align-items: flex-end;
+    gap: $space-3;
+  }
+
+  &__option-text {
+    flex: 1;
+    min-width: 0;
+  }
+
   &__buttons {
     display: flex;
     flex-wrap: wrap;
