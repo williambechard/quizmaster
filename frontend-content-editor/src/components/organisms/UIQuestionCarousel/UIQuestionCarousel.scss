@@ -15,7 +15,10 @@
   // the centre spill past its edges, and the stage clips them at its own edges. Vertical padding
   // leaves room for the card shadow. Horizontal drags are handled here, so touch scrolling is
   // limited to the vertical direction.
+  // Full window width, so the outer cards have room to show. The app's main area clips horizontal overflow.
   &__stage {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     padding: $space-8 0;
