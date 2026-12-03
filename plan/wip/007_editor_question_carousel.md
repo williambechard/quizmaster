@@ -73,3 +73,11 @@ Out of scope:
 - [x] Typecheck, lint, format, tests, and build pass across the monorepo.
 - [ ] Manual check on the deployed editor: search by question text, answer, and type; clear with the button and with Escape; add and edit a question; save.
 - [ ] Manual check in a game: start two games from one set and confirm the question order differs.
+
+## Follow-up changes after review
+- [x] Carousel shows the centre card with up to two neighbours on each side. Cards are 30rem wide, with the neighbours offset by 70% of a card's width, so the outer cards fan out at the edges.
+- [x] Question cards have a 2px border and a deeper shadow (`$shadow-lg`).
+- [x] Drag across the carousel to move through the questions. A drag of 40px or more moves one card. Short movements still count as clicks.
+- [x] A row of dots below the controls shows the position in the set. The centre dot is the largest, and dots shrink with distance from it. Each dot selects its question.
+- [x] Previous and Next buttons are kept.
+- [x] Per-question seconds and points removed from the editor, the CSV, and the data (migration `20261204000000_clear_question_timing.sql`, applied with `supabase db push`).

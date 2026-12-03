@@ -12,12 +12,20 @@
   }
 
   // One grid cell holds every slot, so the stage is as tall as the centre card. The cards beside
-  // the centre spill past its edges, and the stage clips them at its own edges.
+  // the centre spill past its edges, and the stage clips them at its own edges. Vertical padding
+  // leaves room for the card shadow. Horizontal drags are handled here, so touch scrolling is
+  // limited to the vertical direction.
   &__stage {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    padding: $space-4 0;
+    padding: $space-8 0;
     overflow: hidden;
+    touch-action: pan-y;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
   }
 
   &__add {

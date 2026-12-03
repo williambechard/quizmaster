@@ -1,9 +1,15 @@
 @use "tokens" as *;
 
-.ui-question-card {
-  &__footer {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: $space-4;
-  }
+// Question cards stand out from the page: a heavier border and a deeper shadow. The two class
+// names raise the specificity above antd's own card styles.
+.ant-card.ui-question-card {
+  border: 2px solid $color-neutral-700;
+  border-radius: $radius-md;
+  box-shadow: $shadow-lg;
+}
+
+.ui-question-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: $space-4;
 }

@@ -10,11 +10,18 @@ $size-narrow-max: 24rem;
 
 // Carousel: width of the centred card, and how far each neighbour is pushed from the centre
 // (as a share of the card's own width, so the neighbours peek out at each side).
-$size-carousel-card: 40rem;
-$size-carousel-shift: 80%;
+$size-carousel-card: 30rem;
+$size-carousel-shift: 70%;
 
 // Carousel: how much smaller and fainter the cards beside the centre look.
 $carousel-scale-near: 0.92;
 $carousel-scale-far: 0.84;
 $carousel-opacity-near: 0.55;
 $carousel-opacity-far: 0.25;
+
+// Carousel dots: the hit area keeps a touch-friendly size. The dot shrinks with distance from the centre.
+$size-dot-target: 1.5rem;
+$size-dot-0: 0.75rem;
+$size-dot-1: 0.5rem;
+$size-dot-2: 0.375rem;
+$size-dot-3: 0.25rem;

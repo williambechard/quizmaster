@@ -1,10 +1,12 @@
-import { useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import type { QuestionDraft } from "@quiz/shared";
 import { UIButton } from "../../atoms/UIButton/UIButton";
 import { UICarouselControls } from "../../molecules/UICarouselControls/UICarouselControls";
+import { UICarouselDots } from "../../molecules/UICarouselDots/UICarouselDots";
 import { UICarouselSlot } from "../../molecules/UICarouselSlot/UICarouselSlot";
 import { UIEmptyState } from "../../molecules/UIEmptyState/UIEmptyState";
 import { UIQuestionCard } from "../../molecules/UIQuestionCard/UIQuestionCard";
+import { dragStep, isInteractiveTarget } from "../../../lib/carouselDrag";
 import "./UIQuestionCarousel.scss";
 
 /** How many cards are drawn on each side of the centre card. */
@@ -24,8 +26,8 @@ export interface UIQuestionCarouselProps {
 
 /**
  * A carousel: the current question sits in the centre and its neighbours are visible on either
- * side. Arrow keys, the controls below, and clicks on a neighbour move between questions. The
- * current question is tracked by id, so it stays centred when the list around it changes.
+ * side. Drag across the cards, click a neighbour or a dot, use the arrow keys, or the buttons.
+ * The current question is tracked by id, so it stays centred when the list around it changes.
  */
 export function UIQuestionCarousel({
   questions,
@@ -36,6 +38,10 @@ export function UIQuestionCarousel({
   onRemove,
 }: UIQuestionCarouselProps) {
   const [currentId, setCurrentId] = useState<string | null>(null);
+  // Where the current pointer press started, and whether it became a drag. A drag must not also
+  // count as a click on the card under the pointer when it is released.
+  const dragStartX = useRef<number | null>(null);
+  const justDragged = useRef(false);
 
   if (questions.length === 0) {
     return (
@@ -85,6 +91,36 @@ export function UIQuestionCarousel({
     }
   }
 
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    // Presses on fields, menus, and buttons keep their own behaviour.
+    if (event.button !== 0 || isInteractiveTarget(event.target)) {
+      return;
+    }
+    dragStartX.current = event.clientX;
+    justDragged.current = false;
+  }
+
+  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
+    if (dragStartX.current === null) {
+      return;
+    }
+    const step = dragStep(event.clientX - dragStartX.current);
+    dragStartX.current = null;
+    if (step !== 0) {
+      justDragged.current = true;
+      centre(index + step);
+    }
+  }
+
+  function handleClickCapture(event: MouseEvent<HTMLDivElement>) {
+    // The click that follows a drag is part of the drag, not a request to centre a card.
+    if (justDragged.current) {
+      justDragged.current = false;
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }
+
   // Only the cards near the centre are drawn. Each keeps its id as its key.
   const first = Math.max(0, index - VISIBLE_SIDE);
   const last = Math.min(questions.length - 1, index + VISIBLE_SIDE);
@@ -97,7 +133,12 @@ export function UIQuestionCarousel({
       tabIndex={0}
       onKeyDown={handleKeyDown}
     >
-      <div className="ui-question-carousel__stage">
+      <div
+        className="ui-question-carousel__stage"
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onClickCapture={handleClickCapture}
+      >
         {visible.map((question, offset) => {
           const position = first + offset;
           return (
@@ -123,6 +164,8 @@ export function UIQuestionCarousel({
         onPrevious={() => centre(index - 1)}
         onNext={() => centre(index + 1)}
       />
+
+      <UICarouselDots total={questions.length} current={index} onSelect={centre} />
 
       {disabled ? null : (
         <div className="ui-question-carousel__add">

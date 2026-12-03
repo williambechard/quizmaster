@@ -117,3 +117,52 @@ describe("UIQuestionCarousel", () => {
     expect(within(centre()).getByRole("button", { name: "Delete question" })).toBeDisabled();
   });
 });
+
+describe("UIQuestionCarousel dragging and dots", () => {
+  const stage = () => document.querySelector(".ui-question-carousel__stage") as HTMLElement;
+
+  it("moves to the next question when dragged to the left", () => {
+    renderCarousel();
+    fireEvent.pointerDown(stage(), { clientX: 300, button: 0 });
+    fireEvent.pointerUp(stage(), { clientX: 200 });
+    expect(shownText()).toBe("Second question");
+  });
+
+  it("moves to the previous question when dragged to the right", () => {
+    renderCarousel();
+    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    fireEvent.pointerDown(stage(), { clientX: 100, button: 0 });
+    fireEvent.pointerUp(stage(), { clientX: 200 });
+    expect(shownText()).toBe("First question");
+  });
+
+  it("ignores a short drag", () => {
+    renderCarousel();
+    fireEvent.pointerDown(stage(), { clientX: 100, button: 0 });
+    fireEvent.pointerUp(stage(), { clientX: 110 });
+    expect(shownText()).toBe("First question");
+  });
+
+  it("does not start a drag from inside a field", () => {
+    renderCarousel();
+    const field = within(centre()).getByLabelText("Question text");
+    fireEvent.pointerDown(field, { clientX: 300, button: 0 });
+    fireEvent.pointerUp(stage(), { clientX: 100 });
+    expect(shownText()).toBe("First question");
+  });
+
+  it("shows a dot for each question, with the current one marked", () => {
+    renderCarousel();
+    expect(screen.getAllByRole("button", { name: /Go to question/ })).toHaveLength(3);
+    expect(screen.getByRole("button", { name: "Go to question 1" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
+  it("moves to the question whose dot is clicked", () => {
+    renderCarousel();
+    fireEvent.click(screen.getByRole("button", { name: "Go to question 3" }));
+    expect(shownText()).toBe("Third question");
+  });
+});

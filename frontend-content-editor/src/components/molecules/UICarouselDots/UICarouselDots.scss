@@ -1,0 +1,70 @@
+@use "tokens" as *;
+
+.ui-carousel-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-1;
+
+  // Each item is a touch-sized hit area. The dot inside it is what changes size.
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: $size-dot-target;
+    height: $size-dot-target;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-pill;
+    background: transparent;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid $color-focus;
+      outline-offset: 2px;
+    }
+  }
+
+  &__dot {
+    display: block;
+    border-radius: $radius-pill;
+    background: $color-neutral-700;
+    opacity: 0.35;
+    transition:
+      width $motion-fast $ease-standard,
+      height $motion-fast $ease-standard,
+      opacity $motion-fast $ease-standard;
+  }
+
+  &__item--distance-0 .ui-carousel-dots__dot {
+    width: $size-dot-0;
+    height: $size-dot-0;
+  }
+
+  &__item--distance-1 .ui-carousel-dots__dot {
+    width: $size-dot-1;
+    height: $size-dot-1;
+  }
+
+  &__item--distance-2 .ui-carousel-dots__dot {
+    width: $size-dot-2;
+    height: $size-dot-2;
+  }
+
+  &__item--distance-3 .ui-carousel-dots__dot {
+    width: $size-dot-3;
+    height: $size-dot-3;
+  }
+
+  &__item--current .ui-carousel-dots__dot {
+    background: $color-brand-primary;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__dot {
+      transition: none;
+    }
+  }
+}
