@@ -1,0 +1,51 @@
+@use "tokens" as *;
+
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  min-height: $size-touch-target;
+  padding: 0 $space-4;
+  border: 1px solid transparent;
+  border-radius: $radius-md;
+  font: inherit;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition:
+    background $motion-fast,
+    border-color $motion-fast;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $color-focus;
+    outline-offset: 2px;
+  }
+
+  &--primary {
+    background: $color-brand-primary;
+    color: $color-text-on-brand;
+  }
+
+  &--default {
+    background: $color-surface;
+    color: $color-text-primary;
+    border-color: $color-neutral-700;
+  }
+
+  &--danger {
+    background: $color-danger;
+    color: $color-text-on-brand;
+  }
+
+  &--link {
+    background: transparent;
+    color: $color-brand-primary;
+    padding: 0 $space-2;
+  }
+}

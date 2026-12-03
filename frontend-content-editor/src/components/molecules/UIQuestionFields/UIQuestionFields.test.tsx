@@ -12,12 +12,9 @@ const question: QuestionDraft = {
 
 function renderFields(overrides: Partial<Parameters<typeof UIQuestionFields>[0]> = {}) {
   const props = {
-    number: 1,
     question,
     disabled: false,
     onChange: vi.fn(),
-    onMove: vi.fn(),
-    onRemove: vi.fn(),
     ...overrides,
   };
   render(<UIQuestionFields {...props} />);
@@ -33,10 +30,25 @@ describe("UIQuestionFields", () => {
 
   it("keeps the ID and text when the type changes", () => {
     const props = renderFields();
-    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "numeric" } });
+    fireEvent.mouseDown(screen.getByLabelText("Type"));
+    fireEvent.click(screen.getByText("Number"));
     expect(props.onChange).toHaveBeenCalledWith(
       expect.objectContaining({ id: "q-1", text: "Water is wet.", type: "numeric" }),
     );
+  });
+
+  it("offers the multiple choice options for a multiple choice question", () => {
+    renderFields({
+      question: {
+        id: "q-2",
+        type: "multiple_choice",
+        text: "Pick one",
+        options: ["Red", "Blue"],
+        correctAnswer: "",
+      },
+    });
+    expect(screen.getByLabelText("Option 1")).toHaveValue("Red");
+    expect(screen.getByLabelText("Option 2")).toHaveValue("Blue");
   });
 
   it("disables every field when the editor cannot change the set", () => {

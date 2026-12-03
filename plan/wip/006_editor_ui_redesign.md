@@ -62,9 +62,18 @@ Note on the other apps (for the next plans): antd's controls default to about 32
 
 ### C. Editor atoms and molecules (`frontend-content-editor/src/components/`)
 Each folder has `Name.tsx`, `Name.test.tsx`, and `Name.scss`.
-- [ ] Atoms: `UIButton` (variants: primary, default, danger, link), `UIStatusTag` (live or not published), `UIIcon` (wraps `@ant-design/icons` names used by the editor).
-- [ ] Molecules: `UIFormField` (label, control, and the error message for that field), `UISetCard` (set title, slug, status, question count, actions), `UIQuestionCard` (one question: drag handle, number, type, and the fields), `UIIssueSummary` (list of validation issues with links to the fields), `UIEmptyState`.
-- [ ] Tests for each: rendering, the states, and the callbacks.
+Deviations from the first draft of this plan:
+- Atoms do not import antd (`07_frontend_structure.md`, decision 6). `UIButton` and `UIStatusTag` are native elements styled with tokens.
+- `UIIcon` was dropped. Molecules import icons from `@ant-design/icons` directly.
+- `UIFormField` links the label and the error to the control through a render function. Controls get `id`, `aria-describedby`, and `aria-invalid`.
+- `UIQuestionFields` was rewritten on antd `Input`, `Select`, and `InputNumber`. Move up and move down buttons are removed, and the drag handle is supplied by the card's caller.
+- The drag handle is a subcomponent that receives dnd-kit's props as destructured values. The react-hooks lint rule flags sortable props read directly in the card's render.
+- The jsdom test setup stubs `matchMedia` and `ResizeObserver` for antd.
+
+- [x] Atoms: `UIButton` (variants: primary, default, danger, link), `UIStatusTag` (live or not published).
+- [x] Molecules: `UIFormField`, `UISetCard`, `UIQuestionCard` (drag handle slot, fields, remove), `UIQuestionFields` (question fields), `UIIssueSummary`, `UIEmptyState`.
+- [x] Tests for each: rendering, the states, and the callbacks. Editor suite: 37 tests passing.
+- Build size after step C: editor JS is 1,269.18 kB (384.14 kB gzip), up from 802.13 kB (230.13 kB gzip) in step B. Antd adds about 154 kB gzip. Lazy loading the screens is a later option if this matters.
 
 ### D. Editor organisms
 - [ ] `UIAppShell`: header with navigation, signed-in email, and sign-out. Shows the Editors link for admins only.

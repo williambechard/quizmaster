@@ -1,0 +1,19 @@
+@use "tokens" as *;
+
+.ui-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+
+  &__label {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-text-secondary;
+  }
+
+  &__error {
+    margin: 0;
+    font-size: $font-size-xs;
+    color: $color-danger;
+  }
+}

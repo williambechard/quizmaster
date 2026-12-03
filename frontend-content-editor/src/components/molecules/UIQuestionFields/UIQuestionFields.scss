@@ -3,35 +3,22 @@
 .ui-question-fields {
   display: flex;
   flex-direction: column;
-  gap: $space-3;
-  padding: $space-4;
-  border: 1px solid $color-background;
-  border-radius: $radius-md;
-  background: $color-surface;
-
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: $space-1;
-    font-size: $font-size-sm;
-  }
-
-  input,
-  select {
-    min-height: $size-touch-target;
-    padding: $space-2 $space-3;
-    font-size: $font-size-md;
-  }
+  gap: $space-4;
 
   &__options {
     display: flex;
     flex-direction: column;
-    gap: $space-2;
+    gap: $space-3;
   }
 
   &__buttons {
     display: flex;
     flex-wrap: wrap;
     gap: $space-2;
+  }
+
+  &__number {
+    width: 100%;
+    max-width: 12rem;
   }
 }

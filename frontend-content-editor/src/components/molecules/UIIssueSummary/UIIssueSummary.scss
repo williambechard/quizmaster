@@ -1,0 +1,10 @@
+@use "tokens" as *;
+
+.ui-issue-summary {
+  margin-bottom: $space-4;
+
+  &__list {
+    margin: 0;
+    padding-left: $space-5;
+  }
+}

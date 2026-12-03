@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { QuestionDraft } from "@quiz/shared";
-import { UIQuestionFields } from "../../components/molecules/UIQuestionFields/UIQuestionFields";
+import { UIQuestionCard } from "../../components/molecules/UIQuestionCard/UIQuestionCard";
 import {
   loadSet,
   saveSet,
@@ -8,7 +8,7 @@ import {
   type EditorRole,
   type SetDetail,
 } from "../../services/editorApi";
-import { moveQuestion, newQuestion, validateDraft, type DraftIssue } from "../../lib/questionDraft";
+import { newQuestion, validateDraft, type DraftIssue } from "../../lib/questionDraft";
 import "./SetEditorScreen.scss";
 
 export interface SetEditorScreenProps {
@@ -103,7 +103,7 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
       <ol className="set-editor__questions">
         {questions.map((question, index) => (
           <li key={question.id}>
-            <UIQuestionFields
+            <UIQuestionCard
               number={index + 1}
               question={question}
               disabled={!editable}
@@ -112,7 +112,6 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
                   questions.map((current, position) => (position === index ? next : current)),
                 )
               }
-              onMove={(delta) => setQuestions(moveQuestion(questions, index, delta))}
               onRemove={() => setQuestions(questions.filter((_, position) => position !== index))}
             />
           </li>

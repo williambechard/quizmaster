@@ -4,6 +4,13 @@ import { questionSetSchema, type QuestionDraft } from "@quiz/shared";
 
 export type QuestionType = QuestionDraft["type"];
 
+/** Names shown to editors for each question type. */
+export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
+  true_false: "True or false",
+  multiple_choice: "Multiple choice",
+  numeric: "Number",
+};
+
 let counter = 0;
 
 /** A new question with a unique, valid ID (lowercase letters, digits, and hyphens). */

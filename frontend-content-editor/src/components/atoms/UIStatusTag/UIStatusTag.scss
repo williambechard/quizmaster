@@ -1,0 +1,19 @@
+@use "tokens" as *;
+
+.ui-status-tag {
+  display: inline-block;
+  padding: $space-1 $space-3;
+  border-radius: $radius-pill;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+
+  &--live {
+    background: $color-success;
+    color: $color-text-on-brand;
+  }
+
+  &--draft {
+    background: $color-background;
+    color: $color-text-secondary;
+  }
+}
