@@ -54,10 +54,11 @@ Note on the other apps (for the next plans): antd's controls default to about 32
 - [x] Add an ESLint `no-restricted-imports` rule for `antd` and `@ant-design/*` outside `components/molecules` and `components/organisms`.
 
 ### B. Theme bridge (`ui/src/theme/`)
-- [ ] `antdTheme.ts`: exports the antd theme object (primary color, success, warning, error, radius, font family, and text colors) using values from the tokens.
-- [ ] Emit the color tokens as `:root` custom properties from `ui/src/styles/tokens/_colors.scss`, so the editor and later apps can read them.
-- [ ] Test: parse the SCSS token files and assert that every value in `antdTheme.ts` matches its token.
-- [ ] Test: the bridge exports no value that is missing from the tokens.
+- [x] `antdTheme.ts`: exports the antd theme object (primary color, success, warning, error, radius, font family, and text colors) using values from the tokens. Typed structurally, so `ui/` does not import antd.
+- [x] Emit the color tokens as `:root` custom properties from `ui/src/styles/tokens/_colors.scss` (`ui/src/styles/base/_custom-properties.scss`), so the editor and later apps can read them.
+- [x] Test: parse the SCSS token files and assert that every value in `antdTheme.ts` matches its token.
+- [x] Test: the bridge sets no keys beyond the ones checked against tokens, and every `$color-*` token has a `:root` property.
+- Note: the editor build size is 802.31 kB (230.09 kB gzip) on the pre-plan commit and 802.13 kB (230.13 kB gzip) after step B. The earlier 582 kB figure came from the Vercel build, a different environment. Compare sizes on the same machine.
 
 ### C. Editor atoms and molecules (`frontend-content-editor/src/components/`)
 Each folder has `Name.tsx`, `Name.test.tsx`, and `Name.scss`.

@@ -1,0 +1,34 @@
+// Color tokens as CSS custom properties on :root, so themes can switch at runtime
+// (design/08_styling_tokens.md, "Theming"). Every $color-* token needs a line here.
+// theme/colorProperties.test.ts fails if one is missing.
+@use "../tokens" as *;
+
+:root {
+  --color-brand-primary: #{$color-brand-primary};
+  --color-brand-secondary: #{$color-brand-secondary};
+
+  --color-neutral-0: #{$color-neutral-0};
+  --color-neutral-100: #{$color-neutral-100};
+  --color-neutral-700: #{$color-neutral-700};
+  --color-neutral-900: #{$color-neutral-900};
+
+  --color-text-primary: #{$color-text-primary};
+  --color-text-secondary: #{$color-text-secondary};
+  --color-text-on-brand: #{$color-text-on-brand};
+  --color-surface: #{$color-surface};
+  --color-background: #{$color-background};
+  --color-focus: #{$color-focus};
+
+  --color-success: #{$color-success};
+  --color-danger: #{$color-danger};
+  --color-warning: #{$color-warning};
+
+  --color-team-1: #{$color-team-1};
+  --color-team-2: #{$color-team-2};
+  --color-team-3: #{$color-team-3};
+  --color-team-4: #{$color-team-4};
+  --color-team-5: #{$color-team-5};
+  --color-team-6: #{$color-team-6};
+  --color-team-7: #{$color-team-7};
+  --color-team-8: #{$color-team-8};
+}
