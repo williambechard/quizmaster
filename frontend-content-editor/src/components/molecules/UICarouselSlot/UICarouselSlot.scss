@@ -1,3 +1,4 @@
+@use "sass:string";
 @use "tokens" as *;
 
 // Every slot sits at its distance from the centre (d) plus the live drag, in card steps, which the
@@ -6,6 +7,9 @@
 // Stacking is fixed: the centre card is on top, and cards lower the farther out they are.
 @mixin carousel-position($d) {
   $x: "#{$d} + var(--carousel-steps, 0)";
+  // Fallback for browsers without round(): the centre card still sits on top by its DOM position.
+  z-index: $z-carousel-base;
+  z-index: string.unquote("round(#{$z-carousel-base} - #{$z-carousel-step} * abs(#{$x}))");
   transform: translateX(calc((#{$x}) * #{$size-carousel-shift}))
     scale(calc(1 - #{$carousel-scale-step} * abs(#{$x})));
   filter: brightness(calc(1 - #{$carousel-dim-step} * abs(#{$x})));
@@ -30,19 +34,16 @@
   }
 
   &--current {
-    z-index: $z-carousel-centre;
     @include carousel-position(0);
   }
 
   @for $distance from 1 through 3 {
     &--prev-#{$distance} {
-      z-index: $z-carousel-neighbour - $distance;
       @include carousel-position(-$distance);
       cursor: pointer;
     }
 
     &--next-#{$distance} {
-      z-index: $z-carousel-neighbour - $distance;
       @include carousel-position($distance);
       cursor: pointer;
     }

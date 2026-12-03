@@ -4,7 +4,7 @@ $z-overlay: 100;
 $z-modal: 200;
 $z-toast: 300;
 
-// Layers inside the question carousel. The centre card sits above every neighbour, and a neighbour
-// sits lower the farther it is from the centre ($z-carousel-neighbour minus its distance).
-$z-carousel-centre: 100;
-$z-carousel-neighbour: 50;
+// Stacking inside the question carousel. A card's z-index falls by this much per card of distance from the
+// centre, computed from its live position, so the card nearest the centre is always on top.
+$z-carousel-base: 1000;
+$z-carousel-step: 100;
