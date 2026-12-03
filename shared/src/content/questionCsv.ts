@@ -14,8 +14,6 @@ export const CSV_HEADERS = [
   "option_4",
   "correct_answer",
   "numeric_tolerance",
-  "time_limit_seconds",
-  "base_points",
 ] as const;
 
 /** Limits from design/17_security.md. Checked before parsing. */
@@ -147,10 +145,6 @@ export function questionsFromCsv(text: string): CsvImportResult {
     const base = {
       id,
       text: get("text"),
-      ...(optional("time_limit_seconds") !== undefined
-        ? { timeLimitSeconds: optional("time_limit_seconds") }
-        : {}),
-      ...(optional("base_points") !== undefined ? { basePoints: optional("base_points") } : {}),
     };
 
     let candidate: unknown;

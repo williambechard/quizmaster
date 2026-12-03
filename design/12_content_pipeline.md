@@ -10,14 +10,14 @@ Editors can add and update quiz questions without a developer, and the game read
 
 ## CSV format
 Columns:
-`set_title, position, type, text, option_1, option_2, option_3, option_4, correct_answer, numeric_tolerance, time_limit_seconds, base_points`
+`set_title, position, type, text, option_1, option_2, option_3, option_4, correct_answer, numeric_tolerance`
 
 Rules:
 - `type` is one of `true_false`, `multiple_choice`, `numeric`.
 - For `true_false`, options are fixed to True and False. `correct_answer` is `True` or `False`.
 - For `multiple_choice`, 2 to 4 options are required. `correct_answer` must match one option exactly.
 - For `numeric`, `correct_answer` must be a number. `numeric_tolerance` defaults to 0.
-- Blank `time_limit_seconds` and `base_points` use the defaults from `/data/game.config.json`.
+- Per-question timing and points are not set in the editor or the CSV. The game settings and `/data/game.config.json` decide them (plan 007). Older files that still have `time_limit_seconds` or `base_points` columns import, and those columns are ignored.
 
 ## Validation
 The same schema validates content from every route (form, CSV, API). Validation rules:

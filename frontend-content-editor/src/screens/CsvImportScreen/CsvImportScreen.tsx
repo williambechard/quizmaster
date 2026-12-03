@@ -54,7 +54,7 @@ export function CsvImportScreen({ userId, role }: CsvImportScreenProps) {
       <h1 className="csv-import__title">CSV import</h1>
       <p className="csv-import__help">
         One row per question. Columns: set_title, position, type, text, option_1 to option_4,
-        correct_answer, numeric_tolerance, time_limit_seconds, base_points.
+        correct_answer, numeric_tolerance.
       </p>
 
       <UIFilePicker

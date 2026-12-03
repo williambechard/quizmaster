@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { UIImportPreview } from "./UIImportPreview";
 
 const validCsv = [
-  "set_title,position,type,text,option_1,option_2,option_3,option_4,correct_answer,numeric_tolerance,time_limit_seconds,base_points",
+  "set_title,position,type,text,option_1,option_2,option_3,option_4,correct_answer,numeric_tolerance",
   "Office quiz,1,true_false,Water is wet,,,,,True,,,",
 ].join("\n");
 

@@ -25,8 +25,8 @@ There are two data stores: Supabase (persistent content and results) and `/data`
 | options | jsonb, nullable | Array of strings for multiple choice |
 | correct_answer | text | For numeric, stored as a string and parsed |
 | numeric_tolerance | numeric, nullable | Accepted +/- range for numeric questions |
-| time_limit_seconds | int, nullable | Overrides the default from `/data` |
-| base_points | int, nullable | Overrides the default from `/data` |
+| time_limit_seconds | int, nullable | Not set by editors (plan 007). Cleared by migration 20261204000000. Null uses the game setting. |
+| base_points | int, nullable | Not set by editors (plan 007). Cleared by migration 20261204000000. Null uses the game default. |
 
 Row Level Security: only active editors (see `editors`) can write. Players never read `correct_answer` directly. The server reads it and strips it before sending to clients.
 

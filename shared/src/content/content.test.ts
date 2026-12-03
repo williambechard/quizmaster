@@ -49,7 +49,6 @@ describe("questionsFromCsv", () => {
         text: "How many?",
         correct_answer: "206",
         numeric_tolerance: "0",
-        time_limit_seconds: "25",
       }),
     ].join("\n");
     const result = questionsFromCsv(csv);
@@ -64,8 +63,18 @@ describe("questionsFromCsv", () => {
     expect(result.questions[2]).toMatchObject({
       correctAnswer: 206,
       tolerance: 0,
-      timeLimitSeconds: 25,
     });
+  });
+
+  it("ignores the retired timing and points columns in older files", () => {
+    const csv = [
+      "set_title,position,type,text,option_1,option_2,option_3,option_4,correct_answer,numeric_tolerance,time_limit_seconds,base_points",
+      "Quiz,1,true_false,Fine,,,,,True,,25,150",
+    ].join("\n");
+    const result = questionsFromCsv(csv);
+    expect(result.issues).toEqual([]);
+    expect(result.questions[0]).not.toHaveProperty("timeLimitSeconds");
+    expect(result.questions[0]).not.toHaveProperty("basePoints");
   });
 
   it("reports row errors with line numbers and keeps the valid rows", () => {
@@ -148,7 +157,6 @@ describe("question rows", () => {
           text: "How many?",
           correct_answer: "206",
           numeric_tolerance: "2",
-          base_points: "150",
         }),
         csvRow({
           set_title: "Quiz",
@@ -167,7 +175,7 @@ describe("question rows", () => {
       type: "numeric",
       correct_answer: "206",
       numeric_tolerance: 2,
-      base_points: 150,
+      base_points: null,
     });
     expect(fromQuestionRows(rows)).toEqual(questions);
   });

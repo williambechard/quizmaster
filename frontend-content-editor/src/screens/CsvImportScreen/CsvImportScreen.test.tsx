@@ -10,7 +10,7 @@ vi.mock("../../services/editorApi", () => ({
 }));
 
 const header =
-  "set_title,position,type,text,option_1,option_2,option_3,option_4,correct_answer,numeric_tolerance,time_limit_seconds,base_points";
+  "set_title,position,type,text,option_1,option_2,option_3,option_4,correct_answer,numeric_tolerance";
 
 describe("importBlockReason", () => {
   it("blocks the import while any row has an error", () => {
