@@ -159,7 +159,7 @@ Not planned: a rotating QR code. It only blocks photos taken after the lobby clo
 - HTTPS only. Vercel and Render enforce HTTPS. HSTS is enabled on both.
 - CORS allowlist on the backend: the exact frontend origins. Socket.IO `cors.origin` uses the same list. `localhost` origins are allowed only when `NODE_ENV` is development.
 - Security headers on all frontends (set in `vercel.json` per project):
-  - `Content-Security-Policy`: `default-src 'self'`. `script-src 'self'`. `connect-src` lists only the Supabase URL, the backend URL, and their `wss:` equivalents. `img-src 'self' data:`. `frame-ancestors 'none'`. No inline scripts. Avoid `style` attributes in markup, which keeps `style-src 'self'` workable. Verify Motion and canvas-confetti under this policy during the first build.
+  - `Content-Security-Policy`: `default-src 'self'`. `script-src 'self'`. `connect-src` lists only the Supabase URL, the backend URL, and their `wss:` equivalents. `img-src 'self' data:`. `frame-ancestors 'none'`. No inline scripts. Player and dashboard keep `style-src 'self'`, so they avoid `style` attributes in markup. **Exception, editor only:** `style-src 'self' 'unsafe-inline'`. Ant Design (plan 006) injects its component styles at runtime as `<style>` elements, which `style-src 'self'` blocks. Scripts stay locked to `'self'`, so the risk is limited to CSS injection. Verify Motion and canvas-confetti under this policy during the first build.
   - `X-Content-Type-Options: nosniff`
   - `Referrer-Policy: strict-origin-when-cross-origin`
   - `Permissions-Policy` with camera, microphone, and geolocation disabled.
