@@ -10,8 +10,8 @@ import { UIConfirmModal } from "../UIConfirmModal/UIConfirmModal";
 import { dragStep, isInteractiveTarget } from "../../../lib/carouselDrag";
 import "./UIQuestionCarousel.scss";
 
-/** How many cards are drawn on each side of the centre card. */
-const VISIBLE_SIDE = 2;
+/** How many cards are drawn on each side of the centre card. The stage clips any that do not fit. */
+const VISIBLE_SIDE = 3;
 
 export interface UIQuestionCarouselProps {
   /** The questions to page through. The caller decides which ones (all, or search matches). */

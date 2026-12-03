@@ -1,9 +1,9 @@
 @use "tokens" as *;
 
+// No width cap here: the carousel uses the full content width, so as many cards as fit are shown.
 .set-editor {
   display: flex;
   flex-direction: column;
-  max-width: $size-form-max;
 
   &__message {
     margin: $space-4 0 0;
