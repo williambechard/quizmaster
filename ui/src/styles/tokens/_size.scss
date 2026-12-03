@@ -7,3 +7,14 @@ $size-icon-lg: 32px;
 $size-content-max: 72rem;
 $size-form-max: 48rem;
 $size-narrow-max: 24rem;
+
+// Carousel: width of the centred card, and how far each neighbour is pushed from the centre
+// (as a share of the card's own width, so the neighbours peek out at each side).
+$size-carousel-card: 40rem;
+$size-carousel-shift: 80%;
+
+// Carousel: how much smaller and fainter the cards beside the centre look.
+$carousel-scale-near: 0.92;
+$carousel-scale-far: 0.84;
+$carousel-opacity-near: 0.55;
+$carousel-opacity-far: 0.25;

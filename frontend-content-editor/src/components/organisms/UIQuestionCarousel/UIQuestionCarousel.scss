@@ -11,6 +11,15 @@
     border-radius: $radius-md;
   }
 
+  // One grid cell holds every slot, so the stage is as tall as the centre card. The cards beside
+  // the centre spill past its edges, and the stage clips them at its own edges.
+  &__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: $space-4 0;
+    overflow: hidden;
+  }
+
   &__add {
     display: flex;
     justify-content: center;

@@ -3,3 +3,8 @@ $z-base: 0;
 $z-overlay: 100;
 $z-modal: 200;
 $z-toast: 300;
+
+// Layers inside the question carousel: cards further from the centre sit lower.
+$z-carousel-far: 1;
+$z-carousel-near: 2;
+$z-carousel-centre: 3;

@@ -2,9 +2,13 @@ import { useState, type KeyboardEvent } from "react";
 import type { QuestionDraft } from "@quiz/shared";
 import { UIButton } from "../../atoms/UIButton/UIButton";
 import { UICarouselControls } from "../../molecules/UICarouselControls/UICarouselControls";
+import { UICarouselSlot } from "../../molecules/UICarouselSlot/UICarouselSlot";
 import { UIEmptyState } from "../../molecules/UIEmptyState/UIEmptyState";
 import { UIQuestionCard } from "../../molecules/UIQuestionCard/UIQuestionCard";
 import "./UIQuestionCarousel.scss";
+
+/** How many cards are drawn on each side of the centre card. */
+const VISIBLE_SIDE = 2;
 
 export interface UIQuestionCarouselProps {
   /** The questions to page through. The caller decides which ones (all, or search matches). */
@@ -13,14 +17,15 @@ export interface UIQuestionCarouselProps {
   /** Shown when there are no questions to page through. */
   emptyMessage: string;
   onChange: (question: QuestionDraft) => void;
-  /** Appends a blank question and returns its id, so the carousel can show it. */
+  /** Appends a blank question and returns its id, so the carousel can centre it. */
   onAdd: () => string;
   onRemove: (id: string) => void;
 }
 
 /**
- * One question at a time, with previous and next, arrow keys, and add and delete. The current
- * question is tracked by id, so it stays in view when the list around it changes.
+ * A carousel: the current question sits in the centre and its neighbours are visible on either
+ * side. Arrow keys, the controls below, and clicks on a neighbour move between questions. The
+ * current question is tracked by id, so it stays centred when the list around it changes.
  */
 export function UIQuestionCarousel({
   questions,
@@ -51,15 +56,15 @@ export function UIQuestionCarousel({
   const index = found === -1 ? 0 : found;
   const current = questions[index] as QuestionDraft;
 
-  function go(delta: number) {
-    const target = questions[index + delta];
-    if (target) {
-      setCurrentId(target.id);
+  function centre(target: number) {
+    const question = questions[target];
+    if (question) {
+      setCurrentId(question.id);
     }
   }
 
   function handleRemove() {
-    // Move to the next question, or the previous one if this was the last.
+    // Centre the next question, or the previous one if this was the last.
     const neighbour = questions[index + 1] ?? questions[index - 1];
     onRemove(current.id);
     setCurrentId(neighbour?.id ?? null);
@@ -73,12 +78,17 @@ export function UIQuestionCarousel({
     }
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      go(-1);
+      centre(index - 1);
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      go(1);
+      centre(index + 1);
     }
   }
+
+  // Only the cards near the centre are drawn. Each keeps its id as its key.
+  const first = Math.max(0, index - VISIBLE_SIDE);
+  const last = Math.min(questions.length - 1, index + VISIBLE_SIDE);
+  const visible = questions.slice(first, last + 1);
 
   return (
     <section
@@ -87,19 +97,33 @@ export function UIQuestionCarousel({
       tabIndex={0}
       onKeyDown={handleKeyDown}
     >
-      <UIQuestionCard
-        key={current.id}
-        question={current}
-        disabled={disabled}
-        onChange={onChange}
-        onRemove={handleRemove}
-      />
+      <div className="ui-question-carousel__stage">
+        {visible.map((question, offset) => {
+          const position = first + offset;
+          return (
+            <UICarouselSlot
+              key={question.id}
+              offset={position - index}
+              onSelect={() => centre(position)}
+            >
+              <UIQuestionCard
+                question={question}
+                disabled={disabled}
+                onChange={onChange}
+                onRemove={handleRemove}
+              />
+            </UICarouselSlot>
+          );
+        })}
+      </div>
+
       <UICarouselControls
         position={index + 1}
         total={questions.length}
-        onPrevious={() => go(-1)}
-        onNext={() => go(1)}
+        onPrevious={() => centre(index - 1)}
+        onNext={() => centre(index + 1)}
       />
+
       {disabled ? null : (
         <div className="ui-question-carousel__add">
           <UIButton onClick={() => setCurrentId(onAdd())}>+ Add question</UIButton>

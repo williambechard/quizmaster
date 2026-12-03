@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { QuestionDraft } from "@quiz/shared";
 import { describe, expect, it, vi } from "vitest";
 import { UIQuestionCarousel } from "./UIQuestionCarousel";
@@ -23,13 +23,24 @@ function renderCarousel(overrides: Partial<Parameters<typeof UIQuestionCarousel>
   return props;
 }
 
-const shownText = () => (screen.getByLabelText("Question text") as HTMLInputElement).value;
+/** The card in the centre of the carousel. */
+const centre = () => document.querySelector(".ui-carousel-slot--current") as HTMLElement;
+const shownText = () =>
+  (within(centre()).getByLabelText("Question text") as HTMLInputElement).value;
 
 describe("UIQuestionCarousel", () => {
-  it("starts on the first question and shows its position", () => {
+  it("puts the first question in the centre and shows its position", () => {
     renderCarousel();
     expect(shownText()).toBe("First question");
     expect(screen.getByText("1 of 3")).toBeInTheDocument();
+  });
+
+  it("shows the neighbouring questions beside the centre card", () => {
+    renderCarousel();
+    const next = document.querySelector(".ui-carousel-slot--next-1") as HTMLElement;
+    expect(within(next).getByLabelText("Question text")).toHaveValue("Second question");
+    expect(document.querySelector(".ui-carousel-slot--next-2")).toBeInTheDocument();
+    expect(document.querySelector(".ui-carousel-slot--prev-1")).toBeNull();
   });
 
   it("moves with the next and previous buttons", () => {
@@ -38,6 +49,13 @@ describe("UIQuestionCarousel", () => {
     expect(shownText()).toBe("Second question");
     fireEvent.click(screen.getByRole("button", { name: "Previous question" }));
     expect(shownText()).toBe("First question");
+  });
+
+  it("centres a neighbour when it is clicked", () => {
+    renderCarousel();
+    const next = document.querySelector(".ui-carousel-slot--next-1") as HTMLElement;
+    fireEvent.click(next);
+    expect(shownText()).toBe("Second question");
   });
 
   it("moves with the arrow keys when the carousel itself has focus", () => {
@@ -51,20 +69,17 @@ describe("UIQuestionCarousel", () => {
 
   it("ignores arrow keys typed inside a field", () => {
     renderCarousel();
-    fireEvent.keyDown(screen.getByLabelText("Question text"), { key: "ArrowRight" });
+    fireEvent.keyDown(within(centre()).getByLabelText("Question text"), { key: "ArrowRight" });
     expect(shownText()).toBe("First question");
   });
 
-  it("adds a question and shows it", () => {
-    const props = renderCarousel({
-      questions: [...questions],
-      onAdd: vi.fn(() => "q-3"),
-    });
+  it("adds a question and centres it", () => {
+    const props = renderCarousel({ onAdd: vi.fn(() => "q-3") });
     fireEvent.click(screen.getByRole("button", { name: "+ Add question" }));
     expect(props.onAdd).toHaveBeenCalledTimes(1);
   });
 
-  it("moves to the next question after a delete, or the previous one at the end", () => {
+  it("centres the next question after a delete, or the previous one at the end", () => {
     const onRemove = vi.fn();
     const view = (list: QuestionDraft[]) => (
       <UIQuestionCarousel
@@ -78,14 +93,14 @@ describe("UIQuestionCarousel", () => {
     );
     const { rerender } = render(view(questions));
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete question" }));
+    fireEvent.click(within(centre()).getByRole("button", { name: "Delete question" }));
     expect(onRemove).toHaveBeenLastCalledWith("q-1");
     rerender(view(questions.slice(1)));
     expect(shownText()).toBe("Second question");
 
     fireEvent.click(screen.getByRole("button", { name: "Next question" }));
     expect(shownText()).toBe("Third question");
-    fireEvent.click(screen.getByRole("button", { name: "Delete question" }));
+    fireEvent.click(within(centre()).getByRole("button", { name: "Delete question" }));
     expect(onRemove).toHaveBeenLastCalledWith("q-3");
     rerender(view(questions.slice(1, 2)));
     expect(shownText()).toBe("Second question");
@@ -96,9 +111,9 @@ describe("UIQuestionCarousel", () => {
     expect(screen.getByText("No questions match 'xyz'.")).toBeInTheDocument();
   });
 
-  it("hides the add and delete actions when the set is locked", () => {
+  it("hides the add action and locks the fields when the set is locked", () => {
     renderCarousel({ disabled: true });
     expect(screen.queryByRole("button", { name: "+ Add question" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Delete question" })).toBeDisabled();
+    expect(within(centre()).getByRole("button", { name: "Delete question" })).toBeDisabled();
   });
 });
