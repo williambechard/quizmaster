@@ -4,7 +4,21 @@
   min-height: 100vh;
   background: $color-background;
 
-  // Top bar: brand on the left, account on the right. Wraps on narrow screens.
+  // The drawer keeps the page colour on the surface, with a clear edge against the content.
+  & .ant-layout-sider.ui-app-shell__drawer {
+    background: $color-surface;
+    border-right: 1px solid $color-neutral-100;
+  }
+
+  &__menu {
+    border-inline-end: 0;
+    padding-top: $space-4;
+  }
+
+  &__main {
+    min-width: 0;
+  }
+
   &__top {
     height: auto;
     padding: $space-3 $space-4;
@@ -19,8 +33,17 @@
     align-items: center;
     justify-content: space-between;
     gap: $space-3;
-    max-width: $size-content-max;
-    margin: 0 auto;
+  }
+
+  &__start {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+  }
+
+  &__hamburger {
+    min-width: $size-touch-target;
+    min-height: $size-touch-target;
   }
 
   &__brand {
@@ -40,22 +63,6 @@
     font-size: $font-size-sm;
     color: $color-text-secondary;
     overflow-wrap: anywhere;
-  }
-
-  // Section tabs sit on the surface colour, aligned with the page content.
-  &__nav {
-    background: $color-surface;
-    border-bottom: 1px solid $color-neutral-100;
-  }
-
-  &__nav-inner {
-    max-width: $size-content-max;
-    margin: 0 auto;
-    padding: 0 $space-4;
-  }
-
-  &__tabs {
-    margin-bottom: 0;
   }
 
   &__content {

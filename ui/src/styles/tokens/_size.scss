@@ -25,3 +25,12 @@ $size-dot-0: 0.75rem;
 $size-dot-1: 0.5rem;
 $size-dot-2: 0.375rem;
 $size-dot-3: 0.25rem;
+
+// Question cards: one height for every question type, so the carousel does not jump.
+$size-question-card: 22rem;
+
+// Round icon button (the delete X on a question card).
+$size-circle-button: 2.5rem;
+
+// Left navigation drawer width.
+$size-nav-width: 14rem;

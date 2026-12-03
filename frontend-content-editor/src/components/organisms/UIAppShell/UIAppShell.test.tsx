@@ -26,24 +26,38 @@ describe("UIAppShell", () => {
     expect(screen.getByText("Page body")).toBeInTheDocument();
   });
 
-  it("marks the current section's tab as selected", () => {
+  it("has a hamburger button that names what it does", () => {
     renderShell(false);
-    expect(screen.getByRole("tab", { name: "Question sets" })).toHaveAttribute(
-      "aria-selected",
+    expect(screen.getByRole("button", { name: "Close navigation" })).toHaveAttribute(
+      "aria-expanded",
       "true",
     );
   });
 
-  it("shows the Editors tab to admins only", () => {
+  it("toggles the drawer from the hamburger", () => {
     renderShell(false);
-    expect(screen.queryByRole("tab", { name: "Editors" })).toBeNull();
-    renderShell(true);
-    expect(screen.getAllByRole("tab", { name: "Editors" })).not.toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Close navigation" }));
+    expect(screen.getByRole("button", { name: "Open navigation" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
   });
 
-  it("navigates when a tab is chosen", () => {
+  it("marks the current section in the drawer", () => {
+    renderShell(false);
+    expect(document.querySelector(".ant-menu-item-selected")).toHaveTextContent("Question sets");
+  });
+
+  it("shows the Editors item to admins only", () => {
+    renderShell(false);
+    expect(screen.queryByRole("menuitem", { name: "Editors" })).toBeNull();
+    renderShell(true);
+    expect(screen.getAllByRole("menuitem", { name: "Editors" })).not.toHaveLength(0);
+  });
+
+  it("navigates when a section is chosen", () => {
     const { onNavigate } = renderShell(false);
-    fireEvent.click(screen.getByRole("tab", { name: "Results" }));
+    fireEvent.click(screen.getAllByRole("menuitem", { name: "Results" })[0] as HTMLElement);
     expect(onNavigate).toHaveBeenCalledWith("/results");
   });
 

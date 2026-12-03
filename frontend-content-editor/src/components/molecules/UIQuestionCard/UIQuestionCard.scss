@@ -1,15 +1,27 @@
 @use "tokens" as *;
 
 // Question cards stand out from the page: a heavier border and a deeper shadow. The two class
-// names raise the specificity above antd's own card styles.
+// names raise the specificity above antd's own card styles. Every card has the same height, and
+// the body is a column so the fields can fill it and scroll when they are long (plan 008).
 .ant-card.ui-question-card {
+  height: $size-question-card;
+  display: flex;
+  flex-direction: column;
   border: 2px solid $color-neutral-700;
   border-radius: $radius-md;
   box-shadow: $shadow-lg;
+
+  .ant-card-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 }
 
-.ui-question-card__footer {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: $space-4;
+.ui-question-card__extra {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
 }

@@ -28,6 +28,12 @@ const centre = () => document.querySelector(".ui-carousel-slot--current") as HTM
 const shownText = () =>
   (within(centre()).getByLabelText("Question text") as HTMLInputElement).value;
 
+/** Asks to delete the centre card, then confirms in the dialog. */
+function deleteCurrent() {
+  fireEvent.click(within(centre()).getByRole("button", { name: "Delete question" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+}
+
 describe("UIQuestionCarousel", () => {
   it("puts the first question in the centre and shows its position", () => {
     renderCarousel();
@@ -93,14 +99,14 @@ describe("UIQuestionCarousel", () => {
     );
     const { rerender } = render(view(questions));
 
-    fireEvent.click(within(centre()).getByRole("button", { name: "Delete question" }));
+    deleteCurrent();
     expect(onRemove).toHaveBeenLastCalledWith("q-1");
     rerender(view(questions.slice(1)));
     expect(shownText()).toBe("Second question");
 
     fireEvent.click(screen.getByRole("button", { name: "Next question" }));
     expect(shownText()).toBe("Third question");
-    fireEvent.click(within(centre()).getByRole("button", { name: "Delete question" }));
+    deleteCurrent();
     expect(onRemove).toHaveBeenLastCalledWith("q-3");
     rerender(view(questions.slice(1, 2)));
     expect(shownText()).toBe("Second question");
@@ -164,5 +170,16 @@ describe("UIQuestionCarousel dragging and dots", () => {
     renderCarousel();
     fireEvent.click(screen.getByRole("button", { name: "Go to question 3" }));
     expect(shownText()).toBe("Third question");
+  });
+});
+
+describe("deleting a question", () => {
+  it("removes nothing until the editor confirms", () => {
+    const onRemove = vi.fn();
+    renderCarousel({ onRemove });
+    fireEvent.click(within(centre()).getByRole("button", { name: "Delete question" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onRemove).not.toHaveBeenCalled();
+    expect(shownText()).toBe("First question");
   });
 });

@@ -1,0 +1,39 @@
+@use "tokens" as *;
+
+.ui-circle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: $size-circle-button;
+  height: $size-circle-button;
+  padding: 0;
+  border: 1px solid $color-neutral-700;
+  border-radius: $radius-pill;
+  background: $color-surface;
+  color: $color-text-primary;
+  font-size: $font-size-md;
+  cursor: pointer;
+  transition:
+    background $motion-fast,
+    color $motion-fast;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $color-focus;
+    outline-offset: 2px;
+  }
+
+  &--danger {
+    border-color: $color-danger;
+    color: $color-danger;
+
+    &:hover:not(:disabled) {
+      background: $color-danger;
+      color: $color-text-on-brand;
+    }
+  }
+}

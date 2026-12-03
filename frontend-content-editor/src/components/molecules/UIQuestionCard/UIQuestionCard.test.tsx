@@ -13,28 +13,35 @@ const question: QuestionDraft = {
 describe("UIQuestionCard", () => {
   it("shows the question's type and its fields", () => {
     render(
-      <UIQuestionCard question={question} disabled={false} onChange={vi.fn()} onRemove={vi.fn()} />,
+      <UIQuestionCard
+        question={question}
+        disabled={false}
+        onChange={vi.fn()}
+        onDeleteRequest={vi.fn()}
+      />,
     );
     expect(document.querySelector(".ant-tag")).toHaveTextContent("True or false");
     expect(screen.getByLabelText("Question text")).toHaveValue("Water is wet.");
   });
 
-  it("calls onRemove when the delete action is used", () => {
-    const onRemove = vi.fn();
+  it("asks to delete when the round X is used", () => {
+    const onDeleteRequest = vi.fn();
     render(
       <UIQuestionCard
         question={question}
         disabled={false}
         onChange={vi.fn()}
-        onRemove={onRemove}
+        onDeleteRequest={onDeleteRequest}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Delete question" }));
-    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onDeleteRequest).toHaveBeenCalledTimes(1);
   });
 
-  it("disables the delete action when the set is locked", () => {
-    render(<UIQuestionCard question={question} disabled onChange={vi.fn()} onRemove={vi.fn()} />);
+  it("disables the X when the set is locked", () => {
+    render(
+      <UIQuestionCard question={question} disabled onChange={vi.fn()} onDeleteRequest={vi.fn()} />,
+    );
     expect(screen.getByRole("button", { name: "Delete question" })).toBeDisabled();
   });
 });

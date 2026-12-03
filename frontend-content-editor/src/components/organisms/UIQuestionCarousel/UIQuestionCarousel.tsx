@@ -6,6 +6,7 @@ import { UICarouselDots } from "../../molecules/UICarouselDots/UICarouselDots";
 import { UICarouselSlot } from "../../molecules/UICarouselSlot/UICarouselSlot";
 import { UIEmptyState } from "../../molecules/UIEmptyState/UIEmptyState";
 import { UIQuestionCard } from "../../molecules/UIQuestionCard/UIQuestionCard";
+import { UIConfirmModal } from "../UIConfirmModal/UIConfirmModal";
 import { dragStep, isInteractiveTarget } from "../../../lib/carouselDrag";
 import "./UIQuestionCarousel.scss";
 
@@ -38,6 +39,8 @@ export function UIQuestionCarousel({
   onRemove,
 }: UIQuestionCarouselProps) {
   const [currentId, setCurrentId] = useState<string | null>(null);
+  // The question the editor asked to delete. Nothing is removed until they confirm.
+  const [pendingId, setPendingId] = useState<string | null>(null);
   // Where the current pointer press started, and whether it became a drag. A drag must not also
   // count as a click on the card under the pointer when it is released.
   const dragStartX = useRef<number | null>(null);
@@ -60,7 +63,6 @@ export function UIQuestionCarousel({
 
   const found = questions.findIndex((question) => question.id === currentId);
   const index = found === -1 ? 0 : found;
-  const current = questions[index] as QuestionDraft;
 
   function centre(target: number) {
     const question = questions[target];
@@ -69,11 +71,13 @@ export function UIQuestionCarousel({
     }
   }
 
-  function handleRemove() {
+  function handleRemove(id: string) {
     // Centre the next question, or the previous one if this was the last.
-    const neighbour = questions[index + 1] ?? questions[index - 1];
-    onRemove(current.id);
+    const position = questions.findIndex((question) => question.id === id);
+    const neighbour = questions[position + 1] ?? questions[position - 1];
+    onRemove(id);
     setCurrentId(neighbour?.id ?? null);
+    setPendingId(null);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -151,7 +155,7 @@ export function UIQuestionCarousel({
                 question={question}
                 disabled={disabled}
                 onChange={onChange}
-                onRemove={handleRemove}
+                onDeleteRequest={() => setPendingId(question.id)}
               />
             </UICarouselSlot>
           );
@@ -172,6 +176,17 @@ export function UIQuestionCarousel({
           <UIButton onClick={() => setCurrentId(onAdd())}>+ Add question</UIButton>
         </div>
       )}
+
+      <UIConfirmModal
+        open={pendingId !== null}
+        title="Delete this question?"
+        message="It is removed from the set when you save."
+        confirmLabel="Delete"
+        onConfirm={() => {
+          if (pendingId !== null) handleRemove(pendingId);
+        }}
+        onCancel={() => setPendingId(null)}
+      />
     </section>
   );
 }
