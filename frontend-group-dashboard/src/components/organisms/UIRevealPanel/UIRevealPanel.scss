@@ -5,12 +5,22 @@
   flex-direction: column;
   gap: $space-6;
   padding: $space-8;
+  color: $color-neutral-0;
+  animation: projector-rise $motion-base $ease-standard both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 
   &__answer {
+    align-self: flex-start;
     margin: 0;
+    padding: $space-3 $space-6;
+    border-radius: $radius-pill;
     font-size: $font-size-xl;
     font-weight: $font-weight-bold;
-    color: $color-success;
+    background: $color-success;
+    color: $color-text-on-brand;
   }
 
   &__bars,
@@ -32,9 +42,18 @@
     gap: $space-4;
   }
 
-  &__fill {
+  &__track {
     height: $space-4;
     border-radius: $radius-pill;
+    background: $color-neutral-700;
+    overflow: hidden;
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    border-radius: $radius-pill;
     background: $color-brand-primary;
+    transition: width $motion-slow $ease-standard;
   }
 }

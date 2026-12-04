@@ -1,9 +1,11 @@
+@use "tokens" as *;
+
 .ui-player-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.5rem 0;
+  gap: $space-3;
+  padding: $space-2 0;
   list-style: none;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 

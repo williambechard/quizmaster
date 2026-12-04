@@ -1,22 +1,24 @@
+@use "tokens" as *;
+
 .lobby-screen {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: $space-6;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: $space-6;
 
   &__layout {
     display: grid;
     grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
-    gap: 1.5rem;
+    gap: $space-6;
     align-items: start;
   }
 
   &__players {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: $space-3;
   }
 
   &__list {
@@ -29,7 +31,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: $space-2;
   }
 }
 

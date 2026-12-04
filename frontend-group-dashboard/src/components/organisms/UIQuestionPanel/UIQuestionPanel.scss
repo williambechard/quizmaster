@@ -7,11 +7,17 @@
   gap: $space-6;
   padding: $space-10;
   text-align: center;
+  animation: projector-rise $motion-base $ease-standard both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 
   &__progress {
     margin: 0;
     font-size: $font-size-lg;
-    color: $color-text-secondary;
+    color: $color-neutral-0;
+    opacity: 0.8;
   }
 
   &__text {
@@ -19,13 +25,14 @@
     font-size: $font-size-display;
     font-weight: $font-weight-bold;
     line-height: $line-height-tight;
+    color: $color-neutral-0;
   }
 
   &__timer {
     margin: 0;
-    font-size: $font-size-xl;
+    font-size: $font-size-display;
     font-weight: $font-weight-bold;
-    color: $color-brand-primary;
+    color: $color-warning;
   }
 
   &__options {
@@ -41,7 +48,8 @@
     li {
       padding: $space-6;
       border-radius: $radius-lg;
-      background: $color-surface;
+      background: $color-brand-primary;
+      color: $color-text-on-brand;
       box-shadow: $shadow-sm;
     }
   }

@@ -23,10 +23,12 @@ export function UIRevealPanel({ reveal }: UIRevealPanelProps) {
         {counts.map(([label, count]) => (
           <li key={label} className="ui-reveal-panel__bar">
             <span className="ui-reveal-panel__label">{label}</span>
-            <span
-              className="ui-reveal-panel__fill"
-              style={{ width: `${total === 0 ? 0 : Math.round((count / total) * 100)}%` }}
-            />
+            <span className="ui-reveal-panel__track">
+              <span
+                className="ui-reveal-panel__fill"
+                style={{ width: `${total === 0 ? 0 : Math.round((count / total) * 100)}%` }}
+              />
+            </span>
             <span className="ui-reveal-panel__count">{count}</span>
           </li>
         ))}

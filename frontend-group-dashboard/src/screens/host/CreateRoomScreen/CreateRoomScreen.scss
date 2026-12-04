@@ -1,7 +1,9 @@
+@use "tokens" as *;
+
 .create-room-screen {
   display: flex;
   justify-content: center;
-  padding: 2rem 1rem;
+  padding: $space-8 $space-4;
 
   &__card {
     width: 100%;
@@ -17,6 +19,6 @@
   }
 
   &__error {
-    margin-top: 1rem;
+    margin-top: $space-4;
   }
 }

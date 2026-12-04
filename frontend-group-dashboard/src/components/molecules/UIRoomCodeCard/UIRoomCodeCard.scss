@@ -1,3 +1,5 @@
+@use "tokens" as *;
+
 .ui-room-code-card {
   text-align: center;
 
@@ -8,7 +10,7 @@
   }
 
   &__code {
-    margin: 0.25rem 0 1rem !important;
+    margin: $space-1 0 $space-4 !important;
     letter-spacing: 0.2em;
   }
 
@@ -16,6 +18,6 @@
     display: block;
     width: 12rem;
     max-width: 100%;
-    margin: 0 auto 1rem;
+    margin: 0 auto $space-4;
   }
 }

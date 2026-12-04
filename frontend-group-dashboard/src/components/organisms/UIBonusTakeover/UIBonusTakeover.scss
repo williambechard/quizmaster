@@ -1,5 +1,19 @@
 @use "tokens" as *;
 
+@keyframes bonus-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .ui-bonus-takeover {
   position: fixed;
   inset: 0;
@@ -17,16 +31,27 @@
     margin: 0;
     font-size: $font-size-lg;
     text-transform: uppercase;
+    letter-spacing: 0.1em;
   }
 
   &__title {
     margin: 0;
     font-size: $font-size-display;
     font-weight: $font-weight-bold;
+    animation: bonus-pop $motion-slow $ease-standard both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
   }
 
   &__team {
     margin: 0;
     font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    padding: $space-3 $space-6;
+    border-radius: $radius-pill;
+    background: $color-warning;
+    color: $color-text-on-brand;
   }
 }

@@ -1,3 +1,27 @@
+@use "tokens" as *;
+
+// The projector stage: dark, high contrast, readable from the back of a room.
 .projector-screen {
   min-height: 100vh;
+  background: $color-neutral-900;
+  color: $color-neutral-0;
+
+  &__waiting {
+    margin: 0;
+    padding: $space-10;
+    font-size: $font-size-xl;
+    text-align: center;
+    color: $color-neutral-0;
+  }
+}
+
+@keyframes projector-rise {
+  from {
+    opacity: 0;
+    transform: translateY($space-4);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

@@ -90,6 +90,8 @@ Every effect follows `design/15_motion_and_effects.md`: the effects budget from 
 - [x] Host components on antd: UIHostControls, UIRoomCodeCard, UIPlayerRow, and the create-room and lobby screens.
 - [x] Dashboard CSP allows inline styles, as in the editor.
 - [ ] Host action notices (start, next, pause, end), using the notice provider.
-- [ ] Projector panels restyled on shared tokens, with react-countup, motion, and tsparticles on the projector route only.
+- [x] Projector panels restyled on shared tokens: dark stage, large display type, option cards, answer bars, team points count-up, bonus and end panels. Entry motion is CSS keyframes and turns off under reduced motion.
+- [ ] Particle bursts (tsparticles) deferred. Not installed, because no projector screen uses them yet. Add them with the bonus or end effect when that is chosen.
+- [ ] Lint fix: the host screens' literal spacing values now use `$space-*` tokens (they had failed `npm run lint` since the host work).
 - [ ] Player app: preload game screens and effects while players wait.
 - [ ] Deploy the dashboard and check the host at laptop and phone widths and the projector at 1920 wide.
