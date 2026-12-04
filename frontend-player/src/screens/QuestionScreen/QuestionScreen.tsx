@@ -14,6 +14,10 @@ export interface QuestionScreenProps {
 function useCountdown(round: RoundView): number {
   const [secondsLeft, setSecondsLeft] = useState(round.timeLimitSeconds);
   useEffect(() => {
+    // While paused the clock stands still. The next round:started carries the new deadline.
+    if (round.paused) {
+      return undefined;
+    }
     const offset = round.serverNowMs - Date.now();
     const tick = () => {
       setSecondsLeft(Math.max(0, Math.ceil((round.deadlineMs - (Date.now() + offset)) / 1000)));
@@ -21,12 +25,14 @@ function useCountdown(round: RoundView): number {
     tick();
     const timer = setInterval(tick, 250);
     return () => clearInterval(timer);
-  }, [round.deadlineMs, round.serverNowMs]);
+  }, [round.deadlineMs, round.serverNowMs, round.paused]);
   return secondsLeft;
 }
 
 export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
   const secondsLeft = useCountdown(round);
+  // Answers are closed when time is up or the host has paused the round.
+  const closed = secondsLeft === 0 || round.paused;
   // Same seed as the projector, so both screens show the same entrance for this question.
   const entrance = useEntrance(round.deadlineMs);
   const [locked, setLocked] = useState(false);
@@ -53,7 +59,7 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
         {round.roundNumber} / {round.totalRounds}
       </p>
       <p className="question-screen__timer" aria-live="polite">
-        {secondsLeft} {copy.game.secondsLeft}
+        {round.paused ? copy.game.paused : `${secondsLeft} ${copy.game.secondsLeft}`}
       </p>
       <h1 className="question-screen__text">{round.text}</h1>
 
@@ -76,7 +82,7 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
           <button
             className={`question-screen__submit ${entrance.forItem(1).className}`}
             type="submit"
-            disabled={secondsLeft === 0}
+            disabled={closed}
             style={entrance.forItem(1).style}
           >
             {copy.game.submit}
@@ -89,7 +95,7 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
               <button
                 className="question-screen__option"
                 type="button"
-                disabled={secondsLeft === 0}
+                disabled={closed}
                 onClick={() => void submit(option)}
               >
                 {option}

@@ -82,7 +82,22 @@ export function usePlayerSession(): PlayerSession {
       onServerEvent<BonusAnnouncement>(SERVER_EVENTS.bonusAnnounced, (payload) =>
         setBonus(payload),
       ),
-      onServerEvent<GameEnded>(SERVER_EVENTS.gameEnded, (payload) => setEnded(payload)),
+      onServerEvent<GameEnded>(SERVER_EVENTS.gameEnded, (payload) => {
+        if (payload.reason === "host_ended") {
+          // The host ended the game early: forget this room and show the code entry screen.
+          clearStoredSession();
+          setRoomCode(null);
+          setView({ status: "join" });
+          setRoom(null);
+          setRound(null);
+          setReveal(null);
+          setResult(null);
+          setBonus(null);
+          setEnded(null);
+          return;
+        }
+        setEnded(payload);
+      }),
     ];
     return () => {
       for (const unsubscribe of unsubscribers) {

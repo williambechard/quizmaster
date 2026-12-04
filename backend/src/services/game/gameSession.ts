@@ -372,7 +372,7 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
     }
   }
 
-  function endGame(): void {
+  function endGame(reason: "host_ended" | "completed" = "completed"): void {
     if (phase === "ended") {
       return;
     }
@@ -381,7 +381,7 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
     }
     phase = "ended";
     const standings = rankStandings(teamScores());
-    const ended: GameEnded = { roomCode: deps.roomCode, standings };
+    const ended: GameEnded = { roomCode: deps.roomCode, standings, reason };
     output.broadcast("game:ended", ended);
     deps.results.write({
       gameId: deps.gameId,
@@ -481,7 +481,7 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
     },
 
     end() {
-      endGame();
+      endGame("host_ended");
     },
 
     isEnded() {

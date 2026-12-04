@@ -94,4 +94,6 @@ export interface PlayerResult {
 export interface GameEnded {
   roomCode: string;
   standings: StandingRow[];
+  /** "host_ended" when the host pressed End, "completed" when the last round finished. */
+  reason?: "host_ended" | "completed";
 }

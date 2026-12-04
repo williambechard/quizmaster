@@ -80,6 +80,7 @@
     "yourTotal": "Your points",
     "bonusWon": "Bonus won by your team",
     "numberLabel": "Your answer",
-    "startedNote": "The game has started."
+    "startedNote": "The game has started.",
+    "paused": "Paused by the host. Answers are locked for now."
   }
 }
