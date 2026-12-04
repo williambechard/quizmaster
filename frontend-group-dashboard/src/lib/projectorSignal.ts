@@ -11,11 +11,15 @@ function openChannel(): BroadcastChannel | null {
   return typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(CHANNEL_NAME);
 }
 
-/** Sends a message and closes the channel. Used by both sides for one-off messages. */
+// One sending channel per window. Closing it right after each post could drop the message.
+let sender: BroadcastChannel | null = null;
+
+/** Sends a message on this window's sending channel. */
 function post(message: SignalMessage): void {
-  const channel = openChannel();
-  channel?.postMessage(message);
-  channel?.close();
+  if (!sender && typeof BroadcastChannel !== "undefined") {
+    sender = new BroadcastChannel(CHANNEL_NAME);
+  }
+  sender?.postMessage(message);
 }
 
 /** Listens for messages of one type for one room. Returns a function that stops listening. */

@@ -50,6 +50,11 @@ export function ProjectorScreen({ roomCode, hostToken }: ProjectorScreenProps) {
       {takeover ? (
         <UIBonusTakeover bonus={takeover} onDone={() => setDismissedBonus(host.bonus)} />
       ) : null}
+      {host.error ? (
+        <p className="projector-screen__error" role="alert">
+          {host.error}
+        </p>
+      ) : null}
     </main>
   );
 }

@@ -42,6 +42,16 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
     return stop;
   }, [roomCode]);
 
+  // While a projector is opened but not ready, keep asking. A single message can be missed if
+  // the projector tab is still loading.
+  useEffect(() => {
+    if (!projectorOpened || projectorReady) {
+      return undefined;
+    }
+    const timer = setInterval(() => sendHello(roomCode), 1000);
+    return () => clearInterval(timer);
+  }, [projectorOpened, projectorReady, roomCode]);
+
   // With a projector open, start waits until it reports ready. Without one, start is allowed.
   const waitingForProjector = projectorOpened && !projectorReady && !startAnyway;
   const canStart =
