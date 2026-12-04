@@ -48,6 +48,7 @@
     "startedNote": "Game in progress",
     "projectorButton": "Open projector",
     "projectorNote": "The questions appear on the projector screen.",
+    "projectorStartAnyway": "Start without waiting (projector on another device)",
     "projectorLoading": "The projector is still loading. Start when it is ready, so everyone sees the first question at the same time."
   },
   "game": {

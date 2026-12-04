@@ -23,6 +23,8 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
   const teamNames = new Map((room?.teams ?? []).map((team) => [team.id, team.name]));
   const [projectorOpened, setProjectorOpened] = useState(false);
   const [projectorReady, setProjectorReady] = useState(false);
+  // A projector on another device cannot signal this window, so the host may start without it.
+  const [startAnyway, setStartAnyway] = useState(false);
   const started = room?.phase === "started";
 
   // Warm the projector module so the projector window opens without a long download.
@@ -38,7 +40,7 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
   }, [roomCode]);
 
   // With a projector open, start waits until it reports ready. Without one, start is allowed.
-  const projectorBlocks = projectorOpened && !projectorReady;
+  const projectorBlocks = projectorOpened && !projectorReady && !startAnyway;
   const canStart =
     room !== null && room.phase === "lobby" && room.players.length > 0 && !projectorBlocks;
 
@@ -86,10 +88,19 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
             <button type="button" className="lobby-screen__projector" onClick={openProjector}>
               {copy.host.projectorButton}
             </button>
-            {projectorBlocks ? (
-              <p className="lobby-screen__loading" role="status">
-                {copy.host.projectorLoading}
-              </p>
+            {projectorOpened && !projectorReady && !startAnyway ? (
+              <>
+                <p className="lobby-screen__loading" role="status">
+                  {copy.host.projectorLoading}
+                </p>
+                <button
+                  type="button"
+                  className="lobby-screen__start-anyway"
+                  onClick={() => setStartAnyway(true)}
+                >
+                  {copy.host.projectorStartAnyway}
+                </button>
+              </>
             ) : null}
             <button
               className="lobby-screen__start"
