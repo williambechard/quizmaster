@@ -7,6 +7,7 @@ import { UIRoomCodeCard } from "../../../components/molecules/UIRoomCodeCard/UIR
 import { UIHostControls } from "../../../components/molecules/UIHostControls/UIHostControls";
 import { joinUrl, projectorUrl } from "../../../services/roomApi";
 import { onReady, sendHello } from "../../../lib/projectorSignal";
+import { useFeedback } from "../../../hooks/useFeedback";
 import "./LobbyScreen.scss";
 
 export interface LobbyScreenProps {
@@ -20,6 +21,7 @@ export interface LobbyScreenProps {
  */
 export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
   const host = useHostRoom(roomCode, hostToken);
+  const feedback = useFeedback();
   const room = host.room;
   const teamNames = new Map((room?.teams ?? []).map((team) => [team.id, team.name]));
   const [projectorOpened, setProjectorOpened] = useState(false);
@@ -45,6 +47,35 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
   const canStart =
     room !== null && room.phase === "lobby" && room.players.length > 0 && !waitingForProjector;
 
+  // Every host action reports what happened, as a notice (plan 010).
+  async function handleStart() {
+    const error = await host.start();
+    if (error) {
+      feedback.notify("error", `${copy.host.startFailed}: ${error}`);
+    } else {
+      feedback.notify("success", copy.host.startedNotice);
+    }
+  }
+
+  async function handleControl(action: "next" | "pause" | "resume" | "end") {
+    const error = await host.control(action);
+    const done = copy.host.actionDone[action];
+    if (error) {
+      feedback.notify("error", `${copy.host.actionFailed}: ${error}`);
+    } else {
+      feedback.notify("success", done);
+    }
+  }
+
+  async function handleRemove(playerId: string) {
+    const error = await host.removeSeat(playerId);
+    if (error) {
+      feedback.notify("error", `${copy.host.removeFailed}: ${error}`);
+    } else {
+      feedback.notify("success", copy.host.removedNotice);
+    }
+  }
+
   function openProjector() {
     setProjectorOpened(true);
     window.open(projectorUrl(roomCode, hostToken), "_blank", "noopener");
@@ -63,7 +94,7 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
           <UIHostControls
             paused={host.round?.paused ?? false}
             ended={host.ended !== null}
-            onAction={(action) => void host.control(action)}
+            onAction={(action) => void handleControl(action)}
           />
         </section>
       ) : (
@@ -84,7 +115,7 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
                   teamName={teamNames.get(player.teamId) ?? ""}
                   joinedAt={player.joinedAt}
                   connected={player.connected}
-                  onRemove={() => void host.removeSeat(player.id)}
+                  onRemove={() => void handleRemove(player.id)}
                 />
               ))}
             </ul>
@@ -95,7 +126,7 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
                 type="primary"
                 size="large"
                 disabled={!canStart}
-                onClick={() => void host.start()}
+                onClick={() => void handleStart()}
               >
                 {copy.host.startButton}
               </Button>

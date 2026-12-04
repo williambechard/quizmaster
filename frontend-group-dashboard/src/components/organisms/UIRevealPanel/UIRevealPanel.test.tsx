@@ -15,9 +15,11 @@ const reveal: RevealView = {
 
 describe("UIRevealPanel", () => {
   it("shows the correct answer, team points, and standings at a checkpoint", () => {
+    // Reduced motion makes the count-up instant, so the final numbers are shown at once.
+    window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     render(<UIRevealPanel reveal={reveal} />);
     expect(screen.getByText("Correct answer: Mercury")).toBeInTheDocument();
-    expect(screen.getByText("Red Rockets: +150 (300)")).toBeInTheDocument();
+    expect(screen.getByText(/Red Rockets/).closest("li")).toHaveTextContent("+150 (300)");
     expect(screen.getByText("#1 Red Rockets: 300")).toBeInTheDocument();
   });
 });
