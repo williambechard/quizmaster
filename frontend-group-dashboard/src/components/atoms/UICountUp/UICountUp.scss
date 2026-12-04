@@ -1,0 +1,4 @@
+// Digits keep the same width while counting, so the row does not shift.
+.ui-count-up {
+  font-variant-numeric: tabular-nums;
+}

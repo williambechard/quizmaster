@@ -1,6 +1,6 @@
 import type { RevealView } from "@quiz/shared";
-import CountUp from "react-countup";
 import copy from "@quiz/data/copy.config.json";
+import { UICountUp } from "../../atoms/UICountUp/UICountUp";
 import "./UIRevealPanel.scss";
 
 export interface UIRevealPanelProps {
@@ -11,9 +11,6 @@ export interface UIRevealPanelProps {
 export function UIRevealPanel({ reveal }: UIRevealPanelProps) {
   const counts = Object.entries(reveal.answerCounts);
   const total = counts.reduce((sum, [, count]) => sum + count, 0);
-  // Points count up from zero, unless the OS asks for reduced motion (plan 010).
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const countDuration = reduceMotion ? 0 : 1;
   return (
     <section className="ui-reveal-panel">
       <p className="ui-reveal-panel__answer">
@@ -36,8 +33,8 @@ export function UIRevealPanel({ reveal }: UIRevealPanelProps) {
       <ul className="ui-reveal-panel__teams">
         {reveal.teams.map((team) => (
           <li key={team.teamId}>
-            {team.name}: +<CountUp end={team.roundPoints} duration={countDuration} /> (
-            <CountUp end={team.total} duration={countDuration} />)
+            {team.name}: +<UICountUp value={team.roundPoints} /> (
+            <UICountUp value={team.total} />)
           </li>
         ))}
       </ul>
