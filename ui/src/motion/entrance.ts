@@ -13,6 +13,8 @@ export interface EntranceEffect {
   rotateXDeg: number;
   scale: number;
   easing: string;
+  /** Audio file for this effect, or null. Playback is added with the sound work. */
+  sound: string | null;
   staggerMs?: number;
 }
 
