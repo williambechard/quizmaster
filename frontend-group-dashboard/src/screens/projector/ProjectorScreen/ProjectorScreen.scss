@@ -3,6 +3,7 @@
 // The projector stage: dark, high contrast, readable from the back of a room.
 .projector-screen {
   min-height: 100vh;
+  overflow-x: clip;
   background: $color-neutral-900;
   color: $color-neutral-0;
 

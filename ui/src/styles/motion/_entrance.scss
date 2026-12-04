@@ -1,0 +1,21 @@
+// Answer entrance. Values come from data/entrance.config.json through the custom properties set
+// in ui/src/motion/entrance.ts, so this file holds only the motion shape.
+@keyframes ui-entrance {
+  from {
+    opacity: 0;
+    transform: translate(var(--entrance-from-x), var(--entrance-from-y))
+      rotate(var(--entrance-rotate)) rotateX(var(--entrance-rotate-x)) scale(var(--entrance-scale));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ui-entrance {
+  animation: ui-entrance var(--entrance-duration) var(--entrance-easing) var(--entrance-delay) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

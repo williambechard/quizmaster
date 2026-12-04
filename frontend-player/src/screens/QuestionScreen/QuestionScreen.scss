@@ -7,6 +7,7 @@
   padding: $space-6 $space-4;
   max-width: 36rem;
   margin: 0 auto;
+  overflow-x: clip;
 
   &__progress,
   &__timer {

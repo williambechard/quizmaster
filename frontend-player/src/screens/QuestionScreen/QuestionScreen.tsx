@@ -1,6 +1,8 @@
+import "@quiz/ui/styles";
 import { useEffect, useState, type FormEvent } from "react";
 import type { RoundView } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
+import { useEntrance } from "@quiz/ui";
 import "./QuestionScreen.scss";
 
 export interface QuestionScreenProps {
@@ -25,6 +27,8 @@ function useCountdown(round: RoundView): number {
 
 export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
   const secondsLeft = useCountdown(round);
+  // Same seed as the projector, so both screens show the same entrance for this question.
+  const entrance = useEntrance(round.deadlineMs);
   const [locked, setLocked] = useState(false);
   const [numberText, setNumberText] = useState("");
 
@@ -57,7 +61,10 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
         <p className="question-screen__locked">{copy.game.answerLocked}</p>
       ) : round.kind === "numeric" ? (
         <form className="question-screen__number" onSubmit={handleNumberSubmit}>
-          <label className="question-screen__label">
+          <label
+            className={`question-screen__label ${entrance.forItem(0).className}`}
+            style={entrance.forItem(0).style}
+          >
             {copy.game.numberLabel}
             <input
               className="question-screen__input"
@@ -66,14 +73,19 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
               onChange={(event) => setNumberText(event.target.value)}
             />
           </label>
-          <button className="question-screen__submit" type="submit" disabled={secondsLeft === 0}>
+          <button
+            className={`question-screen__submit ${entrance.forItem(1).className}`}
+            type="submit"
+            disabled={secondsLeft === 0}
+            style={entrance.forItem(1).style}
+          >
             {copy.game.submit}
           </button>
         </form>
       ) : (
         <ul className="question-screen__options">
-          {(round.options ?? []).map((option) => (
-            <li key={option}>
+          {(round.options ?? []).map((option, index) => (
+            <li key={option} {...entrance.forItem(index)}>
               <button
                 className="question-screen__option"
                 type="button"

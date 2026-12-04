@@ -1,0 +1,108 @@
+{
+  "$comment": "Entrance animations for answers on the projector and the player. Each question picks one effect at random. Every answer on that question uses the same effect, one after another. Both screens pick the same effect for the same question. An effect starts off screen at the offset given by fromX and fromY, then animates into place. Offsets are CSS lengths (vw, vh, px). rotateDeg turns the element around its centre. rotateXDeg flips it around the horizontal axis. scale starts the element at that size. easing is a CSS timing function. Set staggerMs on an effect to override the global stagger for that effect. Read by ui/src/motion/entrance.ts and the screens. See design/15_motion_and_effects.md.",
+  "durationMs": 700,
+  "staggerMs": 120,
+  "effects": [
+    {
+      "id": "spin",
+      "label": "Spin in",
+      "fromX": "-110vw",
+      "fromY": "0px",
+      "rotateDeg": 540,
+      "rotateXDeg": 0,
+      "scale": 0.6,
+      "easing": "cubic-bezier(0.2, 0, 0, 1)"
+    },
+    {
+      "id": "fly-left",
+      "label": "Fly in from the left",
+      "fromX": "-110vw",
+      "fromY": "0px",
+      "rotateDeg": 0,
+      "rotateXDeg": 0,
+      "scale": 1,
+      "easing": "cubic-bezier(0.2, 0, 0, 1)"
+    },
+    {
+      "id": "fly-right",
+      "label": "Fly in from the right",
+      "fromX": "110vw",
+      "fromY": "0px",
+      "rotateDeg": 0,
+      "rotateXDeg": 0,
+      "scale": 1,
+      "easing": "cubic-bezier(0.2, 0, 0, 1)"
+    },
+    {
+      "id": "drop",
+      "label": "Drop and bounce",
+      "fromX": "0px",
+      "fromY": "-110vh",
+      "rotateDeg": 0,
+      "rotateXDeg": 0,
+      "scale": 1,
+      "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+    },
+    {
+      "id": "rise",
+      "label": "Rise and bounce",
+      "fromX": "0px",
+      "fromY": "110vh",
+      "rotateDeg": 0,
+      "rotateXDeg": 0,
+      "scale": 1,
+      "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+    },
+    {
+      "id": "swoop",
+      "label": "Swoop from the corner",
+      "fromX": "-110vw",
+      "fromY": "110vh",
+      "rotateDeg": 0,
+      "rotateXDeg": 0,
+      "scale": 1,
+      "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+    },
+    {
+      "id": "corkscrew",
+      "label": "Corkscrew",
+      "fromX": "110vw",
+      "fromY": "-110vh",
+      "rotateDeg": -720,
+      "rotateXDeg": 0,
+      "scale": 0.5,
+      "easing": "cubic-bezier(0.2, 0, 0, 1)"
+    },
+    {
+      "id": "flip",
+      "label": "Flip down from above",
+      "fromX": "0px",
+      "fromY": "-60vh",
+      "rotateDeg": 0,
+      "rotateXDeg": 90,
+      "scale": 1,
+      "easing": "cubic-bezier(0.2, 0, 0, 1)"
+    },
+    {
+      "id": "elastic",
+      "label": "Elastic slingshot",
+      "fromX": "110vw",
+      "fromY": "0px",
+      "rotateDeg": 0,
+      "rotateXDeg": 0,
+      "scale": 1,
+      "easing": "cubic-bezier(0.68, -0.55, 0.27, 1.55)",
+      "staggerMs": 160
+    },
+    {
+      "id": "zoom-tumble",
+      "label": "Zoom and tumble",
+      "fromX": "-110vw",
+      "fromY": "-110vh",
+      "rotateDeg": 180,
+      "rotateXDeg": 0,
+      "scale": 3,
+      "easing": "cubic-bezier(0.2, 0, 0, 1)"
+    }
+  ]
+}
