@@ -31,7 +31,12 @@
     }
   }
 
-  // While a pointer drags, the cards follow it exactly, without the easing used for snapping.
+  // While a pointer drags, the cards follow it exactly, without the easing used for snapping. No
+  // text is selected during the drag.
+  &__stage.is-dragging {
+    user-select: none;
+  }
+
   &__stage.is-dragging .ui-carousel-slot {
     transition: none;
   }

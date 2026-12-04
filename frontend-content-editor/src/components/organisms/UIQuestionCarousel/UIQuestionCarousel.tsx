@@ -111,6 +111,9 @@ export function UIQuestionCarousel({
     if (event.button !== 0 || isInteractiveTarget(event.target)) {
       return;
     }
+    // A press on the card background is a drag, not a text selection. Stopping the default here keeps
+    // the browser from highlighting the card's text while the user moves the carousel.
+    event.preventDefault();
     dragStartX.current = event.clientX;
     justDragged.current = false;
     dragCardWidth.current =

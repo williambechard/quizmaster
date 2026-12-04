@@ -175,6 +175,18 @@ describe("UIQuestionCarousel dragging and dots", () => {
     expect(shownText()).toBe("First question");
   });
 
+  it("stops the browser from selecting text when the press is on the card background", () => {
+    renderCarousel();
+    const notPrevented = fireEvent.pointerDown(stage(), { clientX: 300, button: 0 });
+    expect(notPrevented).toBe(false);
+  });
+
+  it("leaves a press inside a field alone, so the text can be selected", () => {
+    renderCarousel();
+    const field = within(centre()).getByLabelText("Question text");
+    expect(fireEvent.pointerDown(field, { clientX: 300, button: 0 })).toBe(true);
+  });
+
   it("does not start a drag from inside a field", () => {
     renderCarousel();
     const field = within(centre()).getByLabelText("Question text");
