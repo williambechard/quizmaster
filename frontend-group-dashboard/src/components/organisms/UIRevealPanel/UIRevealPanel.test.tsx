@@ -19,7 +19,8 @@ describe("UIRevealPanel", () => {
     window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     render(<UIRevealPanel reveal={reveal} />);
     expect(screen.getByText("Correct answer: Mercury")).toBeInTheDocument();
-    expect(screen.getByText(/Red Rockets/).closest("li")).toHaveTextContent("+150 (300)");
+    const teamRow = document.querySelector(".ui-reveal-panel__teams li");
+    expect(teamRow).toHaveTextContent("Red Rockets: +150 (300)");
     expect(screen.getByText("#1 Red Rockets: 300")).toBeInTheDocument();
   });
 });
