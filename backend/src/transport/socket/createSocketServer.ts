@@ -145,6 +145,15 @@ export function createSocketServer(
   }
 
   io.on("connection", (socket) => {
+    // A host socket (the lobby or the projector) gets the current room state on connect. Without
+    // this, a socket that connects between changes gets no state until the next change.
+    if (typeof socket.data.hostOf === "string") {
+      const state = roomService.snapshot(socket.data.hostOf);
+      if (state) {
+        socket.emit(SERVER_EVENTS.roomState, state);
+      }
+    }
+
     // Excess events are dropped without an answer, so spam gets no feedback.
     socket.use((_packet, next) => {
       if (eventLimiter.isLimited(socket.id)) {
