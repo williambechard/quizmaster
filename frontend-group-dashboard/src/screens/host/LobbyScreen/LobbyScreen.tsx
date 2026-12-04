@@ -13,13 +13,15 @@ import "./LobbyScreen.scss";
 export interface LobbyScreenProps {
   roomCode: string;
   hostToken: string | null;
+  /** Called once when the game ends, so the host can go back to create a new room. */
+  onGameEnded?: () => void;
 }
 
 /**
  * The host's page: lobby, player list, start, and controls. The questions show on the projector
  * window, which the host opens from here.
  */
-export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
+export function LobbyScreen({ roomCode, hostToken, onGameEnded }: LobbyScreenProps) {
   const host = useHostRoom(roomCode, hostToken);
   const feedback = useFeedback();
   const room = host.room;
@@ -29,6 +31,12 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
   // A projector on another device cannot signal this window, so the host may start without it.
   const [startAnyway, setStartAnyway] = useState(false);
   const started = room?.phase === "started";
+
+  useEffect(() => {
+    if (host.ended) {
+      onGameEnded?.();
+    }
+  }, [host.ended, onGameEnded]);
 
   // Warm the projector module so the projector window opens without a long download.
   useEffect(() => {

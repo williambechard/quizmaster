@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useCallback, useState } from "react";
 import { Outlet, Route, Routes, useNavigate, useParams } from "react-router";
 import { UIFeedbackProvider } from "../components/organisms/UIFeedbackProvider/UIFeedbackProvider";
 import { UIThemeProvider } from "../components/organisms/UIThemeProvider/UIThemeProvider";
@@ -43,9 +43,11 @@ function readHostToken(roomCode: string): string | null {
 
 function LobbyRoute() {
   const { code = "" } = useParams();
+  const navigate = useNavigate();
   const roomCode = code.toUpperCase();
   const [hostToken] = useState(() => readHostToken(roomCode));
-  return <LobbyScreen roomCode={roomCode} hostToken={hostToken} />;
+  const goToCreate = useCallback(() => navigate("/"), [navigate]);
+  return <LobbyScreen roomCode={roomCode} hostToken={hostToken} onGameEnded={goToCreate} />;
 }
 
 function CreateRoute() {

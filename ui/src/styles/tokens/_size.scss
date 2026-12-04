@@ -38,3 +38,6 @@ $size-nav-width: 14rem;
 
 // Compact controls (header buttons, status tag, inputs). Matches antd's default control height.
 $size-control-compact: 2rem;
+
+// Projector answer grid: the inset from each screen edge, so the answer buttons do not span the full width.
+$size-projector-answer-inset: 20vw;
