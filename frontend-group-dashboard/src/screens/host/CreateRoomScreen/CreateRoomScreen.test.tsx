@@ -17,7 +17,7 @@ describe("CreateRoomScreen", () => {
     const onCreated = vi.fn();
     render(<CreateRoomScreen onCreated={onCreated} />);
 
-    await waitFor(() => expect(screen.getByRole("combobox")).toHaveValue("sample-question-set"));
+    expect(await screen.findByText("Sample (13)")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: copy.host.createSubmit }));
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(room));
@@ -28,7 +28,7 @@ describe("CreateRoomScreen", () => {
     createRoomMock.mockResolvedValue({ ok: false, error: "rate_limited" });
     render(<CreateRoomScreen onCreated={vi.fn()} />);
 
-    await waitFor(() => expect(screen.getByRole("combobox")).toHaveValue("sample-question-set"));
+    expect(await screen.findByText("Sample (13)")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: copy.host.createSubmit }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(copy.host.createError);

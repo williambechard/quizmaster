@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
+import { Card, Typography } from "antd";
 import copy from "@quiz/data/copy.config.json";
 import "./UIRoomCodeCard.scss";
 
@@ -25,12 +26,17 @@ export function UIRoomCodeCard({ roomCode, joinUrl }: UIRoomCodeCardProps) {
   }, [joinUrl]);
 
   return (
-    <section className="ui-room-code-card">
-      <p className="ui-room-code-card__code" aria-label={copy.projector.lobbyTitle}>
+    <Card className="ui-room-code-card">
+      <Typography.Text className="ui-room-code-card__label" aria-label={copy.projector.lobbyTitle}>
+        {copy.projector.lobbyTitle}
+      </Typography.Text>
+      <Typography.Title level={1} className="ui-room-code-card__code">
         {roomCode}
-      </p>
+      </Typography.Title>
       {qrImage ? <img className="ui-room-code-card__qr" src={qrImage} alt="Join QR code" /> : null}
-      <p className="ui-room-code-card__hint">{copy.host.scanHint}</p>
-    </section>
+      <Typography.Paragraph type="secondary" className="ui-room-code-card__hint">
+        {copy.host.scanHint}
+      </Typography.Paragraph>
+    </Card>
   );
 }

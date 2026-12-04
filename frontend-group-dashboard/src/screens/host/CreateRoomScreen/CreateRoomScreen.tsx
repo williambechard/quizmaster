@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import { Alert, Button, Card, Form, InputNumber, Select, Typography } from "antd";
 import copy from "@quiz/data/copy.config.json";
 import {
   createRoom,
@@ -27,8 +28,7 @@ export function CreateRoomScreen({ onCreated }: CreateRoomScreenProps) {
     });
   }, []);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleSubmit() {
     setSubmitting(true);
     const outcome = await createRoom(rounds, timeLimitSeconds, setId);
     setSubmitting(false);
@@ -41,57 +41,63 @@ export function CreateRoomScreen({ onCreated }: CreateRoomScreenProps) {
 
   return (
     <main className="create-room-screen">
-      <h1 className="create-room-screen__title">{copy.host.createTitle}</h1>
-      <form className="create-room-screen__form" onSubmit={handleSubmit}>
-        <label className="create-room-screen__label">
-          {copy.host.chooseSet}
-          <select
-            className="create-room-screen__input"
-            value={setId}
-            onChange={(event) => setSetId(event.target.value)}
+      <Card className="create-room-screen__card">
+        <Typography.Title level={2} className="create-room-screen__title">
+          {copy.host.createTitle}
+        </Typography.Title>
+        <Form layout="vertical" onFinish={() => void handleSubmit()}>
+          <Form.Item label={copy.host.chooseSet}>
+            <Select
+              aria-label={copy.host.chooseSet}
+              value={setId || undefined}
+              onChange={(value: string) => setSetId(value)}
+              options={sets.map((set) => ({
+                value: set.id,
+                label: `${set.title} (${set.questionCount})`,
+              }))}
+            />
+          </Form.Item>
+          <Form.Item label={copy.host.roundsLabel}>
+            <InputNumber
+              aria-label={copy.host.roundsLabel}
+              min={1}
+              max={50}
+              value={rounds}
+              onChange={(value) => setRounds(value ?? 1)}
+              className="create-room-screen__number"
+            />
+          </Form.Item>
+          <Form.Item label={copy.host.timeLabel}>
+            <InputNumber
+              aria-label={copy.host.timeLabel}
+              min={5}
+              max={120}
+              value={timeLimitSeconds}
+              onChange={(value) => setTimeLimitSeconds(value ?? 5)}
+              className="create-room-screen__number"
+            />
+          </Form.Item>
+          <Button
+            type="primary"
+            size="large"
+            htmlType="submit"
+            block
+            loading={submitting}
+            disabled={setId === ""}
           >
-            {sets.map((set) => (
-              <option key={set.id} value={set.id}>
-                {set.title} ({set.questionCount})
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="create-room-screen__label">
-          {copy.host.roundsLabel}
-          <input
-            className="create-room-screen__input"
-            type="number"
-            min={1}
-            max={50}
-            value={rounds}
-            onChange={(event) => setRounds(Number(event.target.value))}
-          />
-        </label>
-        <label className="create-room-screen__label">
-          {copy.host.timeLabel}
-          <input
-            className="create-room-screen__input"
-            type="number"
-            min={5}
-            max={120}
-            value={timeLimitSeconds}
-            onChange={(event) => setTimeLimitSeconds(Number(event.target.value))}
-          />
-        </label>
-        <button
-          className="create-room-screen__submit"
-          type="submit"
-          disabled={submitting || setId === ""}
-        >
-          {copy.host.createSubmit}
-        </button>
+            {copy.host.createSubmit}
+          </Button>
+        </Form>
         {error ? (
-          <p className="create-room-screen__error" role="alert">
-            {error}
-          </p>
+          <Alert
+            type="error"
+            showIcon
+            title={error}
+            role="alert"
+            className="create-room-screen__error"
+          />
         ) : null}
-      </form>
+      </Card>
     </main>
   );
 }

@@ -1,26 +1,4 @@
-@use "tokens" as *;
-
 .ui-host-controls {
   display: flex;
-  flex-wrap: wrap;
-  gap: $space-3;
-
-  &__button {
-    min-height: $size-touch-target;
-    padding: 0 $space-6;
-    font-size: $font-size-md;
-    font-weight: $font-weight-medium;
-    border-radius: $radius-pill;
-    border: none;
-    background: $color-brand-primary;
-    color: $color-text-on-brand;
-
-    &:disabled {
-      opacity: 0.5;
-    }
-
-    &--danger {
-      background: $color-danger;
-    }
-  }
+  justify-content: center;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Alert, Button, Typography } from "antd";
 import copy from "@quiz/data/copy.config.json";
 import { useHostRoom } from "../../../hooks/useHostRoom";
 import { UIPlayerRow } from "../../../components/molecules/UIPlayerRow/UIPlayerRow";
@@ -40,9 +41,9 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
   }, [roomCode]);
 
   // With a projector open, start waits until it reports ready. Without one, start is allowed.
-  const projectorBlocks = projectorOpened && !projectorReady && !startAnyway;
+  const waitingForProjector = projectorOpened && !projectorReady && !startAnyway;
   const canStart =
-    room !== null && room.phase === "lobby" && room.players.length > 0 && !projectorBlocks;
+    room !== null && room.phase === "lobby" && room.players.length > 0 && !waitingForProjector;
 
   function openProjector() {
     setProjectorOpened(true);
@@ -52,11 +53,13 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
 
   return (
     <main className="lobby-screen">
-      <h1 className="lobby-screen__title">{copy.host.lobbyTitle}</h1>
+      <Typography.Title level={2} className="lobby-screen__title">
+        {copy.host.lobbyTitle}
+      </Typography.Title>
 
       {started ? (
         <section className="lobby-screen__game">
-          <p className="lobby-screen__note">{copy.host.projectorNote}</p>
+          <Typography.Paragraph type="secondary">{copy.host.projectorNote}</Typography.Paragraph>
           <UIHostControls
             paused={host.round?.paused ?? false}
             ended={host.ended !== null}
@@ -67,11 +70,11 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
         <div className="lobby-screen__layout">
           <UIRoomCodeCard roomCode={roomCode} joinUrl={joinUrl(`/join/${roomCode}`)} />
           <section className="lobby-screen__players">
-            <p className="lobby-screen__count">
+            <Typography.Text type="secondary">
               {room ? `${room.players.length} / ${room.maxPlayers}` : ""}
-            </p>
+            </Typography.Text>
             {room && room.players.length === 0 ? (
-              <p className="lobby-screen__empty">{copy.host.emptyLobby}</p>
+              <Typography.Paragraph type="secondary">{copy.host.emptyLobby}</Typography.Paragraph>
             ) : null}
             <ul className="lobby-screen__list">
               {(room?.players ?? []).map((player) => (
@@ -85,40 +88,36 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
                 />
               ))}
             </ul>
-            <button type="button" className="lobby-screen__projector" onClick={openProjector}>
-              {copy.host.projectorButton}
-            </button>
-            {projectorOpened && !projectorReady && !startAnyway ? (
-              <>
-                <p className="lobby-screen__loading" role="status">
-                  {copy.host.projectorLoading}
-                </p>
-                <button
-                  type="button"
-                  className="lobby-screen__start-anyway"
-                  onClick={() => setStartAnyway(true)}
-                >
-                  {copy.host.projectorStartAnyway}
-                </button>
-              </>
+
+            <div className="lobby-screen__actions">
+              <Button onClick={openProjector}>{copy.host.projectorButton}</Button>
+              <Button
+                type="primary"
+                size="large"
+                disabled={!canStart}
+                onClick={() => void host.start()}
+              >
+                {copy.host.startButton}
+              </Button>
+            </div>
+
+            {waitingForProjector ? (
+              <Alert
+                type="info"
+                showIcon
+                title={copy.host.projectorLoading}
+                action={
+                  <Button size="small" onClick={() => setStartAnyway(true)}>
+                    {copy.host.projectorStartAnyway}
+                  </Button>
+                }
+              />
             ) : null}
-            <button
-              className="lobby-screen__start"
-              type="button"
-              disabled={!canStart}
-              onClick={() => void host.start()}
-            >
-              {copy.host.startButton}
-            </button>
           </section>
         </div>
       )}
 
-      {host.error ? (
-        <p className="lobby-screen__error" role="alert">
-          {host.error}
-        </p>
-      ) : null}
+      {host.error ? <Alert type="error" showIcon title={host.error} role="alert" /> : null}
     </main>
   );
 }

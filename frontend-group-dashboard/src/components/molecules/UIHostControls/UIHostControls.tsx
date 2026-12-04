@@ -1,3 +1,4 @@
+import { Button, Space } from "antd";
 import copy from "@quiz/data/copy.config.json";
 import "./UIHostControls.scss";
 
@@ -11,30 +12,17 @@ export interface UIHostControlsProps {
 export function UIHostControls({ paused, ended, onAction }: UIHostControlsProps) {
   return (
     <div className="ui-host-controls" role="group" aria-label={copy.host.lobbyTitle}>
-      <button
-        className="ui-host-controls__button"
-        type="button"
-        disabled={ended}
-        onClick={() => onAction("next")}
-      >
-        {copy.host.nextButton}
-      </button>
-      <button
-        className="ui-host-controls__button"
-        type="button"
-        disabled={ended}
-        onClick={() => onAction(paused ? "resume" : "pause")}
-      >
-        {paused ? copy.host.resumeButton : copy.host.pauseButton}
-      </button>
-      <button
-        className="ui-host-controls__button ui-host-controls__button--danger"
-        type="button"
-        disabled={ended}
-        onClick={() => onAction("end")}
-      >
-        {copy.host.endButton}
-      </button>
+      <Space wrap>
+        <Button type="primary" size="large" disabled={ended} onClick={() => onAction("next")}>
+          {copy.host.nextButton}
+        </Button>
+        <Button size="large" disabled={ended} onClick={() => onAction(paused ? "resume" : "pause")}>
+          {paused ? copy.host.resumeButton : copy.host.pauseButton}
+        </Button>
+        <Button danger size="large" disabled={ended} onClick={() => onAction("end")}>
+          {copy.host.endButton}
+        </Button>
+      </Space>
     </div>
   );
 }

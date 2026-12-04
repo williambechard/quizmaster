@@ -1,3 +1,4 @@
+import { Button, Space, Tag, Typography } from "antd";
 import copy from "@quiz/data/copy.config.json";
 import "./UIPlayerRow.scss";
 
@@ -23,14 +24,17 @@ export function UIPlayerRow({
   });
   return (
     <li className="ui-player-row" data-connected={connected ? "yes" : "no"}>
-      <span className="ui-player-row__name">{displayName}</span>
-      <span className="ui-player-row__team">{teamName}</span>
-      <time className="ui-player-row__time" dateTime={joinedAt}>
-        {joinedTime}
-      </time>
-      <button className="ui-player-row__remove" type="button" onClick={onRemove}>
+      <Space className="ui-player-row__body" wrap>
+        <Typography.Text strong>{displayName}</Typography.Text>
+        {teamName ? <Tag>{teamName}</Tag> : null}
+        <Typography.Text type="secondary">
+          <time dateTime={joinedAt}>{joinedTime}</time>
+        </Typography.Text>
+        {connected ? null : <Tag color="default">offline</Tag>}
+      </Space>
+      <Button type="link" danger onClick={onRemove}>
         {copy.host.removeButton}
-      </button>
+      </Button>
     </li>
   );
 }

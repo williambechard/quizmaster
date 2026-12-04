@@ -1,26 +1,27 @@
 import { Suspense, lazy, useState } from "react";
-import { Route, Routes, useNavigate, useParams } from "react-router";
-import { CreateRoomScreen } from "../screens/host/CreateRoomScreen/CreateRoomScreen";
-import { LobbyScreen } from "../screens/host/LobbyScreen/LobbyScreen";
+import { Outlet, Route, Routes, useNavigate, useParams } from "react-router";
+import { UIFeedbackProvider } from "../components/organisms/UIFeedbackProvider/UIFeedbackProvider";
+import { UIThemeProvider } from "../components/organisms/UIThemeProvider/UIThemeProvider";
 import type { CreatedRoom } from "../services/roomApi";
 
-// The projector is its own chunk. It is warmed from the host lobby, so it opens without a
-// download delay (plan 010).
+// Each screen is its own chunk. The host screens use antd and load only on host routes. The
+// projector loads without antd. It is warmed from the host lobby, so it opens without a download
+// delay (plan 010).
+const CreateRoomScreen = lazy(() =>
+  import("../screens/host/CreateRoomScreen/CreateRoomScreen").then((module) => ({
+    default: module.CreateRoomScreen,
+  })),
+);
+const LobbyScreen = lazy(() =>
+  import("../screens/host/LobbyScreen/LobbyScreen").then((module) => ({
+    default: module.LobbyScreen,
+  })),
+);
 const ProjectorScreen = lazy(() =>
   import("../screens/projector/ProjectorScreen/ProjectorScreen").then((module) => ({
     default: module.ProjectorScreen,
   })),
 );
-
-function ProjectorRoute() {
-  const { code = "" } = useParams();
-  const [hostToken] = useState(takeHostTokenFromFragment);
-  return (
-    <Suspense fallback={null}>
-      <ProjectorScreen roomCode={code.toUpperCase()} hostToken={hostToken} />
-    </Suspense>
-  );
-}
 
 /**
  * Reads the host token from the URL fragment, then removes the fragment from the address bar
@@ -52,12 +53,40 @@ function CreateRoute() {
   );
 }
 
+function ProjectorRoute() {
+  const { code = "" } = useParams();
+  const [hostToken] = useState(takeHostTokenFromFragment);
+  return <ProjectorScreen roomCode={code.toUpperCase()} hostToken={hostToken} />;
+}
+
+/** The host pages share the antd theme and the notice provider. The projector does not. */
+function HostLayout() {
+  return (
+    <UIThemeProvider>
+      <UIFeedbackProvider>
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
+      </UIFeedbackProvider>
+    </UIThemeProvider>
+  );
+}
+
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<CreateRoute />} />
-      <Route path="/room/:code" element={<LobbyRoute />} />
-      <Route path="/room/:code/screen" element={<ProjectorRoute />} />
+      <Route element={<HostLayout />}>
+        <Route path="/" element={<CreateRoute />} />
+        <Route path="/room/:code" element={<LobbyRoute />} />
+      </Route>
+      <Route
+        path="/room/:code/screen"
+        element={
+          <Suspense fallback={null}>
+            <ProjectorRoute />
+          </Suspense>
+        }
+      />
     </Routes>
   );
 }

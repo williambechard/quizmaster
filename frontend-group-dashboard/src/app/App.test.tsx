@@ -9,8 +9,8 @@ vi.mock("../services/roomApi", () => ({
 }));
 
 describe("App", () => {
-  it("opens on the create-room screen", () => {
+  it("opens on the create-room screen", async () => {
     render(<App />);
-    expect(screen.getByRole("heading", { name: copy.host.createTitle })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: copy.host.createTitle })).toBeInTheDocument();
   });
 });
