@@ -79,7 +79,7 @@ Every effect follows `design/15_motion_and_effects.md`: the effects budget from 
 - [x] Confirm the two-route structure (confirmed: proceed with the recommendation, with fairness rules below).
 - [x] Route split and lazy loading. The projector is /room/:code/screen, a lazy chunk of about 6 kB. The shared entry chunk is about 650 kB before any antd code, mostly the socket client and shared UI code.
 - [x] Fairness: the host window warms the projector chunk on mount, and the host holds Start until any projector it opened reports ready (lib/projectorSignal.ts, same-origin BroadcastChannel). The first question is server-timed, so the question appears at the same server moment on every screen once everything is loaded.
-- [ ] Player app: preload the game screens and effect libraries while players wait in the lobby, so the first question is not delayed by a download.
+- [x] Player app: the question, reveal, and end screens are lazy chunks (1 to 2.5 kB each). JoinRoute preloads them on mount, so they are cached before the first question. The chunks are small, so the gain is mostly removing a download wait on the first question.
 - [ ] Host screens on antd.
 - [ ] Projector panels on shared tokens, with `react-countup`, `motion`, and tsparticles added to the projector route only.
 

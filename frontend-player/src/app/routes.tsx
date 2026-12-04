@@ -1,19 +1,38 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Route, Routes, useParams } from "react-router";
 import type { BonusAnnouncement } from "@quiz/shared";
-import { EndScreen } from "../screens/EndScreen/EndScreen";
 import { JoinScreen } from "../screens/JoinScreen/JoinScreen";
-import { QuestionScreen } from "../screens/QuestionScreen/QuestionScreen";
-import { RevealScreen } from "../screens/RevealScreen/RevealScreen";
 import { WaitingScreen } from "../screens/WaitingScreen/WaitingScreen";
 import { UIBonusBanner } from "../components/molecules/UIBonusBanner/UIBonusBanner";
 import { usePlayerSession } from "../hooks/usePlayerSession";
+
+// Game screens load on demand. JoinRoute preloads them while players wait, so the first
+// question appears without a download delay (fairness, plan 010).
+const QuestionScreen = lazy(() =>
+  import("../screens/QuestionScreen/QuestionScreen").then((m) => ({ default: m.QuestionScreen })),
+);
+const RevealScreen = lazy(() =>
+  import("../screens/RevealScreen/RevealScreen").then((m) => ({ default: m.RevealScreen })),
+);
+const EndScreen = lazy(() =>
+  import("../screens/EndScreen/EndScreen").then((m) => ({ default: m.EndScreen })),
+);
+
+function preloadGameScreens(): void {
+  void import("../screens/QuestionScreen/QuestionScreen");
+  void import("../screens/RevealScreen/RevealScreen");
+  void import("../screens/EndScreen/EndScreen");
+}
 
 function JoinRoute() {
   const { code = "" } = useParams();
   const session = usePlayerSession();
   const [dismissed, setDismissed] = useState<BonusAnnouncement | null>(null);
   const teamId = session.view.status === "waiting" ? session.view.teamId : null;
+
+  useEffect(() => {
+    preloadGameScreens();
+  }, []);
 
   let screen;
   if (session.view.status !== "waiting") {
@@ -36,7 +55,7 @@ function JoinRoute() {
 
   return (
     <>
-      {screen}
+      <Suspense fallback={null}>{screen}</Suspense>
       {session.bonus && teamId !== null && session.bonus !== dismissed ? (
         <UIBonusBanner
           bonus={session.bonus}
