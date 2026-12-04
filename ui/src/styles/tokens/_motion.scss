@@ -5,3 +5,6 @@ $motion-base: 300ms;
 $motion-slow: 600ms;
 
 $ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+// Points tally on the projector: the team bar fill, the score count-up, and the +points label all run this long.
+$motion-tally: 1000ms;

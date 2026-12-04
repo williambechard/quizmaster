@@ -1,11 +1,24 @@
 @use "tokens" as *;
 
-@keyframes ui-team-bar-grow {
+// The fill rises from the previous score to the new one.
+@keyframes ui-team-bar-tally {
   from {
-    height: 0;
+    height: var(--bar-from);
   }
   to {
     height: var(--bar-height);
+  }
+}
+
+// The +points label rises with the top of the fill, then fades out.
+@keyframes ui-team-bar-gain {
+  from {
+    bottom: var(--bar-from);
+    opacity: 1;
+  }
+  to {
+    bottom: var(--bar-height);
+    opacity: 0;
   }
 }
 
@@ -24,6 +37,7 @@
   }
 
   &__track {
+    position: relative;
     display: flex;
     align-items: flex-end;
     width: 100%;
@@ -37,10 +51,29 @@
     width: 100%;
     height: var(--bar-height);
     background: var(--team-color);
-    animation: ui-team-bar-grow $motion-slow $ease-standard both;
+    animation: ui-team-bar-tally $motion-tally $ease-standard both;
 
     @media (prefers-reduced-motion: reduce) {
       animation: none;
+    }
+  }
+
+  &__gain {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--bar-height);
+    margin: 0;
+    padding: $space-1 0;
+    text-align: center;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $color-neutral-0;
+    animation: ui-team-bar-gain $motion-tally $ease-standard both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      opacity: 0;
     }
   }
 

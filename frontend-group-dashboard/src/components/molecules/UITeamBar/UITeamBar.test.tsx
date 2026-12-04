@@ -16,7 +16,7 @@ describe("UITeamBar", () => {
     );
     expect(screen.getByText("Red Rockets")).toBeInTheDocument();
     expect(screen.getByText("300")).toBeInTheDocument();
-    const fill = container.querySelector<HTMLElement>(".ui-team-bar__fill");
+    const fill = container.querySelector<HTMLElement>(".ui-team-bar__track");
     expect(fill?.style.getPropertyValue("--bar-height")).toBe("50%");
   });
 });
