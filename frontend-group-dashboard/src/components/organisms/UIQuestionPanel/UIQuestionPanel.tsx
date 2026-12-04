@@ -42,6 +42,15 @@ export function UIQuestionPanel({ round, reveal = null }: UIQuestionPanelProps) 
   const answerTotal = reveal
     ? Object.values(reveal.answerCounts).reduce((sum, count) => sum + count, 0)
     : 0;
+  if (leadIn) {
+    // Before the first question: only the "get ready" label and the countdown.
+    return (
+      <section className="ui-question-panel ui-question-panel--lead-in">
+        <p className="ui-question-panel__ready-label">{copy.projector.getReady}</p>
+        <p className="ui-question-panel__ready">{readySeconds}</p>
+      </section>
+    );
+  }
   return (
     <section className="ui-question-panel">
       <p className="ui-question-panel__progress">
@@ -53,11 +62,9 @@ export function UIQuestionPanel({ round, reveal = null }: UIQuestionPanelProps) 
         className={`ui-question-panel__timer${revealed ? " ui-question-panel__timer--hidden" : ""}`}
         aria-hidden={revealed}
       >
-        {round.paused ? copy.host.paused : leadIn ? copy.projector.getReady : secondsLeft}
+        {round.paused ? copy.host.paused : secondsLeft}
       </p>
-      {leadIn ? (
-        <p className="ui-question-panel__ready">{readySeconds}</p>
-      ) : round.options ? (
+      {round.options ? (
         <ul className="ui-question-panel__options">
           {round.options.map((option, index) => {
             const count = reveal?.answerCounts[option] ?? 0;

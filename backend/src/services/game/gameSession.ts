@@ -174,8 +174,9 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
   function startRound(): void {
     phase = "question";
     answers = new Map();
-    // The answer window opens after the lead-in, so the clients can count down to it.
-    roundStartedAt = now() + game.questions.readySeconds * 1000;
+    // The lead-in runs only before the first question. Later rounds open their answers at once.
+    const leadInMs = roundIndex === 0 ? game.questions.readySeconds * 1000 : 0;
+    roundStartedAt = now() + leadInMs;
     phaseEndsAt = roundStartedAt + limitMs(currentQuestion());
     output.broadcast("round:started", roundView());
   }

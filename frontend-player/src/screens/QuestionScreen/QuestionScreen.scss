@@ -9,6 +9,14 @@
   margin: 0 auto;
   overflow-x: clip;
 
+  &__ready-label {
+    margin: 0;
+    font-size: $font-size-xl;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-align: center;
+  }
+
   &__ready {
     margin: 0;
     font-size: $font-size-display;

@@ -56,24 +56,28 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
     }
   }
 
+  if (leadIn) {
+    // Before the first question: only the "get ready" label and the countdown.
+    return (
+      <main className="question-screen question-screen--lead-in">
+        <p className="question-screen__ready-label">{copy.game.getReady}</p>
+        <p className="question-screen__ready">{readySeconds}</p>
+      </main>
+    );
+  }
+
   return (
     <main className="question-screen">
       <p className="question-screen__progress">
         {round.roundNumber} / {round.totalRounds}
       </p>
       <p className="question-screen__timer" aria-live="polite">
-        {round.paused
-          ? copy.game.paused
-          : leadIn
-            ? copy.game.getReady
-            : `${secondsLeft} ${copy.game.secondsLeft}`}
+        {round.paused ? copy.game.paused : `${secondsLeft} ${copy.game.secondsLeft}`}
       </p>
       <h1 className="question-screen__text">{round.text}</h1>
 
       {locked ? (
         <p className="question-screen__locked">{copy.game.answerLocked}</p>
-      ) : leadIn ? (
-        <p className="question-screen__ready">{readySeconds}</p>
       ) : round.kind === "numeric" ? (
         <form className="question-screen__number" onSubmit={handleNumberSubmit}>
           <label

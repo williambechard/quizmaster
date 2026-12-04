@@ -39,6 +39,14 @@
     }
   }
 
+  &__ready-label {
+    margin: 0;
+    font-size: $font-size-xl;
+    color: $color-neutral-0;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
   &__ready {
     margin: 0;
     font-size: $font-size-display;
