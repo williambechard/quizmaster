@@ -1,8 +1,26 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { Route, Routes, useNavigate, useParams } from "react-router";
 import { CreateRoomScreen } from "../screens/host/CreateRoomScreen/CreateRoomScreen";
 import { LobbyScreen } from "../screens/host/LobbyScreen/LobbyScreen";
 import type { CreatedRoom } from "../services/roomApi";
+
+// The projector is its own chunk. It is warmed from the host lobby, so it opens without a
+// download delay (plan 010).
+const ProjectorScreen = lazy(() =>
+  import("../screens/projector/ProjectorScreen/ProjectorScreen").then((module) => ({
+    default: module.ProjectorScreen,
+  })),
+);
+
+function ProjectorRoute() {
+  const { code = "" } = useParams();
+  const [hostToken] = useState(takeHostTokenFromFragment);
+  return (
+    <Suspense fallback={null}>
+      <ProjectorScreen roomCode={code.toUpperCase()} hostToken={hostToken} />
+    </Suspense>
+  );
+}
 
 /**
  * Reads the host token from the URL fragment, then removes the fragment from the address bar
@@ -39,6 +57,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<CreateRoute />} />
       <Route path="/room/:code" element={<LobbyRoute />} />
+      <Route path="/room/:code/screen" element={<ProjectorRoute />} />
     </Routes>
   );
 }

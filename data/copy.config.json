@@ -19,7 +19,8 @@
   },
   "projector": {
     "lobbyTitle": "Join with the room code",
-    "waitingForPlayers": "Waiting for players"
+    "waitingForPlayers": "Waiting for players",
+    "waitingForStart": "The host will start the game shortly."
   },
   "editor": {
     "signInTitle": "Sign in to edit questions"
@@ -44,7 +45,10 @@
     "endTitle": "Final standings",
     "bonusLabel": "Bonus",
     "chooseSet": "Question set",
-    "startedNote": "Game in progress"
+    "startedNote": "Game in progress",
+    "projectorButton": "Open projector",
+    "projectorNote": "The questions appear on the projector screen.",
+    "projectorLoading": "The projector is still loading. Start when it is ready, so everyone sees the first question at the same time."
   },
   "game": {
     "answerLocked": "Answer locked. Waiting for the reveal.",

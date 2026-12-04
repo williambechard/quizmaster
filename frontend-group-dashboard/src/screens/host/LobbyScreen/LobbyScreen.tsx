@@ -1,15 +1,11 @@
-import { useState } from "react";
-import type { BonusAnnouncement } from "@quiz/shared";
+import { useEffect, useState } from "react";
 import copy from "@quiz/data/copy.config.json";
 import { useHostRoom } from "../../../hooks/useHostRoom";
 import { UIPlayerRow } from "../../../components/molecules/UIPlayerRow/UIPlayerRow";
 import { UIRoomCodeCard } from "../../../components/molecules/UIRoomCodeCard/UIRoomCodeCard";
 import { UIHostControls } from "../../../components/molecules/UIHostControls/UIHostControls";
-import { UIBonusTakeover } from "../../../components/organisms/UIBonusTakeover/UIBonusTakeover";
-import { UIEndPanel } from "../../../components/organisms/UIEndPanel/UIEndPanel";
-import { UIQuestionPanel } from "../../../components/organisms/UIQuestionPanel/UIQuestionPanel";
-import { UIRevealPanel } from "../../../components/organisms/UIRevealPanel/UIRevealPanel";
-import { joinUrl } from "../../../services/roomApi";
+import { joinUrl, projectorUrl } from "../../../services/roomApi";
+import { onReady, sendHello } from "../../../lib/projectorSignal";
 import "./LobbyScreen.scss";
 
 export interface LobbyScreenProps {
@@ -17,15 +13,40 @@ export interface LobbyScreenProps {
   hostToken: string | null;
 }
 
+/**
+ * The host's page: lobby, player list, start, and controls. The questions show on the projector
+ * window, which the host opens from here.
+ */
 export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
   const host = useHostRoom(roomCode, hostToken);
   const room = host.room;
   const teamNames = new Map((room?.teams ?? []).map((team) => [team.id, team.name]));
-  const canStart = room !== null && room.phase === "lobby" && room.players.length > 0;
+  const [projectorOpened, setProjectorOpened] = useState(false);
+  const [projectorReady, setProjectorReady] = useState(false);
   const started = room?.phase === "started";
-  const [dismissedBonus, setDismissedBonus] = useState<BonusAnnouncement | null>(null);
-  // A new bonus event opens the takeover. Only the dismissed event stays closed.
-  const takeover = host.bonus && host.bonus !== dismissedBonus ? host.bonus : null;
+
+  // Warm the projector module so the projector window opens without a long download.
+  useEffect(() => {
+    void import("../../projector/ProjectorScreen/ProjectorScreen");
+  }, []);
+
+  // Listen for the projector's ready signal, and ask any open projector to answer.
+  useEffect(() => {
+    const stop = onReady(roomCode, () => setProjectorReady(true));
+    sendHello(roomCode);
+    return stop;
+  }, [roomCode]);
+
+  // With a projector open, start waits until it reports ready. Without one, start is allowed.
+  const projectorBlocks = projectorOpened && !projectorReady;
+  const canStart =
+    room !== null && room.phase === "lobby" && room.players.length > 0 && !projectorBlocks;
+
+  function openProjector() {
+    setProjectorOpened(true);
+    window.open(projectorUrl(roomCode, hostToken), "_blank", "noopener");
+    sendHello(roomCode);
+  }
 
   return (
     <main className="lobby-screen">
@@ -33,16 +54,12 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
 
       {started ? (
         <section className="lobby-screen__game">
-          {host.round ? <UIQuestionPanel round={host.round} /> : null}
-          {host.reveal ? <UIRevealPanel reveal={host.reveal} /> : null}
-          {host.ended ? <UIEndPanel ended={host.ended} /> : null}
-          {!host.ended ? (
-            <UIHostControls
-              paused={host.round?.paused ?? false}
-              ended={host.ended !== null}
-              onAction={(action) => void host.control(action)}
-            />
-          ) : null}
+          <p className="lobby-screen__note">{copy.host.projectorNote}</p>
+          <UIHostControls
+            paused={host.round?.paused ?? false}
+            ended={host.ended !== null}
+            onAction={(action) => void host.control(action)}
+          />
         </section>
       ) : (
         <div className="lobby-screen__layout">
@@ -66,6 +83,14 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
                 />
               ))}
             </ul>
+            <button type="button" className="lobby-screen__projector" onClick={openProjector}>
+              {copy.host.projectorButton}
+            </button>
+            {projectorBlocks ? (
+              <p className="lobby-screen__loading" role="status">
+                {copy.host.projectorLoading}
+              </p>
+            ) : null}
             <button
               className="lobby-screen__start"
               type="button"
@@ -82,9 +107,6 @@ export function LobbyScreen({ roomCode, hostToken }: LobbyScreenProps) {
         <p className="lobby-screen__error" role="alert">
           {host.error}
         </p>
-      ) : null}
-      {takeover ? (
-        <UIBonusTakeover bonus={takeover} onDone={() => setDismissedBonus(host.bonus)} />
       ) : null}
     </main>
   );

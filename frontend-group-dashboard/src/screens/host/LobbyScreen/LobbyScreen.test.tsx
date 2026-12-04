@@ -2,6 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { RoomState } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../../../lib/projectorSignal", () => ({
+  sendHello: vi.fn(),
+  onReady: vi.fn(() => () => undefined),
+}));
 import { LobbyScreen } from "./LobbyScreen";
 
 const startMock = vi.fn().mockResolvedValue(null);

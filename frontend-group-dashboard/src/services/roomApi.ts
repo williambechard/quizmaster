@@ -39,3 +39,9 @@ export async function createRoom(
 export function joinUrl(joinPath: string): string {
   return `${import.meta.env.VITE_PLAYER_APP_URL}${joinPath}`;
 }
+
+/** The projector view for a room. The host token rides in the fragment, as on the host page. */
+export function projectorUrl(roomCode: string, hostToken: string | null): string {
+  const base = `${window.location.origin}/room/${roomCode}/screen`;
+  return hostToken ? `${base}#token=${encodeURIComponent(hostToken)}` : base;
+}
