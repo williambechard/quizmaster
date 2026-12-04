@@ -1,0 +1,32 @@
+@use "tokens" as *;
+
+.ui-answer-option {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: $space-6;
+  border-radius: $radius-lg;
+  background: $color-brand-primary;
+  color: $color-text-on-brand;
+  box-shadow: $shadow-sm;
+  transition: background-color $motion-slow $ease-standard;
+
+  &--correct {
+    background: $color-success;
+  }
+
+  &__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 100%;
+    transform: scaleX(var(--fill-scale));
+    transform-origin: left;
+    background: $color-neutral-0;
+    opacity: $opacity-overlay-fill;
+    transition: transform $motion-slow $ease-standard;
+  }
+
+  &__label {
+    position: relative;
+  }
+}

@@ -65,8 +65,8 @@ export function useHostRoom(roomCode: string, hostToken: string | null): HostRoo
       setReveal(null);
     });
     connection.on(SERVER_EVENTS.roundRevealed, (payload: RevealView) => {
+      // The round stays set, so the projector can mark the options in place.
       setReveal(payload);
-      setRound(null);
     });
     connection.on(SERVER_EVENTS.bonusAnnounced, (payload: BonusAnnouncement) => setBonus(payload));
     connection.on(SERVER_EVENTS.gameEnded, (payload: GameEnded) => setEnded(payload));

@@ -1,0 +1,10 @@
+@use "tokens" as *;
+
+.ui-team-badge {
+  width: $size-icon-lg;
+  height: $size-icon-lg;
+
+  rect {
+    fill: var(--team-color);
+  }
+}

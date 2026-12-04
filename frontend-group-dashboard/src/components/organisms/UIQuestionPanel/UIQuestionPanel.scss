@@ -55,13 +55,16 @@
     box-sizing: border-box;
     width: 100%;
     font-size: $font-size-xl;
+  }
 
-    li {
-      padding: $space-6;
-      border-radius: $radius-lg;
-      background: $color-brand-primary;
-      color: $color-text-on-brand;
-      box-shadow: $shadow-sm;
-    }
+  &__correct-number {
+    margin: 0;
+    padding: $space-6 $space-10;
+    border-radius: $radius-lg;
+    background: $color-success;
+    color: $color-text-on-brand;
+    font-size: $font-size-display;
+    font-weight: $font-weight-bold;
+    box-shadow: $shadow-sm;
   }
 }

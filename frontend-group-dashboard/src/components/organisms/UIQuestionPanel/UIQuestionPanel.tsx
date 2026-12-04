@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import type { RoundView } from "@quiz/shared";
+import type { RevealView, RoundView } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
 import { useEntrance } from "@quiz/ui";
+import { UIAnswerOption } from "../../molecules/UIAnswerOption/UIAnswerOption";
 import "./UIQuestionPanel.scss";
 
 export interface UIQuestionPanelProps {
   round: RoundView;
+  /** Set when the round is revealed. The options then show the correct answer and each share. */
+  reveal?: RevealView | null;
 }
 
 /** Seconds left on the server clock, using the offset taken when the round arrives. */
@@ -23,26 +26,51 @@ function useCountdown(round: RoundView): number {
   return secondsLeft;
 }
 
-/** Large question for the projector. Options are shown without any correct-answer marker. */
-export function UIQuestionPanel({ round }: UIQuestionPanelProps) {
+/**
+ * The question on the projector. When the round ends, the same panel marks the answers: the
+ * correct option turns green, and each option fills by the share of players who chose it. A
+ * numeric question shows the correct number.
+ */
+export function UIQuestionPanel({ round, reveal = null }: UIQuestionPanelProps) {
   const secondsLeft = useCountdown(round);
   // The same effect as the player's screen, since both use the round's deadline as the seed.
   const entrance = useEntrance(round.deadlineMs);
+  const revealed = reveal !== null;
+  const answerTotal = reveal
+    ? Object.values(reveal.answerCounts).reduce((sum, count) => sum + count, 0)
+    : 0;
   return (
     <section className="ui-question-panel">
       <p className="ui-question-panel__progress">
         {round.roundNumber} / {round.totalRounds}
       </p>
       <h2 className="ui-question-panel__text">{round.text}</h2>
-      <p className="ui-question-panel__timer">{round.paused ? copy.host.paused : secondsLeft}</p>
+      {revealed ? null : (
+        <p className="ui-question-panel__timer">{round.paused ? copy.host.paused : secondsLeft}</p>
+      )}
       {round.options ? (
         <ul className="ui-question-panel__options">
-          {round.options.map((option, index) => (
-            <li key={option} {...entrance.forItem(index)}>
-              {option}
-            </li>
-          ))}
+          {round.options.map((option, index) => {
+            const count = reveal?.answerCounts[option] ?? 0;
+            return (
+              <UIAnswerOption
+                key={option}
+                label={option}
+                revealed={revealed}
+                correct={revealed && String(reveal.correctAnswer) === option}
+                share={answerTotal === 0 ? 0 : count / answerTotal}
+                entrance={entrance.forItem(index)}
+              />
+            );
+          })}
         </ul>
+      ) : revealed ? (
+        <p
+          className={`ui-question-panel__correct-number ${entrance.forItem(0).className}`}
+          style={entrance.forItem(0).style}
+        >
+          {String(reveal.correctAnswer)}
+        </p>
       ) : (
         <p
           className={`ui-question-panel__prompt ${entrance.forItem(0).className}`}

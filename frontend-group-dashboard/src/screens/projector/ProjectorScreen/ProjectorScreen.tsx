@@ -5,7 +5,7 @@ import { useHostRoom } from "../../../hooks/useHostRoom";
 import { UIBonusTakeover } from "../../../components/organisms/UIBonusTakeover/UIBonusTakeover";
 import { UIEndPanel } from "../../../components/organisms/UIEndPanel/UIEndPanel";
 import { UIQuestionPanel } from "../../../components/organisms/UIQuestionPanel/UIQuestionPanel";
-import { UIRevealPanel } from "../../../components/organisms/UIRevealPanel/UIRevealPanel";
+import { UITeamBars } from "../../../components/organisms/UITeamBars/UITeamBars";
 import { onHello, sendReady } from "../../../lib/projectorSignal";
 import "./ProjectorScreen.scss";
 
@@ -40,8 +40,10 @@ export function ProjectorScreen({ roomCode, hostToken }: ProjectorScreenProps) {
     <main className="projector-screen">
       {started ? (
         <>
-          {host.round ? <UIQuestionPanel round={host.round} /> : null}
-          {host.reveal ? <UIRevealPanel reveal={host.reveal} /> : null}
+          {host.round ? (
+            <UIQuestionPanel key={host.round.deadlineMs} round={host.round} reveal={host.reveal} />
+          ) : null}
+          {host.reveal ? <UITeamBars teams={host.reveal.teams} /> : null}
           {host.ended ? <UIEndPanel ended={host.ended} /> : null}
         </>
       ) : (
