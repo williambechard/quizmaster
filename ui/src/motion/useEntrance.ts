@@ -21,6 +21,7 @@ export interface EntranceApi {
 export function useEntrance(seed: number): EntranceApi {
   return useMemo(() => {
     const effect = pickEntranceEffect(seed);
+    console.info("[entrance] effect", effect.id, "seed", seed);
     return {
       effect,
       forItem: (index: number) => ({
