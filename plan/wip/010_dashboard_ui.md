@@ -82,3 +82,14 @@ Every effect follows `design/15_motion_and_effects.md`: the effects budget from 
 - [ ] Player app: preload the game screens and effect libraries while players wait in the lobby, so the first question is not delayed by a download.
 - [ ] Host screens on antd.
 - [ ] Projector panels on shared tokens, with `react-countup`, `motion`, and tsparticles added to the projector route only.
+
+## Progress: host screens on antd (done)
+- [x] antd and icons added to the dashboard. The theme and notice providers are copies of the editor's, because ui/ cannot depend on antd. Keep the copies in step, or move them to a shared antd package later.
+- [x] Host routes load in a HostLayout with the theme and notices. The projector route does not, so it has no antd code.
+- [x] Host screens lazy-loaded: CreateRoomScreen (about 48 kB gzip with antd), LobbyScreen. The entry chunk is about 241 kB gzip, mostly the socket client and shared code.
+- [x] Host components on antd: UIHostControls, UIRoomCodeCard, UIPlayerRow, and the create-room and lobby screens.
+- [x] Dashboard CSP allows inline styles, as in the editor.
+- [ ] Host action notices (start, next, pause, end), using the notice provider.
+- [ ] Projector panels restyled on shared tokens, with react-countup, motion, and tsparticles on the projector route only.
+- [ ] Player app: preload game screens and effects while players wait.
+- [ ] Deploy the dashboard and check the host at laptop and phone widths and the projector at 1920 wide.
