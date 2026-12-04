@@ -33,6 +33,17 @@
     font-size: $font-size-display;
     font-weight: $font-weight-bold;
     color: $color-warning;
+
+    &--hidden {
+      visibility: hidden;
+    }
+  }
+
+  &__ready {
+    margin: 0;
+    font-size: $font-size-display;
+    font-weight: $font-weight-bold;
+    color: $color-neutral-0;
   }
 
   &__prompt {

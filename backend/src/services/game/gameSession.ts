@@ -166,6 +166,7 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
       timeLimitSeconds: limitMs(question) / 1000,
       deadlineMs: phaseEndsAt,
       serverNowMs: now(),
+      answersOpenAtMs: roundStartedAt,
       paused,
     };
   }
@@ -173,7 +174,8 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
   function startRound(): void {
     phase = "question";
     answers = new Map();
-    roundStartedAt = now();
+    // The answer window opens after the lead-in, so the clients can count down to it.
+    roundStartedAt = now() + game.questions.readySeconds * 1000;
     phaseEndsAt = roundStartedAt + limitMs(currentQuestion());
     output.broadcast("round:started", roundView());
   }
@@ -417,7 +419,7 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
       if (!playerTeam.has(playerId)) {
         return { ok: false, error: "not_in_game" };
       }
-      if (paused || now() >= phaseEndsAt) {
+      if (paused || now() >= phaseEndsAt || now() < roundStartedAt) {
         return { ok: false, error: "round_closed" };
       }
       if (answers.has(playerId)) {

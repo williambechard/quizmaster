@@ -10,6 +10,7 @@ export const gameConfigSchema = z.object({
   questions: z.object({
     defaultTimeLimitSeconds: z.number().int().min(5).max(120),
     revealSeconds: z.number().int().min(2).max(60),
+    readySeconds: z.number().int().min(0).max(30),
     basePoints: nonNegativeInt.max(10000),
     speedBonusCap: nonNegativeInt.max(10000),
   }),

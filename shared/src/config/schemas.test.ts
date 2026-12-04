@@ -73,6 +73,7 @@ describe("gameConfigSchema rooms", () => {
     questions: {
       defaultTimeLimitSeconds: 20,
       revealSeconds: 8,
+      readySeconds: 3,
       basePoints: 100,
       speedBonusCap: 50,
     },

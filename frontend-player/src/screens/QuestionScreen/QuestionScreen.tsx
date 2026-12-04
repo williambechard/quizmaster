@@ -2,7 +2,7 @@ import "@quiz/ui/styles";
 import { useEffect, useState, type FormEvent } from "react";
 import type { RoundView } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
-import { useEntrance } from "@quiz/ui";
+import { useEntrance, useSecondsUntil } from "@quiz/ui";
 import "./QuestionScreen.scss";
 
 export interface QuestionScreenProps {
@@ -32,7 +32,10 @@ function useCountdown(round: RoundView): number {
 export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
   const secondsLeft = useCountdown(round);
   // Answers are closed when time is up or the host has paused the round.
-  const closed = secondsLeft === 0 || round.paused;
+  // Before the answer window opens, the question shows with a countdown and no answer controls.
+  const readySeconds = useSecondsUntil(round.answersOpenAtMs, round.serverNowMs);
+  const leadIn = readySeconds > 0;
+  const closed = secondsLeft === 0 || round.paused || leadIn;
   // Same seed as the projector, so both screens show the same entrance for this question.
   const entrance = useEntrance(round.deadlineMs);
   const [locked, setLocked] = useState(false);
@@ -59,12 +62,18 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
         {round.roundNumber} / {round.totalRounds}
       </p>
       <p className="question-screen__timer" aria-live="polite">
-        {round.paused ? copy.game.paused : `${secondsLeft} ${copy.game.secondsLeft}`}
+        {round.paused
+          ? copy.game.paused
+          : leadIn
+            ? copy.game.getReady
+            : `${secondsLeft} ${copy.game.secondsLeft}`}
       </p>
       <h1 className="question-screen__text">{round.text}</h1>
 
       {locked ? (
         <p className="question-screen__locked">{copy.game.answerLocked}</p>
+      ) : leadIn ? (
+        <p className="question-screen__ready">{readySeconds}</p>
       ) : round.kind === "numeric" ? (
         <form className="question-screen__number" onSubmit={handleNumberSubmit}>
           <label

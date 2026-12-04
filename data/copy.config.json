@@ -21,7 +21,8 @@
     "lobbyTitle": "Join with the room code",
     "waitingForPlayers": "Waiting for players",
     "waitingForStart": "The host will start the game shortly.",
-    "numericPrompt": "Type your answer on your phone."
+    "numericPrompt": "Type your answer on your phone.",
+    "getReady": "Get ready"
   },
   "editor": {
     "signInTitle": "Sign in to edit questions"
@@ -81,6 +82,7 @@
     "bonusWon": "Bonus won by your team",
     "numberLabel": "Your answer",
     "startedNote": "The game has started.",
-    "paused": "Paused by the host. Answers are locked for now."
+    "paused": "Paused by the host. Answers are locked for now.",
+    "getReady": "Get ready"
   }
 }

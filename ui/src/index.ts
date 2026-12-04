@@ -8,3 +8,4 @@ export { useEntrance } from "./motion/useEntrance";
 export type { EntranceApi, EntranceProps } from "./motion/useEntrance";
 export { entranceConfig, pickEntranceEffect } from "./motion/entrance";
 export type { EntranceEffect, EntranceConfig } from "./motion/entrance";
+export { useSecondsUntil } from "./timing/useSecondsUntil";

@@ -9,6 +9,13 @@
   margin: 0 auto;
   overflow-x: clip;
 
+  &__ready {
+    margin: 0;
+    font-size: $font-size-display;
+    font-weight: $font-weight-bold;
+    text-align: center;
+  }
+
   &__progress,
   &__timer {
     margin: 0;

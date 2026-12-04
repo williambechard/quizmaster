@@ -38,6 +38,8 @@ export interface RoundView {
   options: string[] | null;
   timeLimitSeconds: number;
   /** Server clock timestamps (ms since epoch). Clients use the offset to count down. */
+  /** When answers open (server ms). Before this, the question shows with a countdown and no answers. */
+  answersOpenAtMs: number;
   deadlineMs: number;
   serverNowMs: number;
   paused: boolean;

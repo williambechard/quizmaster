@@ -18,6 +18,7 @@ export function UIAnswerOption({ label, revealed, correct, share, entrance }: UI
     "ui-answer-option",
     entrance.className,
     revealed && correct ? "ui-answer-option--correct" : "",
+    revealed && !correct ? "ui-answer-option--incorrect" : "",
   ]
     .filter(Boolean)
     .join(" ");

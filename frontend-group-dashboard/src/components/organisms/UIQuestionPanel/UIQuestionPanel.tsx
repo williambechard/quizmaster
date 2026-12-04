@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { RevealView, RoundView } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
-import { useEntrance } from "@quiz/ui";
+import { useEntrance, useSecondsUntil } from "@quiz/ui";
 import { UIAnswerOption } from "../../molecules/UIAnswerOption/UIAnswerOption";
 import "./UIQuestionPanel.scss";
 
@@ -36,6 +36,9 @@ export function UIQuestionPanel({ round, reveal = null }: UIQuestionPanelProps) 
   // The same effect as the player's screen, since both use the round's deadline as the seed.
   const entrance = useEntrance(round.deadlineMs);
   const revealed = reveal !== null;
+  // Before the answer window opens, the question shows with a countdown and no answers.
+  const readySeconds = useSecondsUntil(round.answersOpenAtMs, round.serverNowMs);
+  const leadIn = readySeconds > 0 && !revealed;
   const answerTotal = reveal
     ? Object.values(reveal.answerCounts).reduce((sum, count) => sum + count, 0)
     : 0;
@@ -45,10 +48,16 @@ export function UIQuestionPanel({ round, reveal = null }: UIQuestionPanelProps) 
         {round.roundNumber} / {round.totalRounds}
       </p>
       <h2 className="ui-question-panel__text">{round.text}</h2>
-      {revealed ? null : (
-        <p className="ui-question-panel__timer">{round.paused ? copy.host.paused : secondsLeft}</p>
-      )}
-      {round.options ? (
+      {/* Kept in the layout on reveal (hidden, not removed), so the answers do not jump. */}
+      <p
+        className={`ui-question-panel__timer${revealed ? " ui-question-panel__timer--hidden" : ""}`}
+        aria-hidden={revealed}
+      >
+        {round.paused ? copy.host.paused : leadIn ? copy.projector.getReady : secondsLeft}
+      </p>
+      {leadIn ? (
+        <p className="ui-question-panel__ready">{readySeconds}</p>
+      ) : round.options ? (
         <ul className="ui-question-panel__options">
           {round.options.map((option, index) => {
             const count = reveal?.answerCounts[option] ?? 0;
