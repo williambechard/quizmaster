@@ -35,6 +35,16 @@
     color: $color-warning;
   }
 
+  &__prompt {
+    margin: 0;
+    padding: $space-6 $space-10;
+    border-radius: $radius-lg;
+    background: $color-brand-primary;
+    color: $color-text-on-brand;
+    font-size: $font-size-xl;
+    box-shadow: $shadow-sm;
+  }
+
   &__options {
     display: grid;
     grid-template-columns: repeat(2, 1fr);

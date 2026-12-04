@@ -20,7 +20,8 @@
   "projector": {
     "lobbyTitle": "Join with the room code",
     "waitingForPlayers": "Waiting for players",
-    "waitingForStart": "The host will start the game shortly."
+    "waitingForStart": "The host will start the game shortly.",
+    "numericPrompt": "Type your answer on your phone."
   },
   "editor": {
     "signInTitle": "Sign in to edit questions"

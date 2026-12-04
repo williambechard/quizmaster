@@ -43,7 +43,14 @@ export function UIQuestionPanel({ round }: UIQuestionPanelProps) {
             </li>
           ))}
         </ul>
-      ) : null}
+      ) : (
+        <p
+          className={`ui-question-panel__prompt ${entrance.forItem(0).className}`}
+          style={entrance.forItem(0).style}
+        >
+          {copy.projector.numericPrompt}
+        </p>
+      )}
     </section>
   );
 }
