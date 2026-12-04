@@ -24,22 +24,28 @@ const ProjectorScreen = lazy(() =>
 );
 
 /**
- * Reads the host token from the URL fragment, then removes the fragment from the address bar
- * so it does not stay in history or on a shared screen (design/17_security.md).
+ * Reads the host token for a room. The first visit carries it in the URL fragment; this removes
+ * the fragment from the address bar so it does not stay in history or on a shared screen
+ * (design/17_security.md). The token is kept in sessionStorage for this tab, so a refresh or a
+ * second read in the same render still finds it.
  */
-function takeHostTokenFromFragment(): string | null {
+function readHostToken(roomCode: string): string | null {
+  const storageKey = `quiz-host-token:${roomCode}`;
   const match = /(?:^#|&)token=([^&]+)/.exec(window.location.hash);
-  if (!match?.[1]) {
-    return null;
+  if (match?.[1]) {
+    const token = decodeURIComponent(match[1]);
+    window.sessionStorage.setItem(storageKey, token);
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    return token;
   }
-  window.history.replaceState(null, "", window.location.pathname + window.location.search);
-  return decodeURIComponent(match[1]);
+  return window.sessionStorage.getItem(storageKey);
 }
 
 function LobbyRoute() {
   const { code = "" } = useParams();
-  const [hostToken] = useState(takeHostTokenFromFragment);
-  return <LobbyScreen roomCode={code.toUpperCase()} hostToken={hostToken} />;
+  const roomCode = code.toUpperCase();
+  const [hostToken] = useState(() => readHostToken(roomCode));
+  return <LobbyScreen roomCode={roomCode} hostToken={hostToken} />;
 }
 
 function CreateRoute() {
@@ -55,8 +61,9 @@ function CreateRoute() {
 
 function ProjectorRoute() {
   const { code = "" } = useParams();
-  const [hostToken] = useState(takeHostTokenFromFragment);
-  return <ProjectorScreen roomCode={code.toUpperCase()} hostToken={hostToken} />;
+  const roomCode = code.toUpperCase();
+  const [hostToken] = useState(() => readHostToken(roomCode));
+  return <ProjectorScreen roomCode={roomCode} hostToken={hostToken} />;
 }
 
 /** The host pages share the antd theme and the notice provider. The projector does not. */
