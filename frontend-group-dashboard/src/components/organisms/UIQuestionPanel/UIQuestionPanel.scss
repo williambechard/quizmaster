@@ -34,7 +34,6 @@
     color: $color-neutral-0;
   }
 
-
   // The timer eases in as it appears, after the question has typed out.
   &__timer-reveal {
     animation: ui-timer-reveal $motion-base $ease-standard both;
@@ -126,4 +125,3 @@
     transform: scale(1);
   }
 }
-

@@ -42,7 +42,12 @@ export function RevealScreen({ reveal, result, teamId }: RevealScreenProps) {
           </div>
           <div>
             <dt>{copy.game.multiplier}</dt>
-            <dd><UIMultiplierChange previous={result.previousMultiplier} current={result.multiplier} /></dd>
+            <dd>
+              <UIMultiplierChange
+                previous={result.previousMultiplier}
+                current={result.multiplier}
+              />
+            </dd>
           </div>
           <div>
             <dt>{copy.game.yourTotal}</dt>
@@ -53,7 +58,8 @@ export function RevealScreen({ reveal, result, teamId }: RevealScreenProps) {
 
       {teamRow ? (
         <p className="reveal-screen__team">
-          <UITeamEmblem emblem={teamRow.emblem} color={teamRow.color} size="8rem" /> {teamRow.name}: +{teamRow.roundPoints} ({copy.game.teamTotal} {teamRow.total})
+          <UITeamEmblem emblem={teamRow.emblem} color={teamRow.color} size="8rem" /> {teamRow.name}:
+          +{teamRow.roundPoints} ({copy.game.teamTotal} {teamRow.total})
         </p>
       ) : null}
       <p className="reveal-screen__next">{copy.game.nextRound}</p>

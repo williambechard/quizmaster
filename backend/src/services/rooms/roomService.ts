@@ -74,8 +74,7 @@ export type RemoveResult =
     };
 
 export type ResetResult =
-  | { ok: true }
-  | { ok: false; error: "forbidden" | "not_found" | "not_started" };
+  { ok: true } | { ok: false; error: "forbidden" | "not_found" | "not_started" };
 
 export interface SweepResult {
   closed: RoomState[];

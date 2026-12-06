@@ -16,7 +16,9 @@ export function UITeamEmblem({ emblem, color, size = "2rem" }: UITeamEmblemProps
   const url = emblemUrl(emblem);
   const style = { "--emblem-size": size, "--team-color": color } as CSSProperties;
   if (!url) {
-    return <span className="ui-team-emblem ui-team-emblem--fallback" style={style} aria-hidden="true" />;
+    return (
+      <span className="ui-team-emblem ui-team-emblem--fallback" style={style} aria-hidden="true" />
+    );
   }
   return <img className="ui-team-emblem" src={url} alt="" style={style} />;
 }

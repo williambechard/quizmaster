@@ -47,7 +47,10 @@ function setup(options: { rounds?: number; timeLimitSeconds?: number; rng?: () =
     timeLimitSeconds: options.timeLimitSeconds ?? 20,
     teams,
     players,
-    game: { ...config.game, questions: { ...config.game.questions, readySeconds: 0, typeMsPerCharacter: 0 } },
+    game: {
+      ...config.game,
+      questions: { ...config.game.questions, readySeconds: 0, typeMsPerCharacter: 0 },
+    },
     bonuses: config.bonuses,
     rng: options.rng ?? (() => 0.999),
     now: () => clock,

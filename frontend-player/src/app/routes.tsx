@@ -38,7 +38,8 @@ function JoinRoute() {
 
   // Music: the lobby track while waiting for the host, the game track while a game runs, and
   // silence on the join screen and once the game is over.
-  const inGame = session.round !== null || session.reveal !== null || session.room?.phase === "started";
+  const inGame =
+    session.round !== null || session.reveal !== null || session.room?.phase === "started";
   useEffect(() => {
     if (session.view.status !== "waiting" || session.ended) {
       phoneAudio.stopMusic();
@@ -51,17 +52,19 @@ function JoinRoute() {
 
   // The result shows once the projector's green has landed on the correct answer, not when the
   // reveal arrives, so the phone and the projector reveal together.
-  const revealLandMs = session.reveal ? revealLandingMs(session.reveal.teams.length, session.revealSeed) : 0;
-  const [revealed, setRevealed] = useState(false);
+  const revealLandMs = session.reveal
+    ? revealLandingMs(session.reveal.teams.length, session.revealSeed)
+    : 0;
+  const [landedReveal, setLandedReveal] = useState<unknown>(null);
   useEffect(() => {
     if (!session.reveal) {
-      setRevealed(false);
       return undefined;
     }
-    setRevealed(false);
-    const timer = setTimeout(() => setRevealed(true), revealLandMs);
+    const reveal = session.reveal;
+    const timer = setTimeout(() => setLandedReveal(reveal), revealLandMs);
     return () => clearTimeout(timer);
   }, [session.reveal, revealLandMs]);
+  const revealed = session.reveal !== null && landedReveal === session.reveal;
 
   // The result is revealed once, when the green lands on the correct answer: confirm if the player
   // got it right, wrong otherwise (including no answer).

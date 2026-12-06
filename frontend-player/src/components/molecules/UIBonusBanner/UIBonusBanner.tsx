@@ -16,7 +16,9 @@ export interface UIBonusBannerProps {
 export function UIBonusBanner({ bonus, teamId, onDismiss }: UIBonusBannerProps) {
   // The latest onDismiss, so the timer below does not restart on every render of the parent.
   const dismissRef = useRef(onDismiss);
-  dismissRef.current = onDismiss;
+  useEffect(() => {
+    dismissRef.current = onDismiss;
+  }, [onDismiss]);
   useEffect(() => {
     const timer = setTimeout(() => dismissRef.current(), BONUS_BANNER_MS);
     return () => clearTimeout(timer);

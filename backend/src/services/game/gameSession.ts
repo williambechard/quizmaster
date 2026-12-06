@@ -142,7 +142,13 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
     return question.basePoints ?? game.questions.basePoints;
   }
 
-  function teamScores(): { teamId: number; name: string; color: string; emblem: string; total: number }[] {
+  function teamScores(): {
+    teamId: number;
+    name: string;
+    color: string;
+    emblem: string;
+    total: number;
+  }[] {
     return deps.teams.map((team) => ({
       teamId: team.id,
       name: team.name,
@@ -220,9 +226,8 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
   }
 
   function correctAnswersFor(records: readonly AnswerRecord[], teamId: number): number {
-    return records.filter(
-      (record) => record.teamId === teamId && record.answered && record.correct,
-    ).length;
+    return records.filter((record) => record.teamId === teamId && record.answered && record.correct)
+      .length;
   }
 
   function awardRandomBonuses(records: readonly AnswerRecord[], roundNumber: number): void {
@@ -317,7 +322,11 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
         points: score.points,
         streak,
         multiplier,
-        previousMultiplier: multiplierFor(preStreak, game.streaks.steps, game.streaks.maxMultiplier),
+        previousMultiplier: multiplierFor(
+          preStreak,
+          game.streaks.steps,
+          game.streaks.maxMultiplier,
+        ),
         playerTotal: playerTotals.get(player.id) ?? 0,
       });
     }

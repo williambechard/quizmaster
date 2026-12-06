@@ -9,7 +9,8 @@ describe("UITeamBar", () => {
       <UITeamBar
         teamId={1}
         name="Red Rockets"
-        color="#e03131" emblem="Bento"
+        color="#e03131"
+        emblem="Bento"
         total={300}
         previousTotal={150}
         maxTotal={600}

@@ -178,54 +178,54 @@ export function ProjectorScreen({ roomCode, hostToken }: ProjectorScreenProps) {
           <div className="projector-content">
             {" "}
             {started ? (
-          <>
-            {round ? (
-              <UIQuestionPanel
-                key={round.deadlineMs}
-                round={round}
-                reveal={reveal}
-                landed={landed}
-                flashIndex={sequence.flashIndex}
-              />
-            ) : null}
-            {host.ended ? (
-              <UIFinalBoard ended={host.ended} />
-            ) : reveal ? (
-              <UITeamBars
-                teams={reveal.teams}
-                seed={round?.deadlineMs ?? 0}
-                tallyDelayMs={sequence.landAtMs}
-                bonusTeamId={takeover && landed ? takeover.teamId : null}
-              />
-            ) : null}
-            <UIPointsFlight flights={flights} />
-          </>
-        ) : (
-          <>
-            <p className="projector-screen__waiting">{copy.projector.waitingForStart}</p>
-            {soundOn ? null : (
-              <button
-                type="button"
-                className="projector-screen__sound"
-                onClick={() => {
-                  projectorAudio.unlock();
-                  setSoundOn(true);
-                }}
-              >
-                {copy.projector.enableSound}
-              </button>
+              <>
+                {round ? (
+                  <UIQuestionPanel
+                    key={round.deadlineMs}
+                    round={round}
+                    reveal={reveal}
+                    landed={landed}
+                    flashIndex={sequence.flashIndex}
+                  />
+                ) : null}
+                {host.ended ? (
+                  <UIFinalBoard ended={host.ended} />
+                ) : reveal ? (
+                  <UITeamBars
+                    teams={reveal.teams}
+                    seed={round?.deadlineMs ?? 0}
+                    tallyDelayMs={sequence.landAtMs}
+                    bonusTeamId={takeover && landed ? takeover.teamId : null}
+                  />
+                ) : null}
+                <UIPointsFlight flights={flights} />
+              </>
+            ) : (
+              <>
+                <p className="projector-screen__waiting">{copy.projector.waitingForStart}</p>
+                {soundOn ? null : (
+                  <button
+                    type="button"
+                    className="projector-screen__sound"
+                    onClick={() => {
+                      projectorAudio.unlock();
+                      setSoundOn(true);
+                    }}
+                  >
+                    {copy.projector.enableSound}
+                  </button>
+                )}
+              </>
             )}
-          </>
-        )}
           </div>
-        {takeover && landed && reveal ? (
-          <UIBonusBanner bonus={takeover} delayMs={TALLY_MS} onDone={dismissBonus} />
-        ) : null}
-        {host.error ? (
-          <p className="projector-screen__error" role="alert">
-            {host.error}
-          </p>
-        ) : null}
+          {takeover && landed && reveal ? (
+            <UIBonusBanner bonus={takeover} delayMs={TALLY_MS} onDone={dismissBonus} />
+          ) : null}
+          {host.error ? (
+            <p className="projector-screen__error" role="alert">
+              {host.error}
+            </p>
+          ) : null}
         </div>
         {celebration ? (
           <UICelebration key={celebration.key} x={celebration.x} y={celebration.y} />

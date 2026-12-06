@@ -11,6 +11,12 @@ const PIECE_COUNT = 90;
 /** How long each piece lives, in ms. */
 const LIFE_MS = 1400;
 
+/** A value from 0 to 1 for a seed. The same seed always gives the same value, so the burst is pure. */
+function scatter(seed: number): number {
+  const value = Math.sin(seed * 12.9898) * 43758.5453;
+  return value - Math.floor(value);
+}
+
 export interface UICelebrationProps {
   /** Where the burst starts, as a percentage of the screen width and height. */
   x: number;
@@ -23,26 +29,26 @@ export interface UICelebrationProps {
  * and ignores the pointer, so it never blocks the content.
  */
 export function UICelebration({ x, y }: UICelebrationProps) {
-  const pieces = useMemo(
-    () =>
-      Array.from({ length: PIECE_COUNT }, (_, index) => {
-        const angle = Math.random() * Math.PI * 2;
-        const distance = 180 + Math.random() * 320;
-        const style = {
-          left: `${x}%`,
-          top: `${y}%`,
-          "--dx": `${Math.cos(angle) * distance}px`,
-          "--dy": `${Math.sin(angle) * distance}px`,
-          "--spin": `${(Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 720)}deg`,
-          "--size": `${6 + Math.random() * 6}px`,
-          "--color": COLORS[index % COLORS.length],
-          "--delay": `${Math.round(Math.random() * 120)}ms`,
-          "--life": `${LIFE_MS}ms`,
-        } as CSSProperties;
-        return { key: index, style };
-      }),
-    [x, y],
-  );
+  const pieces = useMemo(() => {
+    const seed = Math.round(x * 100) * 7 + Math.round(y * 100) * 13;
+    return Array.from({ length: PIECE_COUNT }, (_, index) => {
+      const at = (k: number) => scatter(seed + index * 11 + k);
+      const angle = at(1) * Math.PI * 2;
+      const distance = 180 + at(2) * 320;
+      const style = {
+        left: `${x}%`,
+        top: `${y}%`,
+        "--dx": `${Math.cos(angle) * distance}px`,
+        "--dy": `${Math.sin(angle) * distance}px`,
+        "--spin": `${(at(3) < 0.5 ? -1 : 1) * (360 + at(4) * 720)}deg`,
+        "--size": `${6 + at(5) * 6}px`,
+        "--color": COLORS[index % COLORS.length],
+        "--delay": `${Math.round(at(6) * 120)}ms`,
+        "--life": `${LIFE_MS}ms`,
+      } as CSSProperties;
+      return { key: index, style };
+    });
+  }, [x, y]);
 
   return (
     <div className="ui-celebration" aria-hidden="true">

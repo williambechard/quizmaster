@@ -9,8 +9,22 @@ describe("UITeamBars", () => {
       <UITeamBars
         seed={1}
         teams={[
-          { teamId: 1, name: "Red Rockets", color: "team-1", emblem: "emblem-1", roundPoints: 50, total: 100 },
-          { teamId: 2, name: "Blue Bolts", color: "team-2", emblem: "emblem-2", roundPoints: 10, total: 300 },
+          {
+            teamId: 1,
+            name: "Red Rockets",
+            color: "team-1",
+            emblem: "emblem-1",
+            roundPoints: 50,
+            total: 100,
+          },
+          {
+            teamId: 2,
+            name: "Blue Bolts",
+            color: "team-2",
+            emblem: "emblem-2",
+            roundPoints: 10,
+            total: 300,
+          },
         ]}
       />,
     );

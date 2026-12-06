@@ -16,7 +16,11 @@
   padding: 0;
   border: 2px solid $color-brand-primary;
   border-radius: $radius-pill;
-  background: linear-gradient(to top, $color-brand-primary var(--fill-stop), transparent var(--fill-stop));
+  background: linear-gradient(
+    to top,
+    $color-brand-primary var(--fill-stop),
+    transparent var(--fill-stop)
+  );
   color: $color-neutral-0;
   box-shadow: $shadow-md;
   cursor: pointer;

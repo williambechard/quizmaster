@@ -154,5 +154,17 @@ export function usePlayerSession(): PlayerSession {
     return response.ok ? null : response.error;
   }
 
-  return { view, room, round, reveal, revealSeed, result, bonus, ended, join, answer, leave: resetToJoin };
+  return {
+    view,
+    room,
+    round,
+    reveal,
+    revealSeed,
+    result,
+    bonus,
+    ended,
+    join,
+    answer,
+    leave: resetToJoin,
+  };
 }

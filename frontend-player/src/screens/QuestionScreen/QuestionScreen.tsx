@@ -1,5 +1,5 @@
 import "@quiz/ui/styles";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { CSSProperties } from "react";
 import type { RoundView } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
@@ -44,17 +44,20 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
   const [chosen, setChosen] = useState<string | number | null>(null);
   // How long after the answers opened the answer was locked in, in ms (shown in the speed circle).
   const [answerMs, setAnswerMs] = useState<number | null>(null);
-  // The phone's clock minus the server's, taken when this round arrives, so the time matches the server.
-  const clockOffset = useMemo(
-    () => round.serverNowMs - Date.now(),
-    [round.serverNowMs, round.deadlineMs],
-  );
+  // When this round arrived on this phone, so the server's time can be followed forward from it.
+  const arrivedAt = useRef(0);
+  useEffect(() => {
+    arrivedAt.current = performance.now();
+  }, [round.serverNowMs, round.deadlineMs]);
   const [numberText, setNumberText] = useState("");
   const closed = secondsLeft === 0 || round.paused || leadIn || answersOpenIn > 0 || locked;
 
-  async function submit(value: string | number) {
-    // Taken at the moment of the tap, before the server replies.
-    const tappedMs = Math.max(0, Date.now() + clockOffset - round.answersOpenAtMs);
+  async function submit(value: string | number, tappedAt: number) {
+    // The tap time (from the tap event), on the server's clock, before the server replies.
+    const tappedMs = Math.max(
+      0,
+      round.serverNowMs + (tappedAt - arrivedAt.current) - round.answersOpenAtMs,
+    );
     const error = await onAnswer(value);
     if (error === null) {
       phoneAudio.playSfx("lockIn");
@@ -105,7 +108,7 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
     }
     const parsed = Number(numberText);
     if (numberText.trim() !== "" && Number.isFinite(parsed)) {
-      void submit(parsed);
+      void submit(parsed, event.timeStamp);
     }
   }
 
@@ -130,7 +133,9 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
         aria-hidden={locked}
       >
         <TimerDisk secondsLeft={secondsLeft} fraction={fraction} paused={round.paused} />
-        {round.paused ? <span className="question-screen__timer-label">{copy.game.paused}</span> : null}
+        {round.paused ? (
+          <span className="question-screen__timer-label">{copy.game.paused}</span>
+        ) : null}
       </div>
       <h1 className="question-screen__text">{round.text}</h1>
 
@@ -181,7 +186,7 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
                   className={`question-screen__option${isChosen ? " question-screen__option--chosen" : ""}`}
                   type="button"
                   disabled={closed}
-                  onClick={() => void submit(option)}
+                  onClick={(event) => void submit(option, event.timeStamp)}
                 >
                   {option}
                 </button>

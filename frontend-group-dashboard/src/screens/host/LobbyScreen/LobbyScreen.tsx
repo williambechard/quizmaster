@@ -29,7 +29,7 @@ export function LobbyScreen({ roomCode, hostToken, onNewRoom }: LobbyScreenProps
   const [projectorOpened, setProjectorOpened] = useState(false);
   const [projectorReady, setProjectorReady] = useState(false);
   // Start was pressed before the projector was ready, so the game starts once it is.
-  const [pendingStart, setPendingStart] = useState(false);
+  const startWhenReady = useRef(false);
   const projectorWindow = useRef<Window | null>(null);
   // A projector on another device cannot signal this window, so the host may start without it.
   const [startAnyway, setStartAnyway] = useState(false);
@@ -97,16 +97,18 @@ export function LobbyScreen({ roomCode, hostToken, onNewRoom }: LobbyScreenProps
     if (!projectorOpened) {
       openProjector();
     }
-    setPendingStart(true);
+    startWhenReady.current = true;
   }
 
   // Start the game as soon as the projector reports ready, if Start was pressed while it loaded.
+  // Only the projector becoming ready matters here. startGame reads the latest values when it runs.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (pendingStart && projectorReady) {
-      setPendingStart(false);
+    if (projectorReady && startWhenReady.current) {
+      startWhenReady.current = false;
       void startGame();
     }
-  });
+  }, [projectorReady]);
 
   async function handleControl(action: "next" | "pause" | "resume" | "end") {
     const error = await host.control(action);

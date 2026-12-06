@@ -142,8 +142,16 @@ export function UIQuestionPanel({
         className={`ui-question-panel__timer${timerShowing ? "" : " ui-question-panel__timer--hidden"}`}
         aria-hidden={!timerShowing}
       >
-        <div key={timerShowing ? "shown" : "hidden"} className={timerShowing ? "ui-question-panel__timer-reveal" : undefined}>
-          <TimerDisk secondsLeft={secondsLeft} fraction={fraction} paused={round.paused} size="lg" />
+        <div
+          key={timerShowing ? "shown" : "hidden"}
+          className={timerShowing ? "ui-question-panel__timer-reveal" : undefined}
+        >
+          <TimerDisk
+            secondsLeft={secondsLeft}
+            fraction={fraction}
+            paused={round.paused}
+            size="lg"
+          />
         </div>
       </div>
       {!typedDone ? null : round.options ? (
