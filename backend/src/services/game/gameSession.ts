@@ -90,6 +90,11 @@ export interface GameSession {
   resume(): void;
   end(): void;
   isEnded(): boolean;
+  /** Current team and player totals, for logging when a game starts. */
+  totals(): {
+    teams: { name: string; total: number }[];
+    players: { name: string; points: number }[];
+  };
 }
 
 interface Answer {
@@ -119,6 +124,8 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
   let answers = new Map<string, Answer>();
   const history: RoundRecord[] = [];
   const teamTotals = new Map<number, number>(deps.teams.map((team) => [team.id, 0]));
+  // Team bonus points awarded during the current reveal, so the reveal can show them separately.
+  let bonusThisReveal = new Map<number, number>();
   const playerTotals = new Map<string, number>(deps.players.map((player) => [player.id, 0]));
   const streaks = new Map<string, number>();
   const correctCounts = new Map<string, number>();
@@ -207,6 +214,7 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
         ? definition.pointsPerCorrect * correctCount
         : (definition.points ?? 0);
     teamTotals.set(teamId, (teamTotals.get(teamId) ?? 0) + amount);
+    bonusThisReveal.set(teamId, (bonusThisReveal.get(teamId) ?? 0) + amount);
     bonusLog.push({
       roundNumber,
       bonusKey: key,
@@ -251,8 +259,15 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
 
   function awardCheckpointBonuses(roundNumber: number): void {
     const window = history.filter((record) => record.roundNumber > lastCheckpointRound);
+    // Only teams that answered in this window can win the comeback. A team that did not answer
+    // cannot earn a bonus.
+    const answeredTeams = new Set(
+      window.filter((record) => record.answered).map((record) => record.teamId),
+    );
     const comeback = comebackWinners(
-      [...teamTotals.entries()].map(([teamId, total]) => ({ teamId, total })),
+      [...teamTotals.entries()]
+        .filter(([teamId]) => answeredTeams.has(teamId))
+        .map(([teamId, total]) => ({ teamId, total })),
     );
     const winners: Record<string, number[]> = {
       "fastest-fingers": fastestFingersWinners(window),
@@ -276,6 +291,7 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
     const roundNumber = roundIndex + 1;
     const limit = limitMs(question);
     const roundPoints = new Map<number, number>();
+    bonusThisReveal = new Map<number, number>();
     const records: RoundRecord[] = [];
     const results: PlayerResult[] = [];
 
@@ -351,7 +367,10 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
         name: team.name,
         color: team.color,
         emblem: team.emblem,
-        roundPoints: roundPoints.get(team.id) ?? 0,
+        // roundPoints is everything the team earned this round: answers plus bonuses.
+        roundPoints: (roundPoints.get(team.id) ?? 0) + (bonusThisReveal.get(team.id) ?? 0),
+        answerPoints: roundPoints.get(team.id) ?? 0,
+        bonusPoints: bonusThisReveal.get(team.id) ?? 0,
         total: teamTotals.get(team.id) ?? 0,
       })),
       checkpoint,
@@ -533,6 +552,16 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
 
     isEnded() {
       return phase === "ended";
+    },
+
+    totals() {
+      return {
+        teams: teamScores().map((team) => ({ name: team.name, total: team.total })),
+        players: deps.players.map((player) => ({
+          name: player.displayName,
+          points: playerTotals.get(player.id) ?? 0,
+        })),
+      };
     },
   };
 }

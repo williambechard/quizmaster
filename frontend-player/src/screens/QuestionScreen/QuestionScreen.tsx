@@ -149,13 +149,21 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
             style={entrance.forItem(0).style}
           >
             {copy.game.numberLabel}
-            <input
-              className="question-screen__input"
-              inputMode="decimal"
-              value={numberText}
-              disabled={closed}
-              onChange={(event) => setNumberText(event.target.value)}
-            />
+            <span className="question-screen__field">
+              <input
+                className="question-screen__input"
+                inputMode="decimal"
+                value={numberText}
+                disabled={closed}
+                onChange={(event) => setNumberText(event.target.value)}
+              />
+              {locked ? (
+                <span className="question-screen__lock">
+                  <LockIcon />
+                </span>
+              ) : null}
+              {locked && answerMs !== null ? <UIAnswerTime ms={answerMs} /> : null}
+            </span>
           </label>
           <button
             className={`question-screen__submit ${entrance.forItem(1).className}`}
@@ -165,12 +173,6 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
           >
             {copy.game.submit}
           </button>
-          {locked ? (
-            <span className="question-screen__lock">
-              <LockIcon />
-            </span>
-          ) : null}
-          {locked && answerMs !== null ? <UIAnswerTime ms={answerMs} /> : null}
         </form>
       ) : (
         <ul className="question-screen__options">

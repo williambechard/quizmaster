@@ -77,7 +77,12 @@ beforeAll(async () => {
     ...config,
     game: {
       ...config.game,
-      questions: { ...config.game.questions, readySeconds: 0, typeMsPerCharacter: 0 },
+      questions: {
+        ...config.game.questions,
+        readySeconds: 0,
+        teamRevealSeconds: 0,
+        typeMsPerCharacter: 0,
+      },
     },
   });
   await new Promise<void>((resolve) => quiz.httpServer.listen(0, "127.0.0.1", resolve));

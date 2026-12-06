@@ -10,7 +10,9 @@
     "errors": {
       "join_refused": "We could not join that room. Check the code and try again.",
       "room_full": "This game is full.",
-      "name_rejected": "Choose a name of 1 to 20 letters or numbers.",
+      "name_rejected": "Names must be 1 to 20 characters long.",
+      "name_not_allowed": "That name is not allowed. Please choose another.",
+      "seat_removed": "The host removed you from the room. Enter the room code to join again.",
       "rate_limited": "Too many attempts. Wait a few minutes and try again.",
       "invalid_payload": "Something went wrong. Please try again."
     },
@@ -26,6 +28,7 @@
     "lobbyTitle": "Join with the room code",
     "waitingForPlayers": "Waiting for players",
     "waitingForStart": "The host will start the game shortly.",
+    "teamsSet": "Teams are set. Get ready!",
     "enableSound": "Click here for music",
     "sound": {
       "all": "Sound: all on",
@@ -95,10 +98,13 @@
     "streak": "Streak",
     "multiplier": "Multiplier",
     "teamTotal": "Team total",
+    "teamAnswers": "Answers",
+    "teamBonus": "Bonus",
     "nextRound": "Next question coming up...",
     "endTitle": "Game over",
     "backToJoin": "Back to room code",
     "lockedIn": "Locked in",
+    "teamReveal": "You are on",
     "multiplierReset": "reset",
     "placing": "Your team finished",
     "yourTotal": "Your points",

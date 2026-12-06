@@ -25,15 +25,15 @@ const room: RoomState = {
 };
 
 describe("WaitingScreen", () => {
-  it("shows the player's team and the lobby count", () => {
-    render(<WaitingScreen room={room} teamId={2} />);
-    expect(screen.getByText("Blue Bolts")).toBeInTheDocument();
+  it("shows the lobby count without revealing the team", () => {
+    render(<WaitingScreen room={room} />);
+    expect(screen.queryByText("Blue Bolts")).not.toBeInTheDocument();
     expect(screen.getByText("1 / 200")).toBeInTheDocument();
     expect(screen.getByText(copy.player.waitingBody)).toBeInTheDocument();
   });
 
   it("says the game has started once the host starts it", () => {
-    render(<WaitingScreen room={{ ...room, phase: "started" }} teamId={1} />);
+    render(<WaitingScreen room={{ ...room, phase: "started" }} />);
     expect(screen.getByText("The game has started.")).toBeInTheDocument();
   });
 });

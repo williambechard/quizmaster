@@ -179,6 +179,9 @@ export function ProjectorScreen({ roomCode, hostToken }: ProjectorScreenProps) {
             {" "}
             {started ? (
               <>
+                {!round && !reveal && !host.ended ? (
+                  <p className="projector-screen__waiting">{copy.projector.teamsSet}</p>
+                ) : null}
                 {round ? (
                   <UIQuestionPanel
                     key={round.deadlineMs}

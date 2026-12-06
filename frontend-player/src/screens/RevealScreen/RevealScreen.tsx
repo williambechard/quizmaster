@@ -57,10 +57,18 @@ export function RevealScreen({ reveal, result, teamId }: RevealScreenProps) {
       ) : null}
 
       {teamRow ? (
-        <p className="reveal-screen__team">
-          <UITeamEmblem emblem={teamRow.emblem} color={teamRow.color} size="8rem" /> {teamRow.name}:
-          +{teamRow.roundPoints} ({copy.game.teamTotal} {teamRow.total})
-        </p>
+        <div className="reveal-screen__team">
+          <UITeamEmblem emblem={teamRow.emblem} color={teamRow.color} size="4rem" />
+          <p className="reveal-screen__team-text">
+            {teamRow.name}: +{teamRow.roundPoints} ({copy.game.teamTotal} {teamRow.total})
+            {teamRow.bonusPoints > 0 ? (
+              <span className="reveal-screen__team-detail">
+                {copy.game.teamAnswers} +{teamRow.answerPoints} · {copy.game.teamBonus} +
+                {teamRow.bonusPoints}
+              </span>
+            ) : null}
+          </p>
+        </div>
       ) : null}
       <p className="reveal-screen__next">{copy.game.nextRound}</p>
     </main>

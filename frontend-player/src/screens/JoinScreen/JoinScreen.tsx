@@ -4,10 +4,12 @@ import "./JoinScreen.scss";
 
 export interface JoinScreenProps {
   initialCode: string;
+  /** Error code shown above the form, such as "seat_removed". */
+  notice?: string | null;
   onJoin: (roomCode: string, displayName: string) => Promise<string | null>;
 }
 
-export function JoinScreen({ initialCode, onJoin }: JoinScreenProps) {
+export function JoinScreen({ initialCode, notice = null, onJoin }: JoinScreenProps) {
   const [roomCode, setRoomCode] = useState(initialCode.toUpperCase());
   const [displayName, setDisplayName] = useState("");
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -55,6 +57,11 @@ export function JoinScreen({ initialCode, onJoin }: JoinScreenProps) {
         <button className="join-screen__submit" type="submit" disabled={submitting}>
           {copy.player.joinTitle}
         </button>
+        {notice ? (
+          <p className="join-screen__error" role="status">
+            {(copy.player.errors as Record<string, string>)[notice]}
+          </p>
+        ) : null}
         {errorText ? (
           <p className="join-screen__error" role="alert">
             {errorText}

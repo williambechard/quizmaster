@@ -1,5 +1,51 @@
 @use "tokens" as *;
 
+// The banner zooms in out of a blur and settles with a small overshoot, like a stamp landing.
+@keyframes ui-bonus-banner-land {
+  0% {
+    opacity: 0;
+    transform: scale(1.8);
+    filter: blur(10px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.96);
+    filter: blur(0);
+  }
+  85% {
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+// The points number pops once the banner has landed.
+@keyframes ui-bonus-banner-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+// A light sweep across the title, so the bonus reads as a reward.
+@keyframes ui-bonus-banner-glow {
+  0%,
+  100% {
+    text-shadow: 0 0 0 transparent;
+  }
+  50% {
+    text-shadow: 0 0 $space-3 rgb(255 255 255 / 0.9);
+  }
+}
+
 .ui-bonus-banner {
   position: fixed;
   inset: auto $space-4 $space-8;
@@ -13,16 +59,24 @@
   color: $color-text-on-brand;
   box-shadow: $shadow-md;
   text-align: center;
+  animation: ui-bonus-banner-land 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
   &__title {
     font-size: $font-size-lg;
     font-weight: $font-weight-bold;
     margin: 0;
+    animation: ui-bonus-banner-glow 1.6s ease-in-out 700ms 2;
   }
 
   &__detail {
     margin: 0;
     font-size: $font-size-sm;
+
+    span {
+      display: inline-block;
+      font-weight: $font-weight-bold;
+      animation: ui-bonus-banner-pop 500ms ease-out 450ms both;
+    }
   }
 
   &__close {
@@ -32,5 +86,13 @@
     background: $color-neutral-700;
     color: $color-neutral-0;
     font-weight: $font-weight-medium;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &__title,
+    &__detail span {
+      animation: none;
+    }
   }
 }

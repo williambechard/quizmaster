@@ -66,6 +66,7 @@ export const ACK_ERRORS = [
   "join_refused",
   "room_full",
   "name_rejected",
+  "name_not_allowed",
   "rate_limited",
   "resume_refused",
   "forbidden",

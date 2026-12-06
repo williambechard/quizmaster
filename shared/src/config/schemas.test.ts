@@ -74,6 +74,7 @@ describe("gameConfigSchema rooms", () => {
       defaultTimeLimitSeconds: 20,
       revealSeconds: 8,
       readySeconds: 3,
+      teamRevealSeconds: 3,
       typeMsPerCharacter: 35,
       basePoints: 100,
       speedBonusCap: 50,

@@ -85,6 +85,13 @@
     color: $color-neutral-400;
   }
 
+  // Wraps the number input, so the padlock and veil cover just the input.
+  &__field {
+    position: relative;
+    display: flex;
+    margin-top: $space-2;
+  }
+
   &__input {
     min-height: 3.5rem;
     padding: $space-3;

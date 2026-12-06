@@ -53,7 +53,12 @@ export interface TeamRoundScore {
   name: string;
   color: string;
   emblem: string;
+  /** Everything the team earned this round: answerPoints plus bonusPoints. */
   roundPoints: number;
+  /** Points from the team's answers this round. */
+  answerPoints: number;
+  /** Team bonus points this round, such as Fastest Fingers. */
+  bonusPoints: number;
   total: number;
 }
 
@@ -98,6 +103,14 @@ export interface PlayerResult {
   /** The multiplier before this answer, so the phone can animate the change. */
   previousMultiplier: number;
   playerTotal: number;
+}
+
+/** The team a player was given when the host started the game. */
+export interface TeamAssignment {
+  teamId: number;
+  name: string;
+  color: string;
+  emblem: string;
 }
 
 export interface PlayerStanding {

@@ -9,6 +9,7 @@ import {
   type RevealView,
   type RoomState,
   type RoundView,
+  type TeamAssignment,
 } from "@quiz/shared";
 import {
   clearStoredSession,
@@ -32,9 +33,13 @@ export interface PlayerSession {
   reveal: RevealView | null;
   /** The round's deadline, used as the seed for the reveal timing (the same seed the projector uses). */
   revealSeed: number;
+  /** This player's team, once the host has started the game. Null before that. */
+  assignment: TeamAssignment | null;
   result: PlayerResult | null;
   bonus: BonusAnnouncement | null;
   ended: GameEnded | null;
+  /** Error code explaining why the join screen is showing unprompted, e.g. "seat_removed". */
+  notice: string | null;
   /** Returns an error code, or null when the join worked. */
   join(roomCode: string, displayName: string): Promise<string | null>;
   /** Returns an error code, or null when the answer was accepted. */
@@ -54,6 +59,9 @@ export function usePlayerSession(): PlayerSession {
   const [result, setResult] = useState<PlayerResult | null>(null);
   const [bonus, setBonus] = useState<BonusAnnouncement | null>(null);
   const [ended, setEnded] = useState<GameEnded | null>(null);
+  const [assignment, setAssignment] = useState<TeamAssignment | null>(null);
+  // Why the phone is back on the join screen without the player choosing to leave, e.g. a removal.
+  const [notice, setNotice] = useState<string | null>(null);
   const [roomCode, setRoomCode] = useState<string | null>(null);
 
   // Clears this player's room and every screen state, and shows the code entry screen.
@@ -62,6 +70,7 @@ export function usePlayerSession(): PlayerSession {
     setRoomCode(null);
     setView({ status: "join" });
     setRoom(null);
+    setAssignment(null);
     setRound(null);
     setReveal(null);
     setResult(null);
@@ -87,6 +96,12 @@ export function usePlayerSession(): PlayerSession {
       });
     }
     const unsubscribers = [
+      onServerEvent<TeamAssignment>(SERVER_EVENTS.teamAssigned, (payload) => {
+        setAssignment(payload);
+        setView((current) =>
+          current.status === "waiting" ? { ...current, teamId: payload.teamId } : current,
+        );
+      }),
       onRoomState((state) => {
         setRoom((current) => (current && current.version > state.version ? current : state));
         if (state.phase === "lobby") {
@@ -120,6 +135,13 @@ export function usePlayerSession(): PlayerSession {
         }
         setEnded(payload);
       }),
+      onServerEvent<{ error: string }>(SERVER_EVENTS.error, (payload) => {
+        if (payload.error === "seat_removed") {
+          // The host removed this player from the room. Forget the room and say why.
+          resetToJoin();
+          setNotice("seat_removed");
+        }
+      }),
     ];
     return () => {
       for (const unsubscribe of unsubscribers) {
@@ -131,6 +153,7 @@ export function usePlayerSession(): PlayerSession {
   async function join(code: string, displayName: string): Promise<string | null> {
     // A tap on Join is the gesture that lets the phone play sound.
     phoneAudio.unlock();
+    setNotice(null);
     const response = await joinRoom(code, displayName);
     if (!response.ok) {
       return response.error;
@@ -160,9 +183,11 @@ export function usePlayerSession(): PlayerSession {
     round,
     reveal,
     revealSeed,
+    assignment,
     result,
     bonus,
     ended,
+    notice,
     join,
     answer,
     leave: resetToJoin,

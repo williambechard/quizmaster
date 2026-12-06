@@ -58,8 +58,24 @@
     }
   }
 
+  // The team emblem sits beside its points line, so the text wraps beside the picture, not under it.
   &__team {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: $space-3;
+    margin: 0;
+  }
+
+  &__team-text {
     margin: 0;
     font-size: $font-size-md;
+    text-align: left;
+  }
+
+  &__team-detail {
+    display: block;
+    font-size: $font-size-sm;
+    color: $color-neutral-400;
   }
 }

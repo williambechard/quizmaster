@@ -16,6 +16,8 @@ const reveal: RevealView = {
       color: "team-1",
       emblem: "emblem-1",
       roundPoints: 150,
+      answerPoints: 150,
+      bonusPoints: 0,
       total: 300,
     },
   ],

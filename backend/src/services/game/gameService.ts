@@ -31,13 +31,15 @@ export interface GameService {
     value: AnswerValue,
   ): SubmitResult | { ok: false; error: "not_running" };
   control(roomCode: string, action: HostAction): boolean;
-  /** True while a game is running (not yet ended) in the room. */
+  /** True while a game is starting or running (not yet ended) in the room. */
   isRunning(roomCode: string): boolean;
   tick(): void;
 }
 
 export function createGameService(deps: GameServiceDeps): GameService {
   const sessions = new Map<string, GameSession>();
+  // Games that have been started but whose first question waits for the team reveal to finish.
+  const starting = new Map<string, { session: GameSession; startAt: number }>();
 
   return {
     begin(roomCode) {
@@ -61,8 +63,11 @@ export function createGameService(deps: GameServiceDeps): GameService {
         results: deps.results,
         connectedPlayerIds: () => deps.roomService.connectedPlayerIds(roomCode),
       });
-      sessions.set(roomCode, session);
-      session.start();
+      // The phones show their team for a few seconds first, then the first question starts.
+      starting.set(roomCode, {
+        session,
+        startAt: deps.now() + deps.config.game.questions.teamRevealSeconds * 1000,
+      });
       return true;
     },
 
@@ -100,11 +105,25 @@ export function createGameService(deps: GameServiceDeps): GameService {
     },
 
     isRunning(roomCode) {
+      if (starting.has(roomCode)) {
+        return true;
+      }
       const session = sessions.get(roomCode);
       return session !== undefined && !session.isEnded();
     },
 
     tick() {
+      for (const [roomCode, entry] of starting) {
+        if (deps.now() >= entry.startAt) {
+          starting.delete(roomCode);
+          sessions.set(roomCode, entry.session);
+          entry.session.start();
+          console.info(
+            `[game] started in room ${roomCode}`,
+            JSON.stringify(entry.session.totals()),
+          );
+        }
+      }
       for (const [roomCode, session] of sessions) {
         session.tick();
         if (session.isEnded()) {

@@ -3,6 +3,8 @@ import { Route, Routes, useParams } from "react-router";
 import type { BonusAnnouncement } from "@quiz/shared";
 import { JoinScreen } from "../screens/JoinScreen/JoinScreen";
 import { WaitingScreen } from "../screens/WaitingScreen/WaitingScreen";
+import { TeamRevealScreen } from "../screens/TeamRevealScreen/TeamRevealScreen";
+import gameConfig from "@quiz/data/game.config.json";
 import { UIBonusBanner } from "../components/molecules/UIBonusBanner/UIBonusBanner";
 import { usePlayerSession } from "../hooks/usePlayerSession";
 import { phoneAudio } from "../lib/audio";
@@ -77,9 +79,24 @@ function JoinRoute() {
     phoneAudio.playSfx(session.result?.correct ? "correct" : "wrong");
   }, [revealed, session.reveal, session.result]);
 
+  // When the host starts the game, the player's team is shown for a few seconds before the countdown.
+  const [teamRevealDone, setTeamRevealDone] = useState<unknown>(null);
+  useEffect(() => {
+    const assignment = session.assignment;
+    if (!assignment) {
+      return undefined;
+    }
+    const timer = setTimeout(
+      () => setTeamRevealDone(assignment),
+      gameConfig.questions.teamRevealSeconds * 1000,
+    );
+    return () => clearTimeout(timer);
+  }, [session.assignment]);
+  const showTeamReveal = session.assignment !== null && teamRevealDone !== session.assignment;
+
   let screen;
   if (session.view.status !== "waiting") {
-    screen = <JoinScreen initialCode={code} onJoin={session.join} />;
+    screen = <JoinScreen initialCode={code} notice={session.notice} onJoin={session.join} />;
   } else if (session.ended) {
     screen = (
       <EndScreen
@@ -89,12 +106,14 @@ function JoinRoute() {
         onLeave={session.leave}
       />
     );
+  } else if (showTeamReveal && session.assignment) {
+    screen = <TeamRevealScreen assignment={session.assignment} />;
   } else if (session.reveal && revealed) {
     screen = <RevealScreen reveal={session.reveal} result={session.result} teamId={teamId ?? 0} />;
   } else if (session.round) {
     screen = <QuestionScreen round={session.round} onAnswer={session.answer} />;
   } else {
-    screen = <WaitingScreen room={session.room} teamId={teamId ?? 0} />;
+    screen = <WaitingScreen room={session.room} />;
   }
 
   return (

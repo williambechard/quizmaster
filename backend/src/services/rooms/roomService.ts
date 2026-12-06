@@ -7,6 +7,7 @@ import { staticQuestionSets, type QuestionSetSource } from "../../data/questionS
 import type { GameRow } from "../../data/persistence";
 import { assignTeam, dealTeams, teamCountForPlayers } from "../../engine/teams/teamAssignment";
 import { generateRoomCode } from "../../security/roomCode";
+import { containsProfanity } from "../../security/profanity";
 import { createRateLimiter } from "../../security/rateLimiter";
 import { generateToken, hashToken, tokenMatchesHash } from "../../security/tokens";
 import type { JoinLog } from "../joinLog/joinLog";
@@ -53,7 +54,10 @@ export type CreateRoomResult =
 
 export type JoinResult =
   | { ok: true; roomCode: string; playerId: string; playerToken: string; teamId: number }
-  | { ok: false; error: "join_refused" | "room_full" | "name_rejected" | "rate_limited" };
+  | {
+      ok: false;
+      error: "join_refused" | "room_full" | "name_rejected" | "name_not_allowed" | "rate_limited";
+    };
 
 export type ResumeResult =
   | { ok: true; roomCode: string; playerId: string; teamId: number }
@@ -132,21 +136,29 @@ export interface GameSetup {
   players: { id: string; teamId: number; displayName: string; joinedAt: string }[];
 }
 
-/** Trims, drops control characters, collapses spaces, and enforces 1 to 20 characters. */
+/** Trims, drops control and invisible format characters, collapses spaces, and enforces 1 to 20 characters. */
 export function sanitizeDisplayName(raw: string): string | null {
-  const printable = Array.from(raw)
-    .filter((character) => {
-      const code = character.codePointAt(0) ?? 0;
-      return code >= 32 && code !== 127;
-    })
-    .join("");
+  // \p{Cc} is control characters; \p{Cf} is invisible format characters such as zero-width spaces
+  // and right-to-left overrides, which can hide a name or spoof its direction.
+  const printable = raw.replace(/[\p{Cc}\p{Cf}]/gu, "");
   const name = printable.trim().replace(/\s+/g, " ");
   return name.length >= 1 && name.length <= 20 ? name : null;
 }
 
 export function containsBlockedTerm(name: string, blocklist: readonly string[]): boolean {
-  const lowered = name.toLowerCase();
-  return blocklist.some((term) => term.length > 0 && lowered.includes(term.toLowerCase()));
+  // Whole words only, so "butt" blocks "Butt" but not "Buttercup". Punctuation counts as a space.
+  const words = ` ${normaliseWords(name)} `;
+  return blocklist.some((term) => {
+    const normalised = normaliseWords(term);
+    return normalised.length > 0 && words.includes(` ${normalised} `);
+  });
+}
+
+function normaliseWords(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
 }
 
 export function createRoomService(deps: RoomServiceDeps): RoomService {
@@ -314,9 +326,13 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
       }
 
       const name = sanitizeDisplayName(rawName);
-      if (name === null || containsBlockedTerm(name, config.blocklist)) {
+      if (name === null) {
         joinLog.record({ roomId: room.id, outcome: "name_rejected", displayName: null, clientIp });
         return { ok: false, error: "name_rejected" };
+      }
+      if (containsBlockedTerm(name, config.blocklist) || containsProfanity(name)) {
+        joinLog.record({ roomId: room.id, outcome: "name_rejected", displayName: null, clientIp });
+        return { ok: false, error: "name_not_allowed" };
       }
       if (activeSeats(room).length >= rules.maxPlayersPerRoom) {
         joinLog.record({ roomId: room.id, outcome: "room_full", displayName: null, clientIp });

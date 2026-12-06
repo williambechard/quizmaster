@@ -31,7 +31,7 @@ export function UIBonusBanner({ bonus, teamId, onDismiss }: UIBonusBannerProps) 
     <div className="ui-bonus-banner" role="status">
       <p className="ui-bonus-banner__title">{bonus.title}</p>
       <p className="ui-bonus-banner__detail">
-        {copy.game.bonusWon}: +{bonus.points} {copy.game.points}
+        {copy.game.bonusWon}: +<span>{bonus.points}</span> {copy.game.points}
       </p>
       <button className="ui-bonus-banner__close" type="button" onClick={onDismiss}>
         OK

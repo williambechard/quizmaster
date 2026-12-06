@@ -35,6 +35,11 @@
     color: $color-neutral-0;
   }
 
+  // The sound button sits over the backdrop, so a 1px white outline keeps it visible on any colour.
+  .ui-sound-toggle {
+    border: 1px solid #fff;
+  }
+
   &__sound {
     display: block;
     margin: 0 auto;

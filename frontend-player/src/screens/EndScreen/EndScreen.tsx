@@ -27,7 +27,7 @@ export function EndScreen({ ended, teamId, playerTotal, onLeave }: EndScreenProp
         {ended.standings.map((standing) => (
           <li key={standing.teamId} className="end-screen__row">
             <span className="end-screen__rank">#{standing.rank}</span>
-            <UITeamEmblem emblem={standing.emblem} color={standing.color} size="8rem" />
+            <UITeamEmblem emblem={standing.emblem} color={standing.color} size="4rem" />
             <span className="end-screen__team">
               {standing.name}
               <span className="end-screen__team-total">{standing.total}</span>

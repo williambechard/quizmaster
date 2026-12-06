@@ -19,6 +19,8 @@ export function UIFinalBoard({ ended }: UIFinalBoardProps) {
     color: row.color,
     emblem: row.emblem,
     roundPoints: 0,
+    answerPoints: 0,
+    bonusPoints: 0,
     total: row.total,
   }));
   return (

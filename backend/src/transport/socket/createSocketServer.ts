@@ -266,6 +266,20 @@ export function createSocketServer(
         return;
       }
       gameService.begin(parsed.data.roomCode);
+      // The count of players and teams is locked now, so each phone can be told its team.
+      const setup = roomService.gameSetup(parsed.data.roomCode);
+      for (const player of setup?.players ?? []) {
+        const team = setup?.teams.find((candidate) => candidate.id === player.teamId);
+        const socketId = roomService.socketIdForPlayer(parsed.data.roomCode, player.id);
+        if (team && socketId) {
+          io.to(socketId).emit(SERVER_EVENTS.teamAssigned, {
+            teamId: team.id,
+            name: team.name,
+            color: team.color,
+            emblem: team.emblem,
+          });
+        }
+      }
       respond(ack, { ok: true });
       broadcastRoom(parsed.data.roomCode);
     });

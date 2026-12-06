@@ -15,6 +15,8 @@ describe("UITeamBars", () => {
             color: "team-1",
             emblem: "emblem-1",
             roundPoints: 50,
+            answerPoints: 50,
+            bonusPoints: 0,
             total: 100,
           },
           {
@@ -23,6 +25,8 @@ describe("UITeamBars", () => {
             color: "team-2",
             emblem: "emblem-2",
             roundPoints: 10,
+            answerPoints: 10,
+            bonusPoints: 0,
             total: 300,
           },
         ]}

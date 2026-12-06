@@ -51,7 +51,7 @@
   }
 
   &__rank {
-    font-size: $font-size-display;
+    font-size: $font-size-xl;
     font-weight: $font-weight-bold;
     color: $color-warning;
     line-height: $line-height-tight;
@@ -60,7 +60,7 @@
   &__team {
     display: flex;
     flex-direction: column;
-    font-size: $font-size-xl;
+    font-size: $font-size-lg;
     font-weight: $font-weight-bold;
   }
 

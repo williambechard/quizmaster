@@ -22,6 +22,7 @@ export const CLIENT_EVENTS = {
 /** Events the server sends to clients. */
 export const SERVER_EVENTS = {
   roomState: "room:state",
+  teamAssigned: "player:team-assigned",
   roundStarted: "round:started",
   roundRevealed: "round:revealed",
   bonusAnnounced: "bonus:announced",
