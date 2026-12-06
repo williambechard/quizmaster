@@ -6,7 +6,7 @@
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
-  padding: $space-6 $space-10 $space-10;
+  padding: $space-6 $space-8 $space-10;
 
   &__title {
     margin: 0 0 $space-6;
@@ -19,7 +19,7 @@
     display: flex;
     flex: 1 1 auto;
     min-height: 0;
-    gap: $space-10;
+    gap: $space-8;
     align-items: stretch;
   }
 
@@ -28,13 +28,13 @@
   .ui-team-bars {
     flex: 1 1 auto;
     min-width: 0;
-    gap: $space-12;
+    gap: $space-10;
     padding: 0;
   }
 
   // Roughly double the round screen's spacing between teams: the gap plus wider padding on each side.
   .ui-team-bars__item {
-    padding: 0 $space-6;
+    padding: 0 $space-8;
   }
 
   .ui-team-bar {

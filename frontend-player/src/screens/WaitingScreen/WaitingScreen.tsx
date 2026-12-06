@@ -17,7 +17,7 @@ export function WaitingScreen({ room, teamId }: WaitingScreenProps) {
       <h1 className="waiting-screen__title">{copy.player.waitingTitle}</h1>
       {team ? (
         <p className="waiting-screen__team" data-team={team.color}>
-          <UITeamEmblem emblem={team.emblem} color={team.color} size="12rem" /> {team.name}
+          <UITeamEmblem emblem={team.emblem} color={team.color} size="9rem" /> {team.name}
         </p>
       ) : null}
       <p className="waiting-screen__body">

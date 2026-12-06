@@ -6,13 +6,13 @@ import "./UIPlayerLeaderboard.scss";
 export interface UIPlayerLeaderboardProps {
   /** Every player, highest total first. */
   players: PlayerStanding[];
-  /** The teams, used for each player's team icon and name. */
+  /** The teams, used for each player's team icon. */
   teams: StandingRow[];
 }
 
 /**
- * The individual standings at the end of the game: rank, team icon and name, player name, and points.
- * It scrolls within its space if there are many players.
+ * The individual standings at the end of the game: rank, the player's team icon, and the player's
+ * name. It scrolls within its space if there are many players.
  */
 export function UIPlayerLeaderboard({ players, teams }: UIPlayerLeaderboardProps) {
   return (
@@ -20,9 +20,7 @@ export function UIPlayerLeaderboard({ players, teams }: UIPlayerLeaderboardProps
       <div className="ui-player-leaderboard__header" aria-hidden="true">
         <span>#</span>
         <span />
-        <span>{copy.leaderboard.team}</span>
         <span>{copy.leaderboard.player}</span>
-        <span className="ui-player-leaderboard__points">{copy.leaderboard.points}</span>
       </div>
       <ol className="ui-player-leaderboard__list">
         {players.map((player, index) => {
@@ -35,9 +33,7 @@ export function UIPlayerLeaderboard({ players, teams }: UIPlayerLeaderboardProps
               ) : (
                 <span />
               )}
-              <span className="ui-player-leaderboard__team">{team?.name ?? ""}</span>
               <span className="ui-player-leaderboard__name">{player.displayName}</span>
-              <span className="ui-player-leaderboard__points">{player.total}</span>
             </li>
           );
         })}

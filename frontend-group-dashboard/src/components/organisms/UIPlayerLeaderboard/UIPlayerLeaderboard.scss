@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   flex: 0 0 auto;
-  width: 28rem;
+  width: 24rem;
   min-height: 0;
   padding: $space-4;
   border-radius: $radius-lg;
@@ -14,7 +14,7 @@
   &__header,
   &__row {
     display: grid;
-    grid-template-columns: 3.5rem 3rem 9rem 1fr 6rem;
+    grid-template-columns: 3.5rem 3rem 1fr;
     align-items: center;
     gap: $space-3;
     padding: $space-2 $space-3;
@@ -47,23 +47,10 @@
     color: $color-warning;
   }
 
-  &__team {
-    font-size: $font-size-md;
-    color: $color-neutral-400;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   &__name {
     font-weight: $font-weight-bold;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  &__points {
-    text-align: right;
-    font-weight: $font-weight-bold;
   }
 }
