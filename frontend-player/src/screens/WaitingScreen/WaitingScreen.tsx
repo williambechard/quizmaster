@@ -1,5 +1,6 @@
 import type { RoomState } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
+import { UITeamEmblem } from "@quiz/ui";
 import "./WaitingScreen.scss";
 
 export interface WaitingScreenProps {
@@ -15,8 +16,8 @@ export function WaitingScreen({ room, teamId }: WaitingScreenProps) {
     <main className="waiting-screen">
       <h1 className="waiting-screen__title">{copy.player.waitingTitle}</h1>
       {team ? (
-        <p className="waiting-screen__team" data-team={team.colorToken}>
-          {team.name}
+        <p className="waiting-screen__team" data-team={team.color}>
+          <UITeamEmblem emblem={team.emblem} color={team.color} size="12rem" /> {team.name}
         </p>
       ) : null}
       <p className="waiting-screen__body">

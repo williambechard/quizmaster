@@ -21,8 +21,8 @@ const players = [
   { id: "p3", teamId: 2, displayName: "Linus", joinedAt },
 ];
 const teams = [
-  { id: 1, name: "Red", colorToken: "team-1" },
-  { id: 2, name: "Blue", colorToken: "team-2" },
+  { id: 1, name: "Red", color: "team-1", emblem: "emblem-1" },
+  { id: 2, name: "Blue", color: "team-2", emblem: "emblem-2" },
 ];
 
 interface Sent {
@@ -47,7 +47,7 @@ function setup(options: { rounds?: number; timeLimitSeconds?: number; rng?: () =
     timeLimitSeconds: options.timeLimitSeconds ?? 20,
     teams,
     players,
-    game: { ...config.game, questions: { ...config.game.questions, readySeconds: 0 } },
+    game: { ...config.game, questions: { ...config.game.questions, readySeconds: 0, typeMsPerCharacter: 0 } },
     bonuses: config.bonuses,
     rng: options.rng ?? (() => 0.999),
     now: () => clock,

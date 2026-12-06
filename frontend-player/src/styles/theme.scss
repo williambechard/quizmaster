@@ -1,0 +1,17 @@
+@use "tokens" as *;
+
+// The phone's dark theme, to match the projector: the dark base with a soft glow at the top.
+html,
+body {
+  min-height: 100%;
+  background: $color-neutral-900;
+  color: $color-neutral-0;
+}
+
+body {
+  background: radial-gradient(circle at 50% 0%, $color-neutral-700 0%, transparent 70%) $color-neutral-900;
+}
+
+#root {
+  min-height: 100vh;
+}

@@ -1,5 +1,5 @@
 {
-  "$comment": "Team bonus definitions. See design/01_game_rules.md. Probabilities apply to random bonuses only.",
+  "$comment": "Team bonus definitions. See design/01_game_rules.md. Probabilities apply to random bonuses only. Each bonus pays either a flat points value, or pointsPerCorrect for each correct answer from the winning team in that round (so 0 if none).",
   "bonuses": [
     {
       "key": "fastest-fingers",
@@ -18,7 +18,7 @@
       "key": "team-streak",
       "title": "Team Streak",
       "type": "random",
-      "points": 75,
+      "pointsPerCorrect": 10,
       "probability": 0.1
     },
     {
@@ -31,7 +31,7 @@
       "key": "lucky-draw",
       "title": "Lucky Draw",
       "type": "random",
-      "points": 200,
+      "pointsPerCorrect": 10,
       "probability": 0.05
     }
   ]

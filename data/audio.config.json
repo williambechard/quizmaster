@@ -1,0 +1,48 @@
+{
+  "$comment": "Projector sound. Files live in frontend-group-dashboard/public/audio and are served from /audio. Music loops; sound effects play once. Volume is 0 to 1. delayMs (optional) waits before a sound starts, to line it up with the visuals. A missing file is skipped without an error. Read by frontend-group-dashboard/src/lib/audio.ts.",
+  "music": {
+    "pregame": {
+      "file": "/audio/music/lobby-61070.mp3",
+      "volume": 0.4
+    },
+    "game": {
+      "file": "/audio/music/game-251874.mp3",
+      "volume": 0.35
+    }
+  },
+  "sfx": {
+    "bonus": {
+      "file": "/audio/sfx/bonus-190035.mp3",
+      "volume": 0.9
+    },
+    "collect": {
+      "file": "/audio/sfx/collect-190037.mp3",
+      "volume": 0.8
+    },
+    "correct": {
+      "file": "/audio/sfx/correct-472358.mp3",
+      "volume": 0.8
+    },
+    "type": {
+      "file": "/audio/sfx/type-229861.mp3",
+      "volume": 0.2
+    },
+    "swoop": {
+      "file": "/audio/sfx/swoop2-108087.mp3",
+      "volume": 0.6
+    },
+    "swoosh": {
+      "file": "/audio/sfx/swoosh-1-463607.mp3",
+      "volume": 0.6
+    },
+    "tick": {
+      "file": "/audio/sfx/tick-608625.mp3",
+      "volume": 0.6
+    },
+    "timerTick": {
+      "file": "/audio/sfx/timerTick.mp3",
+      "volume": 0.6,
+      "delayMs": 0
+    }
+  }
+}

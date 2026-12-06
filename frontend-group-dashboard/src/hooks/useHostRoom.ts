@@ -24,6 +24,8 @@ export interface HostRoom {
   start(): Promise<string | null>;
   removeSeat(playerId: string): Promise<string | null>;
   control(event: "next" | "pause" | "resume" | "end"): Promise<string | null>;
+  /** Puts the ended game's room back in the lobby with the same players and code. */
+  resetGame(): Promise<string | null>;
 }
 
 type Ack = { ok: boolean; error?: string };
@@ -59,7 +61,16 @@ export function useHostRoom(roomCode: string, hostToken: string | null): HostRoo
       transports: ["websocket"],
       auth: { role: "host", roomCode, hostToken },
     });
-    connection.on(SERVER_EVENTS.roomState, (state: RoomState) => setRoom(state));
+    connection.on(SERVER_EVENTS.roomState, (state: RoomState) => {
+      setRoom(state);
+      if (state.phase === "lobby") {
+        // A reset (or a fresh lobby) clears the last game's screens.
+        setRound(null);
+        setReveal(null);
+        setBonus(null);
+        setEnded(null);
+      }
+    });
     connection.on(SERVER_EVENTS.roundStarted, (payload: RoundView) => {
       setRound(payload);
       setReveal(null);
@@ -69,7 +80,11 @@ export function useHostRoom(roomCode: string, hostToken: string | null): HostRoo
       setReveal(payload);
     });
     connection.on(SERVER_EVENTS.bonusAnnounced, (payload: BonusAnnouncement) => setBonus(payload));
-    connection.on(SERVER_EVENTS.gameEnded, (payload: GameEnded) => setEnded(payload));
+    connection.on(SERVER_EVENTS.gameEnded, (payload: GameEnded) => {
+      // The round is over, so its question and countdown leave the projector.
+      setRound(null);
+      setEnded(payload);
+    });
     connection.on("connect_error", () => setError("connection_refused"));
     const heartbeat = setInterval(() => {
       connection.emit(CLIENT_EVENTS.heartbeat, { roomCode });
@@ -99,5 +114,11 @@ export function useHostRoom(roomCode: string, hostToken: string | null): HostRoo
     return response.ok ? null : (response.error ?? "unknown");
   }
 
-  return { room, round, reveal, bonus, ended, error, start, removeSeat, control };
+  async function resetGame(): Promise<string | null> {
+    if (!socket) return "not_connected";
+    const response = await ask(socket, CLIENT_EVENTS.hostReset, { roomCode });
+    return response.ok ? null : (response.error ?? "unknown");
+  }
+
+  return { room, round, reveal, bonus, ended, error, start, removeSeat, control, resetGame };
 }

@@ -1,0 +1,83 @@
+@use "tokens" as *;
+
+// The glow swells and settles, slowly, over --backdrop-breathe.
+@keyframes ui-backdrop-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes ui-backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// Fixed behind the projector screen, which is transparent and drawn above it.
+.ui-projector-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: $z-base;
+  overflow: hidden;
+  background: var(--backdrop-base);
+  transition: background-color $motion-slow $ease-standard;
+  pointer-events: none;
+
+  &__glow {
+    position: absolute;
+    inset: -20%;
+    background: radial-gradient(circle at 50% 50%, var(--backdrop-glow) 0%, transparent 65%);
+    animation:
+      ui-backdrop-fade $motion-slow $ease-standard both,
+      ui-backdrop-breathe var(--backdrop-breathe) ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: ui-backdrop-fade $motion-slow $ease-standard both;
+    }
+  }
+
+  &__particles {
+    position: absolute;
+    inset: 0;
+  }
+
+  // Slim slanted bars on the screen edges. Shown only on screens at least the projector width and
+  // 16:9 or wider, so they never crowd the content on narrower windows.
+  &__bars {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 8vw;
+    pointer-events: none;
+
+    &--left {
+      left: 0;
+    }
+
+    &--right {
+      right: 0;
+    }
+
+    @media (min-width: $breakpoint-projector) and (min-aspect-ratio: 16/9) {
+      display: block;
+    }
+  }
+
+  &__bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: var(--backdrop-accent);
+    transform: skewX(-20deg);
+  }
+}

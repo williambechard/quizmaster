@@ -31,6 +31,8 @@ export interface GameService {
     value: AnswerValue,
   ): SubmitResult | { ok: false; error: "not_running" };
   control(roomCode: string, action: HostAction): boolean;
+  /** True while a game is running (not yet ended) in the room. */
+  isRunning(roomCode: string): boolean;
   tick(): void;
 }
 
@@ -95,6 +97,11 @@ export function createGameService(deps: GameServiceDeps): GameService {
           break;
       }
       return true;
+    },
+
+    isRunning(roomCode) {
+      const session = sessions.get(roomCode);
+      return session !== undefined && !session.isEnded();
     },
 
     tick() {

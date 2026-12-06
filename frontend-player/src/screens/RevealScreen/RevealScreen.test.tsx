@@ -9,7 +9,7 @@ const reveal: RevealView = {
   totalRounds: 5,
   correctAnswer: "Mercury",
   answerCounts: { Venus: 1, Mercury: 2 },
-  teams: [{ teamId: 1, name: "Red Rockets", colorToken: "team-1", roundPoints: 150, total: 300 }],
+  teams: [{ teamId: 1, name: "Red Rockets", color: "team-1", emblem: "emblem-1", roundPoints: 150, total: 300 }],
   checkpoint: false,
   standings: null,
 };
@@ -21,6 +21,7 @@ const correct: PlayerResult = {
   points: 150,
   streak: 1,
   multiplier: 1,
+    previousMultiplier: 1,
   playerTotal: 300,
 };
 

@@ -1,0 +1,7 @@
+{
+  "$comment": "Timing for the projector reveal. When a round ends, the team bars enter first. Then the answers flash green one at a time, getting faster, and land on the correct answer once the teams are in place. Numeric questions show a question mark until they land. flashStartMs is the first gap between flashes, flashDecay multiplies the gap after each flash (below 1 means faster), and flashMinMs is the fastest gap. landingPauseMs waits after the teams are in place before the landing. Read by dashboard/src/lib/revealSequence.ts.",
+  "flashStartMs": 320,
+  "flashDecay": 0.88,
+  "flashMinMs": 70,
+  "landingPauseMs": 200
+}

@@ -33,7 +33,8 @@ import { rankStandings } from "../../engine/bonuses/standings";
 export interface GameTeam {
   id: number;
   name: string;
-  colorToken: string;
+  color: string;
+  emblem: string;
 }
 
 export interface GamePlayer {
@@ -114,6 +115,7 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
   let pausedAt = 0;
   let phaseEndsAt = 0;
   let roundStartedAt = 0;
+  let questionShownAt = 0;
   let answers = new Map<string, Answer>();
   const history: RoundRecord[] = [];
   const teamTotals = new Map<number, number>(deps.teams.map((team) => [team.id, 0]));
@@ -140,11 +142,12 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
     return question.basePoints ?? game.questions.basePoints;
   }
 
-  function teamScores(): { teamId: number; name: string; colorToken: string; total: number }[] {
+  function teamScores(): { teamId: number; name: string; color: string; emblem: string; total: number }[] {
     return deps.teams.map((team) => ({
       teamId: team.id,
       name: team.name,
-      colorToken: team.colorToken,
+      color: team.color,
+      emblem: team.emblem,
       total: teamTotals.get(team.id) ?? 0,
     }));
   }
@@ -167,6 +170,7 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
       deadlineMs: phaseEndsAt,
       serverNowMs: now(),
       answersOpenAtMs: roundStartedAt,
+      questionShownAtMs: questionShownAt,
       paused,
     };
   }
@@ -174,36 +178,51 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
   function startRound(): void {
     phase = "question";
     answers = new Map();
-    // The lead-in runs only before the first question. Later rounds open their answers at once.
+    // The lead-in runs only before the first question. Then the question types out, and answers
+    // open once it is fully typed. The round's time limit runs from when answers open.
     const leadInMs = roundIndex === 0 ? game.questions.readySeconds * 1000 : 0;
-    roundStartedAt = now() + leadInMs;
+    questionShownAt = now() + leadInMs;
+    const typingMs = currentQuestion().text.length * game.questions.typeMsPerCharacter;
+    roundStartedAt = questionShownAt + typingMs;
     phaseEndsAt = roundStartedAt + limitMs(currentQuestion());
     output.broadcast("round:started", roundView());
   }
 
-  function awardBonus(key: string, teamId: number, roundNumber: number): void {
+  function awardBonus(key: string, teamId: number, roundNumber: number, correctCount = 0): void {
     const definition = bonuses.bonuses.find((bonus) => bonus.key === key);
     const team = teamById.get(teamId);
     if (!definition || !team) {
       return;
     }
-    teamTotals.set(teamId, (teamTotals.get(teamId) ?? 0) + definition.points);
+    // Per-correct bonuses pay for each correct answer from the team this round (so 0 if none).
+    // Other bonuses pay their flat amount.
+    const amount =
+      definition.pointsPerCorrect !== undefined
+        ? definition.pointsPerCorrect * correctCount
+        : (definition.points ?? 0);
+    teamTotals.set(teamId, (teamTotals.get(teamId) ?? 0) + amount);
     bonusLog.push({
       roundNumber,
       bonusKey: key,
       teamId,
       teamName: team.name,
-      points: definition.points,
+      points: amount,
     });
     const announcement: BonusAnnouncement = {
       key,
       title: definition.title,
       teamId,
       teamName: team.name,
-      points: definition.points,
+      points: amount,
       roundNumber,
     };
     output.broadcast("bonus:announced", announcement);
+  }
+
+  function correctAnswersFor(records: readonly AnswerRecord[], teamId: number): number {
+    return records.filter(
+      (record) => record.teamId === teamId && record.answered && record.correct,
+    ).length;
   }
 
   function awardRandomBonuses(records: readonly AnswerRecord[], roundNumber: number): void {
@@ -212,14 +231,14 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
       if (bonus.key === "team-streak") {
         for (const teamId of teamStreakQualifiers(records)) {
           if (rng() < probability) {
-            awardBonus(bonus.key, teamId, roundNumber);
+            awardBonus(bonus.key, teamId, roundNumber, correctAnswersFor(records, teamId));
           }
         }
       } else if (bonus.key === "lucky-draw" && deps.teams.length > 0 && rng() < probability) {
         const index = Math.floor(rng() * deps.teams.length);
         const picked = deps.teams[index];
         if (picked) {
-          awardBonus(bonus.key, picked.id, roundNumber);
+          awardBonus(bonus.key, picked.id, roundNumber, correctAnswersFor(records, picked.id));
         }
       }
     }
@@ -298,6 +317,7 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
         points: score.points,
         streak,
         multiplier,
+        previousMultiplier: multiplierFor(preStreak, game.streaks.steps, game.streaks.maxMultiplier),
         playerTotal: playerTotals.get(player.id) ?? 0,
       });
     }
@@ -320,7 +340,8 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
       teams: deps.teams.map((team) => ({
         teamId: team.id,
         name: team.name,
-        colorToken: team.colorToken,
+        color: team.color,
+        emblem: team.emblem,
         roundPoints: roundPoints.get(team.id) ?? 0,
         total: teamTotals.get(team.id) ?? 0,
       })),
@@ -384,7 +405,20 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
     }
     phase = "ended";
     const standings = rankStandings(teamScores());
-    const ended: GameEnded = { roomCode: deps.roomCode, standings, reason };
+    const teamPlace = new Map(standings.map((row) => [row.teamId, row.rank]));
+    const players = deps.players
+      .map((player) => ({
+        displayName: player.displayName,
+        teamId: player.teamId,
+        total: playerTotals.get(player.id) ?? 0,
+      }))
+      .sort(
+        (a, b) =>
+          b.total - a.total ||
+          (teamPlace.get(a.teamId) ?? Infinity) - (teamPlace.get(b.teamId) ?? Infinity) ||
+          a.displayName.localeCompare(b.displayName),
+      );
+    const ended: GameEnded = { roomCode: deps.roomCode, standings, players, reason };
     output.broadcast("game:ended", ended);
     deps.results.write({
       gameId: deps.gameId,
@@ -478,6 +512,7 @@ export function createGameSession(deps: GameSessionDeps): GameSession {
       }
       const pausedFor = now() - pausedAt;
       roundStartedAt += pausedFor;
+      questionShownAt += pausedFor;
       phaseEndsAt += pausedFor;
       paused = false;
       output.broadcast("round:started", roundView());

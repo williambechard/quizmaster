@@ -195,6 +195,12 @@ export function createSocketServer(
         respond(ack, { ok: false, error: "invalid_payload" });
         return;
       }
+      // Only a game in progress can be rejoined after a reload. In the lobby or after the game has
+      // ended, the phone starts again from the room code screen.
+      if (!gameService.isRunning(parsed.data.roomCode)) {
+        respond(ack, { ok: false, error: "resume_refused" });
+        return;
+      }
       const result = roomService.resumePlayer({
         roomCode: parsed.data.roomCode,
         playerToken: parsed.data.playerToken,
@@ -284,6 +290,30 @@ export function createSocketServer(
         const removed = io.sockets.sockets.get(result.removedSocketId);
         removed?.emit(SERVER_EVENTS.error, { error: "seat_removed" });
         removed?.leave(roomChannel(parsed.data.roomCode));
+      }
+      respond(ack, { ok: true });
+      broadcastRoom(parsed.data.roomCode);
+    });
+
+    socket.on(CLIENT_EVENTS.hostReset, (raw: unknown, ack: unknown) => {
+      const parsed = startPayloadSchema.safeParse(raw);
+      if (!parsed.success) {
+        respond(ack, { ok: false, error: "invalid_payload" });
+        return;
+      }
+      const token = hostTokenFor(socket, parsed.data.roomCode);
+      if (token === null) {
+        respond(ack, { ok: false, error: "forbidden" });
+        return;
+      }
+      if (gameService.isRunning(parsed.data.roomCode)) {
+        respond(ack, { ok: false, error: "game_running" });
+        return;
+      }
+      const result = roomService.resetRoom(parsed.data.roomCode, token);
+      if (!result.ok) {
+        respond(ack, { ok: false, error: result.error });
+        return;
       }
       respond(ack, { ok: true });
       broadcastRoom(parsed.data.roomCode);

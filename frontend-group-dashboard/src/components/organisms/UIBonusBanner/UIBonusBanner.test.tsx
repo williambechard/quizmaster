@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { BonusAnnouncement } from "@quiz/shared";
 import { describe, expect, it, vi } from "vitest";
-import { UIBonusTakeover } from "./UIBonusTakeover";
+import { UIBonusBanner } from "./UIBonusBanner";
 
 const bonus: BonusAnnouncement = {
   key: "lucky-draw",
@@ -12,9 +12,9 @@ const bonus: BonusAnnouncement = {
   roundNumber: 4,
 };
 
-describe("UIBonusTakeover", () => {
+describe("UIBonusBanner", () => {
   it("names the winning team and the bonus", () => {
-    render(<UIBonusTakeover bonus={bonus} onDone={vi.fn()} />);
+    render(<UIBonusBanner bonus={bonus} onDone={vi.fn()} />);
     expect(screen.getByText("Lucky Draw")).toBeInTheDocument();
     expect(screen.getByText("Green Giants +200")).toBeInTheDocument();
   });

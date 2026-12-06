@@ -1,0 +1,18 @@
+// The emblem keeps its proportions and fits the height it is given.
+@use "tokens" as *;
+
+.ui-team-emblem {
+  display: inline-block;
+  flex: none;
+  width: auto;
+  height: var(--emblem-size);
+  object-fit: contain;
+  vertical-align: middle;
+
+  // Shown only if the emblem file is missing: a dot in the team colour.
+  &--fallback {
+    width: var(--emblem-size);
+    border-radius: $radius-pill;
+    background: var(--team-color);
+  }
+}

@@ -13,6 +13,7 @@ const round: RoundView = {
   deadlineMs: Date.now() + 20_000,
   serverNowMs: Date.now(),
   answersOpenAtMs: Date.now(),
+  questionShownAtMs: Date.now(),
   paused: false,
 };
 
@@ -24,7 +25,7 @@ describe("QuestionScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mercury" }));
 
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith("Mercury"));
-    expect(await screen.findByText(/Answer locked/)).toBeInTheDocument();
+    expect(await screen.findByText("Locked in")).toBeInTheDocument();
   });
 
   it("shows a number field for numeric questions", () => {

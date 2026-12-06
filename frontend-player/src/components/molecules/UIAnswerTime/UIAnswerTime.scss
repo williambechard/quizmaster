@@ -1,0 +1,53 @@
+@use "tokens" as *;
+
+// The speed circle beside the locked-in answer. It pops in just after the padlock settles.
+.ui-answer-time {
+  position: absolute;
+  top: 50%;
+  right: $space-4;
+  z-index: $z-overlay;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 2px solid $color-brand-primary;
+  border-radius: $radius-pill;
+  background: $color-neutral-900;
+  color: $color-neutral-0;
+  box-shadow: $shadow-md;
+  transform: translateY(-50%);
+  animation: ui-answer-time-pop $motion-base $ease-standard 0.3s both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  &__icon {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &__value {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-bold;
+    line-height: $line-height-tight;
+  }
+}
+
+@keyframes ui-answer-time-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Alert, Button, Typography } from "antd";
+import { useEffect, useRef, useState } from "react";
+import { Alert, Button, Space, Typography } from "antd";
 import copy from "@quiz/data/copy.config.json";
 import { useHostRoom } from "../../../hooks/useHostRoom";
 import { UIPlayerRow } from "../../../components/molecules/UIPlayerRow/UIPlayerRow";
@@ -13,30 +13,42 @@ import "./LobbyScreen.scss";
 export interface LobbyScreenProps {
   roomCode: string;
   hostToken: string | null;
-  /** Called once when the game ends, so the host can go back to create a new room. */
-  onGameEnded?: () => void;
+  /** Opens the create-room page, so the host can make a new, empty room. */
+  onNewRoom?: () => void;
 }
 
 /**
  * The host's page: lobby, player list, start, and controls. The questions show on the projector
  * window, which the host opens from here.
  */
-export function LobbyScreen({ roomCode, hostToken, onGameEnded }: LobbyScreenProps) {
+export function LobbyScreen({ roomCode, hostToken, onNewRoom }: LobbyScreenProps) {
   const host = useHostRoom(roomCode, hostToken);
   const feedback = useFeedback();
   const room = host.room;
   const teamNames = new Map((room?.teams ?? []).map((team) => [team.id, team.name]));
   const [projectorOpened, setProjectorOpened] = useState(false);
   const [projectorReady, setProjectorReady] = useState(false);
+  // Start was pressed before the projector was ready, so the game starts once it is.
+  const [pendingStart, setPendingStart] = useState(false);
+  const projectorWindow = useRef<Window | null>(null);
   // A projector on another device cannot signal this window, so the host may start without it.
   const [startAnyway, setStartAnyway] = useState(false);
   const started = room?.phase === "started";
 
+  // If the projector window was closed, it is no longer open or ready.
   useEffect(() => {
-    if (host.ended) {
-      onGameEnded?.();
+    if (!projectorOpened) {
+      return undefined;
     }
-  }, [host.ended, onGameEnded]);
+    const timer = setInterval(() => {
+      if (projectorWindow.current?.closed) {
+        projectorWindow.current = null;
+        setProjectorOpened(false);
+        setProjectorReady(false);
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [projectorOpened]);
 
   // Warm the projector module so the projector window opens without a long download.
   useEffect(() => {
@@ -66,7 +78,7 @@ export function LobbyScreen({ roomCode, hostToken, onGameEnded }: LobbyScreenPro
     room !== null && room.phase === "lobby" && room.players.length > 0 && !waitingForProjector;
 
   // Every host action reports what happened, as a notice (plan 010).
-  async function handleStart() {
+  async function startGame() {
     const error = await host.start();
     if (error) {
       feedback.notify("error", `${copy.host.startFailed}: ${error}`);
@@ -75,6 +87,27 @@ export function LobbyScreen({ roomCode, hostToken, onGameEnded }: LobbyScreenPro
     }
   }
 
+  // Start opens the projector first when it is not ready, and starts once the projector reports
+  // ready, so everyone sees the first question at the same time.
+  function handleStart() {
+    if (projectorReady || startAnyway) {
+      void startGame();
+      return;
+    }
+    if (!projectorOpened) {
+      openProjector();
+    }
+    setPendingStart(true);
+  }
+
+  // Start the game as soon as the projector reports ready, if Start was pressed while it loaded.
+  useEffect(() => {
+    if (pendingStart && projectorReady) {
+      setPendingStart(false);
+      void startGame();
+    }
+  });
+
   async function handleControl(action: "next" | "pause" | "resume" | "end") {
     const error = await host.control(action);
     const done = copy.host.actionDone[action];
@@ -82,6 +115,16 @@ export function LobbyScreen({ roomCode, hostToken, onGameEnded }: LobbyScreenPro
       feedback.notify("error", `${copy.host.actionFailed}: ${error}`);
     } else {
       feedback.notify("success", done);
+    }
+  }
+
+  // After a game ends, the same players can play again in this room, or the host can make a new room.
+  async function handlePlayAgain() {
+    const error = await host.resetGame();
+    if (error) {
+      feedback.notify("error", `${copy.host.actionFailed}: ${error}`);
+    } else {
+      feedback.notify("success", copy.host.playAgainDone);
     }
   }
 
@@ -96,7 +139,7 @@ export function LobbyScreen({ roomCode, hostToken, onGameEnded }: LobbyScreenPro
 
   function openProjector() {
     setProjectorOpened(true);
-    window.open(projectorUrl(roomCode, hostToken), "_blank", "noopener");
+    projectorWindow.current = window.open(projectorUrl(roomCode, hostToken), "_blank", "noopener");
     sendHello(roomCode);
   }
 
@@ -106,12 +149,24 @@ export function LobbyScreen({ roomCode, hostToken, onGameEnded }: LobbyScreenPro
         {copy.host.lobbyTitle}
       </Typography.Title>
 
-      {started ? (
+      {started && host.ended ? (
+        <section className="lobby-screen__game">
+          <Typography.Paragraph type="secondary">{copy.host.gameOverNote}</Typography.Paragraph>
+          <Space wrap>
+            <Button type="primary" size="large" onClick={() => void handlePlayAgain()}>
+              {copy.host.playAgainButton}
+            </Button>
+            <Button size="large" onClick={() => onNewRoom?.()}>
+              {copy.host.newRoomButton}
+            </Button>
+          </Space>
+        </section>
+      ) : started ? (
         <section className="lobby-screen__game">
           <Typography.Paragraph type="secondary">{copy.host.projectorNote}</Typography.Paragraph>
           <UIHostControls
             paused={host.round?.paused ?? false}
-            ended={host.ended !== null}
+            ended={false}
             onAction={(action) => void handleControl(action)}
           />
         </section>

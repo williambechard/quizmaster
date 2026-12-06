@@ -1,14 +1,18 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { RoomState } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../lib/projectorSignal", () => ({
   sendHello: vi.fn(),
-  onReady: vi.fn(() => () => undefined),
+  onReady: (_roomCode: string, handler: () => void) => {
+    readyHandlers.current = handler;
+    return () => undefined;
+  },
 }));
 import { LobbyScreen } from "./LobbyScreen";
 
+const readyHandlers = vi.hoisted(() => ({ current: null as null | (() => void) }));
 const startMock = vi.fn().mockResolvedValue(null);
 const removeMock = vi.fn().mockResolvedValue(null);
 let roomState: RoomState | null = null;
@@ -36,7 +40,7 @@ const lobby: RoomState = {
   phase: "lobby",
   version: 2,
   maxPlayers: 200,
-  teams: [{ id: 1, name: "Red Rockets", colorToken: "team-1", memberCount: 1 }],
+  teams: [{ id: 1, name: "Red Rockets", color: "team-1", emblem: "emblem-1", memberCount: 1 }],
   players: [
     {
       id: "p1",
@@ -51,14 +55,28 @@ const lobby: RoomState = {
 describe("LobbyScreen", () => {
   it("shows the room code and players, and enables start once someone has joined", () => {
     roomState = lobby;
+    startMock.mockClear();
     render(<LobbyScreen roomCode="K7XQ9M" hostToken={"t".repeat(43)} />);
 
     expect(screen.getByText("K7XQ9M")).toBeInTheDocument();
     expect(screen.getByText("Ada")).toBeInTheDocument();
     const start = screen.getByRole("button", { name: copy.host.startButton });
     expect(start).toBeEnabled();
-    fireEvent.click(start);
+  });
+
+  it("opens the projector when start is pressed, and starts once the projector is ready", () => {
+    roomState = lobby;
+    startMock.mockClear();
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    render(<LobbyScreen roomCode="K7XQ9M" hostToken={"t".repeat(43)} />);
+
+    fireEvent.click(screen.getByRole("button", { name: copy.host.startButton }));
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(startMock).not.toHaveBeenCalled();
+
+    act(() => readyHandlers.current?.());
     expect(startMock).toHaveBeenCalledTimes(1);
+    open.mockRestore();
   });
 
   it("keeps start disabled while the lobby is empty", () => {

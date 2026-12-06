@@ -28,7 +28,7 @@
   &__timer {
     margin: 0;
     font-size: $font-size-sm;
-    color: $color-text-secondary;
+    color: $color-neutral-400;
   }
 
   &__text {
@@ -50,21 +50,29 @@
   &__option,
   &__submit {
     width: 100%;
-    min-height: $size-touch-target;
-    font-size: $font-size-md;
-    font-weight: $font-weight-medium;
+    min-height: 4.5rem;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
     border-radius: $radius-lg;
-    border: none;
-    background: $color-surface;
-    box-shadow: $shadow-sm;
-    color: $color-text-primary;
+    border: 2px solid $color-neutral-400;
+    background: $color-neutral-700;
+    box-shadow: $shadow-md;
+    color: $color-neutral-0;
 
     &:disabled {
       opacity: 0.5;
     }
   }
 
+  &__submit {
+    min-height: 4.5rem;
+    border-color: $color-brand-primary;
+    background: $color-brand-primary;
+    color: $color-text-on-brand;
+  }
+
   &__number {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: $space-3;
@@ -74,20 +82,145 @@
     display: flex;
     flex-direction: column;
     gap: $space-2;
-    color: $color-text-secondary;
+    color: $color-neutral-400;
   }
 
   &__input {
-    min-height: $size-touch-target;
+    min-height: 3.5rem;
     padding: $space-3;
-    font-size: $font-size-md;
+    font-size: $font-size-lg;
     border-radius: $radius-md;
-    border: 1px solid $color-text-secondary;
+    border: 2px solid $color-neutral-400;
+    background: $color-neutral-700;
+    color: $color-neutral-0;
   }
 
-  &__locked {
-    font-size: $font-size-lg;
-    color: $color-success;
-    margin: 0;
+  &__timer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  &__timer-label {
+    font-size: $font-size-sm;
+    color: $color-neutral-400;
+  }
+
+  &__slot {
+    position: relative;
+  }
+
+  // The chosen answer stays fully visible under its padlock. The others dim.
+  &__option--chosen:disabled {
+    opacity: 1;
+    border-color: $color-brand-primary;
+  }
+
+  // Covers the chosen answer (or the number input and its button) with a dark veil and a padlock.
+  &__lock {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: $radius-lg;
+    background: $color-scrim;
+    pointer-events: none;
+    animation: ui-lock-veil $motion-base $ease-standard both;
+  }
+
+  &__lock-icon {
+    width: 5rem;
+    height: 5rem;
+    fill: none;
+    stroke: $color-neutral-0;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: ui-lock-snap $motion-slow $ease-standard both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  // Thin strip across the full width of the screen, under the answers. It slides in after the lock.
+  &__locked-in {
+    box-sizing: border-box;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: $color-scrim;
+    color: $color-neutral-0;
+    font-size: $font-size-md;
+    font-weight: $font-weight-bold;
+    text-transform: uppercase;
+    transform-origin: center;
+    animation:
+      ui-locked-bar $motion-base $ease-standard 0.35s both,
+      ui-locked-text $motion-base $ease-standard 0.5s both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  // Keeps its space once locked, so nothing jumps, but is no longer shown.
+  &__timer--hidden {
+    visibility: hidden;
+  }
+}
+
+// The veil fades in over the chosen answer.
+@keyframes ui-lock-veil {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// The padlock drops in large, overshoots slightly, and settles into place.
+@keyframes ui-lock-snap {
+  0% {
+    opacity: 0;
+    transform: scale(2.2) rotate(-12deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92) rotate(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+// The Locked in bar wipes in from the centre, after the padlock has settled.
+@keyframes ui-locked-bar {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+// Its text opens up its letter spacing as it appears.
+@keyframes ui-locked-text {
+  from {
+    opacity: 0;
+    letter-spacing: 0.6em;
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.2em;
   }
 }

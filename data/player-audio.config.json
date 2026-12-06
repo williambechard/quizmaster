@@ -1,0 +1,39 @@
+{
+  "$comment": "Phone sound. Files live in frontend-player/public/audio and are served from /audio. Music loops; sound effects play once. Volume is 0 to 1. A missing file is skipped without an error. Read by frontend-player/src/lib/audio.ts.",
+  "music": {
+    "lobby": {
+      "file": "/audio/music/lobby-61070.mp3",
+      "volume": 0.4
+    },
+    "game": {
+      "file": "/audio/music/game-251874.mp3",
+      "volume": 0.35
+    }
+  },
+  "sfx": {
+    "tick": {
+      "file": "/audio/sfx/timerTick.mp3",
+      "volume": 0.6
+    },
+    "swoop": {
+      "file": "/audio/sfx/swoop2-108087.mp3",
+      "volume": 0.6
+    },
+    "swoosh": {
+      "file": "/audio/sfx/swoosh-1-463607.mp3",
+      "volume": 0.6
+    },
+    "lockIn": {
+      "file": "/audio/sfx/select-106012.mp3",
+      "volume": 0.7
+    },
+    "correct": {
+      "file": "/audio/sfx/confirm.mp3",
+      "volume": 0.7
+    },
+    "wrong": {
+      "file": "/audio/sfx/wrong-126515.mp3",
+      "volume": 0.7
+    }
+  }
+}

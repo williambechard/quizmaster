@@ -1,0 +1,36 @@
+@use "tokens" as *;
+
+// Pops up at the correct answer (scale in), then travels to the team bar and fades out there.
+@keyframes ui-points-flight {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--flight-dx)), calc(-50% + var(--flight-dy))) scale(0.8);
+    opacity: 0;
+  }
+}
+
+.ui-points-flight {
+  position: absolute;
+  z-index: $z-overlay;
+  padding: $space-1 $space-3;
+  border-radius: $radius-pill;
+  background: var(--team-color);
+  color: $color-text-on-brand;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: ui-points-flight $motion-tally $ease-standard var(--flight-delay) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 0;
+  }
+}

@@ -1,13 +1,13 @@
 {
-  "$comment": "Up to 8 teams. Names and emblems are placeholders. colorToken must match a $color-team-N token in ui/src/styles/tokens/_colors.scss.",
+  "$comment": "Up to 8 teams. Edit names, emblems, and colours here. emblem is the file name (without .png) in shared/assets/emblems. color is the team's colour as a hex value, used for its bar, badge, and points.",
   "teams": [
-    { "id": 1, "name": "Red Rockets", "colorToken": "team-1", "emblem": "rocket" },
-    { "id": 2, "name": "Blue Bolts", "colorToken": "team-2", "emblem": "bolt" },
-    { "id": 3, "name": "Green Giants", "colorToken": "team-3", "emblem": "tree" },
-    { "id": 4, "name": "Yellow Stars", "colorToken": "team-4", "emblem": "star" },
-    { "id": 5, "name": "Purple Comets", "colorToken": "team-5", "emblem": "comet" },
-    { "id": 6, "name": "Orange Foxes", "colorToken": "team-6", "emblem": "fox" },
-    { "id": 7, "name": "Teal Turtles", "colorToken": "team-7", "emblem": "turtle" },
-    { "id": 8, "name": "Pink Panthers", "colorToken": "team-8", "emblem": "panther" }
+    { "id": 1, "name": "Bento Bandits", "color": "#e03131", "emblem": "Bento" },
+    { "id": 2, "name": "Gyoza Warriors", "color": "#1971c2", "emblem": "Gyoza" },
+    { "id": 3, "name": "ShabuShabu Squad", "color": "#2f9e44", "emblem": "ShabuShabu" },
+    { "id": 4, "name": "Onigiri Oni", "color": "#f08c00", "emblem": "Onigiri" },
+    { "id": 5, "name": "Umami Usurpers", "color": "#9c36b5", "emblem": "Umami" },
+    { "id": 6, "name": "Taco Rice Tribe", "color": "#e8590c", "emblem": "TacoRice" },
+    { "id": 7, "name": "Shisa Squad", "color": "#0c8599", "emblem": "Shisa" },
+    { "id": 8, "name": "Blue Seal Team 6", "color": "#d6336c", "emblem": "BlueSeal" }
   ]
 }

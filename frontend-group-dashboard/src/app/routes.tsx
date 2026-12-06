@@ -47,7 +47,7 @@ function LobbyRoute() {
   const roomCode = code.toUpperCase();
   const [hostToken] = useState(() => readHostToken(roomCode));
   const goToCreate = useCallback(() => navigate("/"), [navigate]);
-  return <LobbyScreen roomCode={roomCode} hostToken={hostToken} onGameEnded={goToCreate} />;
+  return <LobbyScreen roomCode={roomCode} hostToken={hostToken} onNewRoom={goToCreate} />;
 }
 
 function CreateRoute() {

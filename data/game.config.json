@@ -4,6 +4,7 @@
     "defaultTimeLimitSeconds": 20,
     "revealSeconds": 8,
     "readySeconds": 3,
+    "typeMsPerCharacter": 35,
     "basePoints": 100,
     "speedBonusCap": 50
   },
@@ -16,8 +17,8 @@
   "streaks": {
     "maxMultiplier": 3,
     "steps": [
-      { "correctInRow": 3, "multiplier": 1.5 },
-      { "correctInRow": 5, "multiplier": 2 }
+      { "correctInRow": 2, "multiplier": 2 },
+      { "correctInRow": 3, "multiplier": 3 }
     ]
   },
   "bonuses": {

@@ -1,5 +1,8 @@
 import type { PlayerResult, RevealView } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
+import { UITeamEmblem } from "@quiz/ui";
+import { UIMultiplierChange } from "../../components/molecules/UIMultiplierChange/UIMultiplierChange";
+import { UICelebration } from "@quiz/ui";
 import "./RevealScreen.scss";
 
 export interface RevealScreenProps {
@@ -18,6 +21,7 @@ export function RevealScreen({ reveal, result, teamId }: RevealScreenProps) {
 
   return (
     <main className="reveal-screen">
+      {result?.correct ? <UICelebration x={50} y={40} /> : null}
       <p className="reveal-screen__progress">
         {reveal.roundNumber} / {reveal.totalRounds}
       </p>
@@ -38,7 +42,7 @@ export function RevealScreen({ reveal, result, teamId }: RevealScreenProps) {
           </div>
           <div>
             <dt>{copy.game.multiplier}</dt>
-            <dd>{result.multiplier}x</dd>
+            <dd><UIMultiplierChange previous={result.previousMultiplier} current={result.multiplier} /></dd>
           </div>
           <div>
             <dt>{copy.game.yourTotal}</dt>
@@ -49,7 +53,7 @@ export function RevealScreen({ reveal, result, teamId }: RevealScreenProps) {
 
       {teamRow ? (
         <p className="reveal-screen__team">
-          {teamRow.name}: +{teamRow.roundPoints} ({copy.game.teamTotal} {teamRow.total})
+          <UITeamEmblem emblem={teamRow.emblem} color={teamRow.color} size="8rem" /> {teamRow.name}: +{teamRow.roundPoints} ({copy.game.teamTotal} {teamRow.total})
         </p>
       ) : null}
       <p className="reveal-screen__next">{copy.game.nextRound}</p>

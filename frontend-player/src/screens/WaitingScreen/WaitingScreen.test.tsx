@@ -10,8 +10,8 @@ const room: RoomState = {
   version: 3,
   maxPlayers: 200,
   teams: [
-    { id: 1, name: "Red Rockets", colorToken: "team-1", memberCount: 2 },
-    { id: 2, name: "Blue Bolts", colorToken: "team-2", memberCount: 1 },
+    { id: 1, name: "Red Rockets", color: "team-1", emblem: "emblem-1", memberCount: 2 },
+    { id: 2, name: "Blue Bolts", color: "team-2", emblem: "emblem-2", memberCount: 1 },
   ],
   players: [
     {

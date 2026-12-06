@@ -1,11 +1,31 @@
 @use "tokens" as *;
 
 // The projector stage: dark, high contrast, readable from the back of a room.
+// The screen fills the window and never scrolls. The stage inside it is laid out at 1920x1080 and
+// scaled to fit (see useStageFit), so the content keeps its proportions at any window size.
 .projector-screen {
-  min-height: 100vh;
-  overflow-x: clip;
-  background: $color-neutral-900;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  // Transparent: the animated backdrop (UIProjectorBackground) is drawn behind the screen.
   color: $color-neutral-0;
+
+  .projector-stage {
+    position: absolute;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+  }
+
+  // Fills the stage as a column. The team results (the last section) take the space left over, so
+  // they shrink on a crowded question. Padding at the bottom keeps a margin under the content.
+  .projector-content {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    padding-bottom: $space-10;
+  }
 
   &__waiting {
     margin: 0;
@@ -13,6 +33,18 @@
     font-size: $font-size-xl;
     text-align: center;
     color: $color-neutral-0;
+  }
+
+  &__sound {
+    display: block;
+    margin: 0 auto;
+    padding: $space-2 $space-6;
+    border: 0;
+    border-radius: $radius-lg;
+    background: $color-brand-primary;
+    color: $color-text-on-brand;
+    font-size: $font-size-lg;
+    cursor: pointer;
   }
 }
 

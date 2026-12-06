@@ -7,8 +7,9 @@ describe("UITeamBar", () => {
     window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     const { container } = render(
       <UITeamBar
+        teamId={1}
         name="Red Rockets"
-        colorToken="team-1"
+        color="#e03131" emblem="Bento"
         total={300}
         previousTotal={150}
         maxTotal={600}

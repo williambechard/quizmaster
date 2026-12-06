@@ -1,6 +1,6 @@
 // Player session state: joining a room, resuming after a reload, the live room state, and the
 // current round, reveal, bonus, and end.
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   SERVER_EVENTS,
   type BonusAnnouncement,
@@ -20,6 +20,7 @@ import {
   storeSession,
   submitAnswer,
 } from "../services/roomSocket";
+import { phoneAudio } from "../lib/audio";
 
 export type PlayerView =
   { status: "join" } | { status: "waiting"; roomCode: string; playerId: string; teamId: number };
@@ -29,6 +30,8 @@ export interface PlayerSession {
   room: RoomState | null;
   round: RoundView | null;
   reveal: RevealView | null;
+  /** The round's deadline, used as the seed for the reveal timing (the same seed the projector uses). */
+  revealSeed: number;
   result: PlayerResult | null;
   bonus: BonusAnnouncement | null;
   ended: GameEnded | null;
@@ -36,6 +39,8 @@ export interface PlayerSession {
   join(roomCode: string, displayName: string): Promise<string | null>;
   /** Returns an error code, or null when the answer was accepted. */
   answer(value: string | number): Promise<string | null>;
+  /** Forgets the room and returns to the room code and name screen. */
+  leave(): void;
 }
 
 export function usePlayerSession(): PlayerSession {
@@ -43,10 +48,26 @@ export function usePlayerSession(): PlayerSession {
   const [room, setRoom] = useState<RoomState | null>(null);
   const [round, setRound] = useState<RoundView | null>(null);
   const [reveal, setReveal] = useState<RevealView | null>(null);
+  const [revealSeed, setRevealSeed] = useState(0);
+  // The deadline of the round in play, kept so the reveal can use the projector's timing seed.
+  const roundSeed = useRef(0);
   const [result, setResult] = useState<PlayerResult | null>(null);
   const [bonus, setBonus] = useState<BonusAnnouncement | null>(null);
   const [ended, setEnded] = useState<GameEnded | null>(null);
   const [roomCode, setRoomCode] = useState<string | null>(null);
+
+  // Clears this player's room and every screen state, and shows the code entry screen.
+  const resetToJoin = useCallback((): void => {
+    clearStoredSession();
+    setRoomCode(null);
+    setView({ status: "join" });
+    setRoom(null);
+    setRound(null);
+    setReveal(null);
+    setResult(null);
+    setBonus(null);
+    setEnded(null);
+  }, []);
 
   useEffect(() => {
     const stored = loadStoredSession();
@@ -68,15 +89,24 @@ export function usePlayerSession(): PlayerSession {
     const unsubscribers = [
       onRoomState((state) => {
         setRoom((current) => (current && current.version > state.version ? current : state));
+        if (state.phase === "lobby") {
+          // The host reset the room for another game: clear the last game's screens.
+          setRound(null);
+          setReveal(null);
+          setResult(null);
+          setBonus(null);
+          setEnded(null);
+        }
       }),
       onServerEvent<RoundView>(SERVER_EVENTS.roundStarted, (payload) => {
+        roundSeed.current = payload.deadlineMs;
         setRound(payload);
         setReveal(null);
         setResult(null);
       }),
       onServerEvent<RevealView>(SERVER_EVENTS.roundRevealed, (payload) => {
+        setRevealSeed(roundSeed.current);
         setReveal(payload);
-        setRound(null);
       }),
       onServerEvent<PlayerResult>(SERVER_EVENTS.playerResult, (payload) => setResult(payload)),
       onServerEvent<BonusAnnouncement>(SERVER_EVENTS.bonusAnnounced, (payload) =>
@@ -85,15 +115,7 @@ export function usePlayerSession(): PlayerSession {
       onServerEvent<GameEnded>(SERVER_EVENTS.gameEnded, (payload) => {
         if (payload.reason === "host_ended") {
           // The host ended the game early: forget this room and show the code entry screen.
-          clearStoredSession();
-          setRoomCode(null);
-          setView({ status: "join" });
-          setRoom(null);
-          setRound(null);
-          setReveal(null);
-          setResult(null);
-          setBonus(null);
-          setEnded(null);
+          resetToJoin();
           return;
         }
         setEnded(payload);
@@ -104,9 +126,11 @@ export function usePlayerSession(): PlayerSession {
         unsubscribe();
       }
     };
-  }, []);
+  }, [resetToJoin]);
 
   async function join(code: string, displayName: string): Promise<string | null> {
+    // A tap on Join is the gesture that lets the phone play sound.
+    phoneAudio.unlock();
     const response = await joinRoom(code, displayName);
     if (!response.ok) {
       return response.error;
@@ -130,5 +154,5 @@ export function usePlayerSession(): PlayerSession {
     return response.ok ? null : response.error;
   }
 
-  return { view, room, round, reveal, result, bonus, ended, join, answer };
+  return { view, room, round, reveal, revealSeed, result, bonus, ended, join, answer, leave: resetToJoin };
 }

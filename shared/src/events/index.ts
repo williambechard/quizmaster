@@ -16,6 +16,7 @@ export const CLIENT_EVENTS = {
   hostPause: "host:pause",
   hostResume: "host:resume",
   hostEnd: "host:end",
+  hostReset: "host:reset",
 } as const;
 
 /** Events the server sends to clients. */

@@ -1,0 +1,58 @@
+@use "tokens" as *;
+
+// The disk: a coloured ring that empties clockwise (the part still filled is the time left).
+.ui-timer-disk {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: $radius-pill;
+  background: conic-gradient(var(--disk-color) var(--progress), $color-neutral-700 0);
+  box-shadow: $shadow-md;
+
+  &--md {
+    width: 6rem;
+    height: 6rem;
+  }
+
+  &--lg {
+    width: 11rem;
+    height: 11rem;
+  }
+
+  &--high {
+    --disk-color: #{$color-success};
+  }
+
+  &--mid {
+    --disk-color: #{$color-warning};
+  }
+
+  &--low {
+    --disk-color: #{$color-danger};
+  }
+
+  // The number sits on a dark inner disk, so it stays readable over any colour.
+  &__number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: $radius-pill;
+    background: $color-neutral-900;
+    color: $color-neutral-0;
+    font-weight: $font-weight-bold;
+  }
+}
+
+.ui-timer-disk--md .ui-timer-disk__number {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: $font-size-xl;
+}
+
+.ui-timer-disk--lg .ui-timer-disk__number {
+  width: 8.5rem;
+  height: 8.5rem;
+  font-size: $font-size-display;
+}

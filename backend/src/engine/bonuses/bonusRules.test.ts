@@ -94,9 +94,9 @@ describe("teamStreakQualifiers", () => {
 describe("rankStandings", () => {
   it("shares a rank between equal totals", () => {
     const ranked = rankStandings([
-      { teamId: 1, name: "A", colorToken: "team-1", total: 300 },
-      { teamId: 2, name: "B", colorToken: "team-2", total: 200 },
-      { teamId: 3, name: "C", colorToken: "team-3", total: 200 },
+      { teamId: 1, name: "A", color: "team-1", emblem: "emblem-1", total: 300 },
+      { teamId: 2, name: "B", color: "team-2", emblem: "emblem-2", total: 200 },
+      { teamId: 3, name: "C", color: "team-3", emblem: "emblem-3", total: 200 },
     ]);
     expect(ranked.map((row) => [row.teamId, row.rank])).toEqual([
       [1, 1],

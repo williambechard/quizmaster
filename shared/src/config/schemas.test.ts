@@ -11,18 +11,18 @@ describe("teamsConfigSchema", () => {
   it("accepts a valid two-team list", () => {
     const result = teamsConfigSchema.safeParse({
       teams: [
-        { id: 1, name: "Red", colorToken: "team-1", emblem: "rocket" },
-        { id: 2, name: "Blue", colorToken: "team-2", emblem: "bolt" },
+        { id: 1, name: "Red", color: "#e03131", emblem: "rocket" },
+        { id: 2, name: "Blue", color: "#1971c2", emblem: "bolt" },
       ],
     });
     expect(result.success).toBe(true);
   });
 
-  it("rejects a color that is not a team token", () => {
+  it("rejects a color that is not a hex value", () => {
     const result = teamsConfigSchema.safeParse({
       teams: [
-        { id: 1, name: "Red", colorToken: "#ff0000", emblem: "rocket" },
-        { id: 2, name: "Blue", colorToken: "team-2", emblem: "bolt" },
+        { id: 1, name: "Red", color: "red", emblem: "rocket" },
+        { id: 2, name: "Blue", color: "#1971c2", emblem: "bolt" },
       ],
     });
     expect(result.success).toBe(false);
@@ -74,6 +74,7 @@ describe("gameConfigSchema rooms", () => {
       defaultTimeLimitSeconds: 20,
       revealSeconds: 8,
       readySeconds: 3,
+      typeMsPerCharacter: 35,
       basePoints: 100,
       speedBonusCap: 50,
     },

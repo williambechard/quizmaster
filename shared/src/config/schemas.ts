@@ -11,6 +11,7 @@ export const gameConfigSchema = z.object({
     defaultTimeLimitSeconds: z.number().int().min(5).max(120),
     revealSeconds: z.number().int().min(2).max(60),
     readySeconds: z.number().int().min(0).max(30),
+    typeMsPerCharacter: z.number().int().min(0).max(500),
     basePoints: nonNegativeInt.max(10000),
     speedBonusCap: nonNegativeInt.max(10000),
   }),
@@ -64,7 +65,7 @@ export const teamsConfigSchema = z.object({
       z.object({
         id: positiveInt,
         name: z.string().min(1).max(40),
-        colorToken: z.string().regex(/^team-[1-8]$/, "colorToken must be team-1 to team-8"),
+        color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "color must be a hex colour like #e03131"),
         emblem: z.string().min(1).max(40),
       }),
     )
@@ -79,7 +80,8 @@ export const bonusesConfigSchema = z.object({
         key: z.string().regex(/^[a-z][a-z-]*$/, "key must be lowercase words joined by hyphens"),
         title: z.string().min(1).max(60),
         type: z.enum(["checkpoint", "random"]),
-        points: nonNegativeInt.max(10000),
+        points: nonNegativeInt.max(10000).optional(),
+        pointsPerCorrect: nonNegativeInt.max(1000).optional(),
         probability: unitInterval.optional(),
         confidenceWindowFraction: unitInterval.optional(),
       }),
@@ -87,6 +89,11 @@ export const bonusesConfigSchema = z.object({
     .refine(
       (bonuses) => bonuses.every((b) => b.type !== "random" || b.probability !== undefined),
       "every random bonus needs a probability",
+    )
+    .refine(
+      (bonuses) =>
+        bonuses.every((b) => (b.points === undefined) !== (b.pointsPerCorrect === undefined)),
+      "each bonus needs exactly one of points or pointsPerCorrect",
     ),
 });
 

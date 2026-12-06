@@ -1,0 +1,69 @@
+@use "tokens" as *;
+
+// The individual standings: a fixed header, then rows that scroll within the space they are given.
+.ui-player-leaderboard {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: 28rem;
+  min-height: 0;
+  padding: $space-4;
+  border-radius: $radius-lg;
+  background: $color-scrim;
+
+  &__header,
+  &__row {
+    display: grid;
+    grid-template-columns: 3.5rem 3rem 9rem 1fr 6rem;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-2 $space-3;
+  }
+
+  &__header {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-bold;
+    color: $color-neutral-400;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+  }
+
+  &__row {
+    font-size: $font-size-lg;
+    border-bottom: 1px solid $color-neutral-700;
+  }
+
+  &__rank {
+    font-weight: $font-weight-bold;
+    color: $color-warning;
+  }
+
+  &__team {
+    font-size: $font-size-md;
+    color: $color-neutral-400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__name {
+    font-weight: $font-weight-bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__points {
+    text-align: right;
+    font-weight: $font-weight-bold;
+  }
+}

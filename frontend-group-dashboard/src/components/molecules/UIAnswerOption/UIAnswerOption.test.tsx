@@ -8,7 +8,14 @@ describe("UIAnswerOption", () => {
   it("shows no green and no fill before the reveal", () => {
     const { container } = render(
       <ul>
-        <UIAnswerOption label="Mars" revealed={false} correct share={0.5} entrance={entrance} />
+        <UIAnswerOption
+          label="Mars"
+          revealed={false}
+          flashing={false}
+          correct
+          share={0.5}
+          entrance={entrance}
+        />
       </ul>,
     );
     expect(container.querySelector(".ui-answer-option--correct")).toBeNull();
@@ -18,7 +25,14 @@ describe("UIAnswerOption", () => {
   it("turns green when correct and fills by its share on reveal", () => {
     const { container } = render(
       <ul>
-        <UIAnswerOption label="Mars" revealed correct share={0.25} entrance={entrance} />
+        <UIAnswerOption
+          label="Mars"
+          revealed
+          correct
+          flashing={false}
+          share={0.25}
+          entrance={entrance}
+        />
       </ul>,
     );
     expect(container.querySelector(".ui-answer-option--correct")).not.toBeNull();

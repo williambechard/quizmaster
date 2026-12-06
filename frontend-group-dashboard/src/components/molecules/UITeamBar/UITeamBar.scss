@@ -1,6 +1,17 @@
 @use "tokens" as *;
 
 // The fill rises from the previous score to the new one.
+// A short glow in the team's colour, for the bonus winner.
+@keyframes ui-team-bar-bonus {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--team-color);
+  }
+  50% {
+    box-shadow: 0 0 0 $space-3 var(--team-color);
+  }
+}
+
 @keyframes ui-team-bar-tally {
   from {
     height: var(--bar-from);
@@ -10,20 +21,10 @@
   }
 }
 
-// The +points label rises with the top of the fill, then fades out.
-@keyframes ui-team-bar-gain {
-  from {
-    bottom: var(--bar-from);
-    opacity: 1;
-  }
-  to {
-    bottom: var(--bar-height);
-    opacity: 0;
-  }
-}
-
 .ui-team-bar {
   display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
   flex-direction: column;
   align-items: center;
   gap: $space-2;
@@ -31,17 +32,20 @@
 
   &__score {
     margin: 0;
+    padding: $space-1 $space-4;
+    border-radius: $radius-lg;
+    background: $color-scrim;
     font-size: $font-size-xl;
     font-weight: $font-weight-bold;
     color: $color-neutral-0;
   }
 
   &__track {
-    position: relative;
     display: flex;
     align-items: flex-end;
     width: 100%;
-    height: 20rem;
+    flex: 1 1 auto;
+    min-height: 6rem;
     border-radius: $radius-lg;
     background: $color-neutral-700;
     overflow: hidden;
@@ -51,30 +55,25 @@
     width: 100%;
     height: var(--bar-height);
     background: var(--team-color);
-    animation: ui-team-bar-tally $motion-tally $ease-standard both;
+    animation: ui-team-bar-tally $motion-tally $ease-standard var(--tally-delay) both;
 
     @media (prefers-reduced-motion: reduce) {
       animation: none;
     }
   }
 
-  &__gain {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: var(--bar-height);
-    margin: 0;
-    padding: $space-1 0;
-    text-align: center;
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    color: $color-neutral-0;
-    animation: ui-team-bar-gain $motion-tally $ease-standard both;
+  // The bonus winner glows three times, starting once its points have landed.
+  &__track--bonus {
+    animation: ui-team-bar-bonus $motion-slow $ease-standard $motion-tally 3;
 
     @media (prefers-reduced-motion: reduce) {
       animation: none;
-      opacity: 0;
     }
+  }
+
+  // The badge hangs half off the left edge of the name label.
+  &__name > .ui-team-emblem {
+    margin-inline-start: -$space-10;
   }
 
   &__name {
@@ -82,6 +81,9 @@
     align-items: center;
     gap: $space-2;
     margin: 0;
+    padding: $space-1 $space-4;
+    border-radius: $radius-lg;
+    background: $color-scrim;
     font-size: $font-size-lg;
     color: $color-neutral-0;
   }

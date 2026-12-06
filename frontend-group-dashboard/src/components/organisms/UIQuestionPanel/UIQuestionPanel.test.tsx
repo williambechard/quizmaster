@@ -13,6 +13,7 @@ const round: RoundView = {
   deadlineMs: Date.now() + 20_000,
   serverNowMs: Date.now(),
   answersOpenAtMs: Date.now(),
+  questionShownAtMs: Date.now(),
   paused: false,
 };
 

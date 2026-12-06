@@ -1,10 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Route, Routes, useParams } from "react-router";
 import type { BonusAnnouncement } from "@quiz/shared";
 import { JoinScreen } from "../screens/JoinScreen/JoinScreen";
 import { WaitingScreen } from "../screens/WaitingScreen/WaitingScreen";
 import { UIBonusBanner } from "../components/molecules/UIBonusBanner/UIBonusBanner";
 import { usePlayerSession } from "../hooks/usePlayerSession";
+import { phoneAudio } from "../lib/audio";
+import { revealLandingMs } from "@quiz/ui";
 
 // Game screens load on demand. JoinRoute preloads them while players wait, so the first
 // question appears without a download delay (fairness, plan 010).
@@ -34,6 +36,44 @@ function JoinRoute() {
     preloadGameScreens();
   }, []);
 
+  // Music: the lobby track while waiting for the host, the game track while a game runs, and
+  // silence on the join screen and once the game is over.
+  const inGame = session.round !== null || session.reveal !== null || session.room?.phase === "started";
+  useEffect(() => {
+    if (session.view.status !== "waiting" || session.ended) {
+      phoneAudio.stopMusic();
+    } else if (inGame) {
+      phoneAudio.playMusic("game");
+    } else {
+      phoneAudio.playMusic("lobby");
+    }
+  }, [session.view.status, session.ended, inGame]);
+
+  // The result shows once the projector's green has landed on the correct answer, not when the
+  // reveal arrives, so the phone and the projector reveal together.
+  const revealLandMs = session.reveal ? revealLandingMs(session.reveal.teams.length, session.revealSeed) : 0;
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    if (!session.reveal) {
+      setRevealed(false);
+      return undefined;
+    }
+    setRevealed(false);
+    const timer = setTimeout(() => setRevealed(true), revealLandMs);
+    return () => clearTimeout(timer);
+  }, [session.reveal, revealLandMs]);
+
+  // The result is revealed once, when the green lands on the correct answer: confirm if the player
+  // got it right, wrong otherwise (including no answer).
+  const playedReveal = useRef<unknown>(null);
+  useEffect(() => {
+    if (!revealed || !session.reveal || playedReveal.current === session.reveal) {
+      return;
+    }
+    playedReveal.current = session.reveal;
+    phoneAudio.playSfx(session.result?.correct ? "correct" : "wrong");
+  }, [revealed, session.reveal, session.result]);
+
   let screen;
   if (session.view.status !== "waiting") {
     screen = <JoinScreen initialCode={code} onJoin={session.join} />;
@@ -43,9 +83,10 @@ function JoinRoute() {
         ended={session.ended}
         teamId={teamId ?? 0}
         playerTotal={session.result?.playerTotal ?? 0}
+        onLeave={session.leave}
       />
     );
-  } else if (session.reveal) {
+  } else if (session.reveal && revealed) {
     screen = <RevealScreen reveal={session.reveal} result={session.result} teamId={teamId ?? 0} />;
   } else if (session.round) {
     screen = <QuestionScreen round={session.round} onAnswer={session.answer} />;

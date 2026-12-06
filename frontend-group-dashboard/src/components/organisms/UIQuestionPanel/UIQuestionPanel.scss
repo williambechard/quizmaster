@@ -15,6 +15,9 @@
 
   &__progress {
     margin: 0;
+    padding: $space-1 $space-4;
+    border-radius: $radius-lg;
+    background: $color-scrim;
     font-size: $font-size-lg;
     color: $color-neutral-0;
     opacity: 0.8;
@@ -22,17 +25,28 @@
 
   &__text {
     margin: 0;
+    padding: $space-4 $space-8;
+    border-radius: $radius-lg;
+    background: $color-scrim;
     font-size: $font-size-display;
     font-weight: $font-weight-bold;
     line-height: $line-height-tight;
     color: $color-neutral-0;
   }
 
+
+  // The timer eases in as it appears, after the question has typed out.
+  &__timer-reveal {
+    animation: ui-timer-reveal $motion-base $ease-standard both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
   &__timer {
-    margin: 0;
-    font-size: $font-size-display;
-    font-weight: $font-weight-bold;
-    color: $color-warning;
+    display: flex;
+    justify-content: center;
 
     &--hidden {
       visibility: hidden;
@@ -49,6 +63,9 @@
 
   &__ready {
     margin: 0;
+    padding: $space-2 $space-6;
+    border-radius: $radius-lg;
+    background: $color-scrim;
     font-size: $font-size-display;
     font-weight: $font-weight-bold;
     color: $color-neutral-0;
@@ -76,6 +93,17 @@
     font-size: $font-size-xl;
   }
 
+  &__mystery {
+    margin: 0;
+    padding: $space-6 $space-10;
+    border-radius: $radius-lg;
+    background: $color-neutral-700;
+    color: $color-neutral-0;
+    font-size: $font-size-display;
+    font-weight: $font-weight-bold;
+    box-shadow: $shadow-sm;
+  }
+
   &__correct-number {
     margin: 0;
     padding: $space-6 $space-10;
@@ -87,3 +115,15 @@
     box-shadow: $shadow-sm;
   }
 }
+
+@keyframes ui-timer-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+

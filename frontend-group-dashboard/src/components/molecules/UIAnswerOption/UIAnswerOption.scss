@@ -9,10 +9,11 @@
   background: $color-brand-primary;
   color: $color-text-on-brand;
   box-shadow: $shadow-sm;
-  transition: background-color $motion-slow $ease-standard;
+  transition: background-color $motion-fast $ease-standard;
 
   // Revealed correct answer: green.
-  &--correct {
+  &--correct,
+  &--flash {
     background: $color-success;
   }
 

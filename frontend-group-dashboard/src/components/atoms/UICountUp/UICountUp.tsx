@@ -9,10 +9,12 @@ export interface UICountUpProps {
   from?: number;
   /** How long the count takes, in ms. */
   durationMs?: number;
+  /** Wait this long before counting, in ms. The number shows the from value until then. */
+  delayMs?: number;
 }
 
 /** Counts from `from` (zero by default) up to `value`. With reduced motion on, it shows the final number at once. */
-export function UICountUp({ value, from = 0, durationMs = COUNT_MS }: UICountUpProps) {
+export function UICountUp({ value, from = 0, durationMs = COUNT_MS, delayMs = 0 }: UICountUpProps) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [counted, setCounted] = useState(from);
   const shown = reduceMotion ? value : counted;
@@ -22,9 +24,9 @@ export function UICountUp({ value, from = 0, durationMs = COUNT_MS }: UICountUpP
       return undefined;
     }
     let frame = 0;
-    const started = performance.now();
+    const started = performance.now() + delayMs;
     const tick = (now: number) => {
-      const progress = Math.min(1, (now - started) / durationMs);
+      const progress = Math.min(1, Math.max(0, (now - started) / durationMs));
       setCounted(Math.round(from + (value - from) * progress));
       if (progress < 1) {
         frame = requestAnimationFrame(tick);
@@ -32,7 +34,7 @@ export function UICountUp({ value, from = 0, durationMs = COUNT_MS }: UICountUpP
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [value, from, durationMs, reduceMotion]);
+  }, [value, from, durationMs, delayMs, reduceMotion]);
 
   return <span className="ui-count-up">{shown}</span>;
 }

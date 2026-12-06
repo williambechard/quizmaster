@@ -1,0 +1,663 @@
+﻿{
+  "$comment": "Animated background for the projector (tsparticles, MIT, plus a breathing gradient glow). One background (particle effect) and one colour palette are chosen for each question, in random order with no repeats until all have shown. Each palette has a dark base colour, a glow colour behind the gradient, and particle colours. Every palette is checked against white text (WCAG contrast of at least 4.5) by the test suite. breatheSeconds is one full breath of the glow. Each background\u0027s options are tsparticles options (https://particles.js.org). Move speeds are at least 1.5, so the particles keep moving. Read by frontend-group-dashboard/src/components/organisms/UIProjectorBackground.",
+  "backgrounds": [
+    {
+      "id": "preset-ambient",
+      "label": "Ambient",
+      "options": {
+        "preset": "ambient",
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        }
+      }
+    },
+    {
+      "id": "preset-big-circles",
+      "label": "Big circles",
+      "options": {
+        "preset": "big-circles",
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        }
+      }
+    },
+    {
+      "id": "preset-hyperspace",
+      "label": "Hyperspace",
+      "options": {
+        "preset": "hyperspace",
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        }
+      }
+    },
+    {
+      "id": "preset-meteors",
+      "label": "Meteors",
+      "options": {
+        "preset": "meteors",
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        },
+        "particles": {
+          "number": {
+            "value": 40
+          },
+          "opacity": {
+            "value": {
+              "min": 0,
+              "max": 1
+            },
+            "animation": {
+              "enable": true,
+              "sync": true,
+              "speed": 0.2,
+              "startValue": "random",
+              "destroy": "min",
+              "count": 1
+            }
+          },
+          "paint": {
+            "color": {
+              "value": "#ced4da"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "preset-snow",
+      "label": "Snow preset",
+      "options": {
+        "preset": "snow",
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        }
+      }
+    },
+    {
+      "id": "preset-squares",
+      "label": "Squares",
+      "options": {
+        "preset": "squares",
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        },
+        "particles": {
+          "number": {
+            "value": 20
+          },
+          "size": {
+            "value": {
+              "min": 1,
+              "max": 500
+            },
+            "animation": {
+              "enable": true,
+              "startValue": "random",
+              "speed": 60,
+              "sync": true,
+              "destroy": "max"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "preset-stars",
+      "label": "Stars",
+      "options": {
+        "preset": "stars",
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        }
+      }
+    },
+    {
+      "id": "preset-triangles",
+      "label": "Triangles",
+      "options": {
+        "preset": "triangles",
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        }
+      }
+    },
+    {
+      "id": "starfield",
+      "label": "Starfield",
+      "options": {
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        },
+        "particles": {
+          "number": {
+            "value": 160,
+            "density": {
+              "enable": true,
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "color": {
+            "value": "#ffffff"
+          },
+          "shape": {
+            "type": "circle"
+          },
+          "size": {
+            "value": {
+              "min": 0.5,
+              "max": 2
+            }
+          },
+          "opacity": {
+            "value": {
+              "min": 0.3,
+              "max": 1
+            },
+            "animation": {
+              "enable": true,
+              "speed": 1,
+              "sync": false,
+              "minimumValue": 0.2
+            }
+          },
+          "move": {
+            "enable": true,
+            "speed": {
+              "min": 2,
+              "max": 4
+            },
+            "direction": "outside",
+            "straight": true,
+            "outModes": {
+              "default": "out"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "fireflies",
+      "label": "Fireflies",
+      "options": {
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        },
+        "particles": {
+          "number": {
+            "value": 45,
+            "density": {
+              "enable": true,
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "color": {
+            "value": ["#ffd43b", "#fab005"]
+          },
+          "shape": {
+            "type": "circle"
+          },
+          "size": {
+            "value": {
+              "min": 2,
+              "max": 4
+            }
+          },
+          "opacity": {
+            "value": {
+              "min": 0.2,
+              "max": 1
+            },
+            "animation": {
+              "enable": true,
+              "speed": 1.5,
+              "sync": false,
+              "minimumValue": 0
+            }
+          },
+          "move": {
+            "enable": true,
+            "speed": {
+              "min": 1.5,
+              "max": 3
+            },
+            "direction": "none",
+            "random": true,
+            "outModes": {
+              "default": "bounce"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bubbles",
+      "label": "Bubbles",
+      "options": {
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        },
+        "particles": {
+          "number": {
+            "value": 30,
+            "density": {
+              "enable": true,
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "color": {
+            "value": ["#3b5bdb", "#7048e8", "#1c7ed6"]
+          },
+          "shape": {
+            "type": "circle"
+          },
+          "size": {
+            "value": {
+              "min": 8,
+              "max": 30
+            }
+          },
+          "opacity": {
+            "value": {
+              "min": 0.15,
+              "max": 0.4
+            }
+          },
+          "move": {
+            "enable": true,
+            "speed": {
+              "min": 1.5,
+              "max": 3
+            },
+            "direction": "top",
+            "outModes": {
+              "default": "out"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "constellation",
+      "label": "Constellation",
+      "options": {
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        },
+        "particles": {
+          "number": {
+            "value": 70,
+            "density": {
+              "enable": true,
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "color": {
+            "value": "#ffffff"
+          },
+          "shape": {
+            "type": "circle"
+          },
+          "size": {
+            "value": {
+              "min": 1,
+              "max": 2
+            }
+          },
+          "opacity": {
+            "value": {
+              "min": 0.4,
+              "max": 0.9
+            }
+          },
+          "move": {
+            "enable": true,
+            "speed": {
+              "min": 1.5,
+              "max": 2.5
+            },
+            "direction": "none",
+            "random": true,
+            "outModes": {
+              "default": "bounce"
+            }
+          },
+          "links": {
+            "enable": true,
+            "distance": 150,
+            "color": "#ffffff",
+            "opacity": 0.25,
+            "width": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "snow",
+      "label": "Snow",
+      "options": {
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        },
+        "particles": {
+          "number": {
+            "value": 120,
+            "density": {
+              "enable": true,
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "color": {
+            "value": "#ffffff"
+          },
+          "shape": {
+            "type": "circle"
+          },
+          "size": {
+            "value": {
+              "min": 1,
+              "max": 4
+            }
+          },
+          "opacity": {
+            "value": {
+              "min": 0.5,
+              "max": 1
+            }
+          },
+          "move": {
+            "enable": true,
+            "speed": {
+              "min": 1.5,
+              "max": 3
+            },
+            "direction": "bottom",
+            "wobble": {
+              "enable": true,
+              "distance": 15,
+              "speed": 8
+            },
+            "outModes": {
+              "default": "out"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "confetti",
+      "label": "Confetti",
+      "options": {
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        },
+        "particles": {
+          "number": {
+            "value": 60,
+            "density": {
+              "enable": true,
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "color": {
+            "value": [
+              "#e03131",
+              "#1971c2",
+              "#2f9e44",
+              "#f08c00",
+              "#9c36b5",
+              "#e8590c",
+              "#0c8599",
+              "#d6336c"
+            ]
+          },
+          "shape": {
+            "type": "square"
+          },
+          "size": {
+            "value": {
+              "min": 3,
+              "max": 6
+            }
+          },
+          "opacity": {
+            "value": {
+              "min": 0.6,
+              "max": 1
+            }
+          },
+          "rotate": {
+            "value": {
+              "min": 0,
+              "max": 360
+            },
+            "animation": {
+              "enable": true,
+              "speed": 8,
+              "sync": false
+            }
+          },
+          "move": {
+            "enable": true,
+            "speed": {
+              "min": 1.5,
+              "max": 3
+            },
+            "direction": "bottom",
+            "outModes": {
+              "default": "out"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "brand-links",
+      "label": "Brand links",
+      "options": {
+        "fpsLimit": 60,
+        "detectRetina": true,
+        "fullScreen": {
+          "enable": false
+        },
+        "background": {
+          "color": {
+            "value": "#121417"
+          }
+        },
+        "particles": {
+          "number": {
+            "value": 55,
+            "density": {
+              "enable": true,
+              "width": 1920,
+              "height": 1080
+            }
+          },
+          "color": {
+            "value": ["#3b5bdb", "#7048e8"]
+          },
+          "shape": {
+            "type": "circle"
+          },
+          "size": {
+            "value": {
+              "min": 2,
+              "max": 4
+            }
+          },
+          "opacity": {
+            "value": {
+              "min": 0.5,
+              "max": 0.9
+            }
+          },
+          "move": {
+            "enable": true,
+            "speed": {
+              "min": 1.5,
+              "max": 2.5
+            },
+            "direction": "none",
+            "random": true,
+            "outModes": {
+              "default": "bounce"
+            }
+          },
+          "links": {
+            "enable": true,
+            "distance": 130,
+            "color": "#3b5bdb",
+            "opacity": 0.4,
+            "width": 1.5
+          }
+        }
+      }
+    }
+  ],
+  "order": "sequential",
+  "breatheSeconds": 8,
+  "palettes": [
+    {
+      "particles": ["#3b5bdb", "#7048e8"],
+      "background": "#121417",
+      "id": "midnight",
+      "glow": "#1e2a5e"
+    },
+    {
+      "particles": ["#b197fc", "#9775fa"],
+      "background": "#1a1028",
+      "id": "aubergine",
+      "glow": "#3d1d5c"
+    },
+    {
+      "particles": ["#51cf66", "#94d82d"],
+      "background": "#0f1f16",
+      "id": "forest",
+      "glow": "#1d4d2f"
+    },
+    {
+      "particles": ["#ff922b", "#ffd43b"],
+      "background": "#1f1410",
+      "id": "ember",
+      "glow": "#5c2a14"
+    },
+    {
+      "particles": ["#22b8cf", "#74c0fc"],
+      "background": "#0b1d26",
+      "id": "ocean",
+      "glow": "#0f4c5c"
+    },
+    {
+      "particles": ["#adb5bd", "#ced4da"],
+      "background": "#1b1f24",
+      "id": "slate",
+      "glow": "#343a40"
+    }
+  ]
+}

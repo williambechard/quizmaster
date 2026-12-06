@@ -4,7 +4,8 @@ import type { StandingRow } from "@quiz/shared";
 export interface TeamScore {
   teamId: number;
   name: string;
-  colorToken: string;
+  color: string;
+  emblem: string;
   total: number;
 }
 
@@ -13,7 +14,8 @@ export function rankStandings(teams: readonly TeamScore[]): StandingRow[] {
   return sorted.map((team) => ({
     teamId: team.teamId,
     name: team.name,
-    colorToken: team.colorToken,
+    color: team.color,
+    emblem: team.emblem,
     total: team.total,
     // One plus the number of teams with a strictly higher total.
     rank: teams.filter((other) => other.total > team.total).length + 1,

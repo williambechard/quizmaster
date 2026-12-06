@@ -1,0 +1,40 @@
+@use "tokens" as *;
+
+// Drawn over the projector stage. Clicks and hovers pass straight through it.
+.ui-celebration {
+  position: fixed;
+  inset: 0;
+  z-index: $z-overlay;
+  overflow: hidden;
+  pointer-events: none;
+
+  // Each piece starts at the burst point, flies out in its own direction, then falls and fades.
+  &__piece {
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    border-radius: $radius-sm;
+    background: var(--color);
+    opacity: 0;
+    animation: ui-celebration-burst var(--life) cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay) both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes ui-celebration-burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--spin));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--spin));
+  }
+}

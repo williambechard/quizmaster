@@ -12,7 +12,7 @@
   &__next {
     margin: 0;
     font-size: $font-size-sm;
-    color: $color-text-secondary;
+    color: $color-neutral-400;
   }
 
   &__verdict {
@@ -48,7 +48,7 @@
 
     dt {
       font-size: $font-size-sm;
-      color: $color-text-secondary;
+      color: $color-neutral-400;
     }
 
     dd {

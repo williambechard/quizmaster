@@ -1,31 +1,86 @@
 @use "tokens" as *;
 
 .end-screen {
+  box-sizing: border-box;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $space-4;
-  padding: $space-8 $space-4;
+  gap: $space-10;
+  padding: $space-8 $space-4 $space-12;
   text-align: center;
 
   &__title {
-    font-size: $font-size-xl;
+    font-size: $font-size-display;
     font-weight: $font-weight-bold;
+    line-height: $line-height-tight;
     margin: 0;
   }
 
-  &__placing,
+  &__placing {
+    margin: 0;
+    font-size: $font-size-lg;
+  }
+
   &__total {
     margin: 0;
     font-size: $font-size-md;
+    color: $color-neutral-400;
   }
 
+  // The standings scroll inside the space left over, so a long list never pushes the screen taller.
   &__list {
-    padding: 0;
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    padding: $space-2;
     margin: 0;
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: $space-2;
+    gap: $space-4;
+  }
+
+  // One team per row: the rank, the emblem, then the name and total.
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: $space-4;
+    text-align: left;
+  }
+
+  &__rank {
+    font-size: $font-size-display;
+    font-weight: $font-weight-bold;
+    color: $color-warning;
+    line-height: $line-height-tight;
+  }
+
+  &__team {
+    display: flex;
+    flex-direction: column;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+  }
+
+  &__team-total {
+    font-size: $font-size-md;
+    font-weight: $font-weight-medium;
+    color: $color-neutral-400;
+  }
+
+  // Full-size action button, with room around the label.
+  &__back {
+    margin-bottom: $space-8;
+    min-height: 4rem;
+    padding: $space-4 $space-8;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    border-radius: $radius-pill;
+    border: 2px solid $color-brand-primary;
+    background: $color-brand-primary;
+    color: $color-text-on-brand;
+    box-shadow: $shadow-md;
   }
 }

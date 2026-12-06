@@ -73,6 +73,10 @@ export type RemoveResult =
       error: "forbidden" | "not_found" | "not_in_lobby" | "seat_not_found";
     };
 
+export type ResetResult =
+  | { ok: true }
+  | { ok: false; error: "forbidden" | "not_found" | "not_started" };
+
 export interface SweepResult {
   closed: RoomState[];
   changed: string[];
@@ -108,6 +112,8 @@ export interface RoomService {
   touchHost(socketId: string): void;
   startRoom(roomCode: string, hostToken: string): HostResult;
   removeSeat(roomCode: string, hostToken: string, playerId: string): RemoveResult;
+  /** Puts a started room back in the lobby with the same code and seats. */
+  resetRoom(roomCode: string, hostToken: string): ResetResult;
   detachSocket(socketId: string): string[];
   snapshot(roomCode: string): RoomState | null;
   sweep(): SweepResult;
@@ -123,7 +129,7 @@ export interface GameSetup {
   rounds: number;
   timeLimitSeconds: number;
   set: QuestionSet;
-  teams: { id: number; name: string; colorToken: string }[];
+  teams: { id: number; name: string; color: string; emblem: string }[];
   players: { id: string; teamId: number; displayName: string; joinedAt: string }[];
 }
 
@@ -184,7 +190,8 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
     return config.teams.teams.slice(0, room.teamCount).map((team) => ({
       id: team.id,
       name: team.name,
-      colorToken: team.colorToken,
+      color: team.color,
+      emblem: team.emblem,
       memberCount: room.seats.filter((seat) => seat.teamId === team.id).length,
     }));
   }
@@ -441,6 +448,23 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
       return { ok: true, removedSocketId: seat.socketId };
     },
 
+    resetRoom(roomCode, hostToken) {
+      const room = findRoom(roomCode);
+      if (!room) {
+        return { ok: false, error: "not_found" };
+      }
+      if (!tokenMatchesHash(hostToken, room.hostTokenHash)) {
+        return { ok: false, error: "forbidden" };
+      }
+      if (room.phase !== "started") {
+        return { ok: false, error: "not_started" };
+      }
+      room.phase = "lobby";
+      room.version += 1;
+      logAudit("game.reset", room.code, { players: String(room.seats.length) });
+      return { ok: true };
+    },
+
     detachSocket(socketId) {
       const affected = new Set<string>();
       for (const room of rooms.values()) {
@@ -526,7 +550,8 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
         teams: config.teams.teams.slice(0, room.teamCount).map((team) => ({
           id: team.id,
           name: team.name,
-          colorToken: team.colorToken,
+          color: team.color,
+          emblem: team.emblem,
         })),
         players: room.seats.map((seat) => ({
           id: seat.id,

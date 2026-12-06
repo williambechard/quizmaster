@@ -25,24 +25,27 @@
     flex-direction: column;
     gap: $space-2;
     font-size: $font-size-sm;
-    color: $color-text-secondary;
+    color: $color-neutral-400;
   }
 
   &__input {
-    min-height: $size-touch-target;
+    min-height: 3.5rem;
     padding: $space-3;
-    font-size: $font-size-md;
+    font-size: $font-size-lg;
     border-radius: $radius-md;
-    border: 1px solid $color-text-secondary;
+    border: 2px solid $color-neutral-400;
+    background: $color-neutral-700;
+    color: $color-neutral-0;
   }
 
   &__submit {
-    min-height: $size-touch-target;
-    font-size: $font-size-md;
-    font-weight: $font-weight-medium;
+    min-height: 4rem;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
     border-radius: $radius-pill;
-    border: none;
+    border: 2px solid $color-brand-primary;
     background: $color-brand-primary;
+    box-shadow: $shadow-md;
     color: $color-text-on-brand;
   }
 

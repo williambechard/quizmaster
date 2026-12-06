@@ -14,7 +14,8 @@ export interface PlayerView {
 export interface TeamView {
   id: number;
   name: string;
-  colorToken: string;
+  color: string;
+  emblem: string;
   memberCount: number;
 }
 
@@ -38,6 +39,8 @@ export interface RoundView {
   options: string[] | null;
   timeLimitSeconds: number;
   /** Server clock timestamps (ms since epoch). Clients use the offset to count down. */
+  /** When the question starts typing out (server ms). Answers open once the typing is done. */
+  questionShownAtMs: number;
   /** When answers open (server ms). Before this, the question shows with a countdown and no answers. */
   answersOpenAtMs: number;
   deadlineMs: number;
@@ -48,7 +51,8 @@ export interface RoundView {
 export interface TeamRoundScore {
   teamId: number;
   name: string;
-  colorToken: string;
+  color: string;
+  emblem: string;
   roundPoints: number;
   total: number;
 }
@@ -56,7 +60,8 @@ export interface TeamRoundScore {
 export interface StandingRow {
   teamId: number;
   name: string;
-  colorToken: string;
+  color: string;
+  emblem: string;
   total: number;
   rank: number;
 }
@@ -90,12 +95,22 @@ export interface PlayerResult {
   points: number;
   streak: number;
   multiplier: number;
+  /** The multiplier before this answer, so the phone can animate the change. */
+  previousMultiplier: number;
   playerTotal: number;
+}
+
+export interface PlayerStanding {
+  displayName: string;
+  teamId: number;
+  total: number;
 }
 
 export interface GameEnded {
   roomCode: string;
   standings: StandingRow[];
+  /** Every player, highest total first. Ties go to the team with the better final place, then to name. */
+  players: PlayerStanding[];
   /** "host_ended" when the host pressed End, "completed" when the last round finished. */
   reason?: "host_ended" | "completed";
 }

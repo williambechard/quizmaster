@@ -3,10 +3,8 @@ import { describe, expect, it } from "vitest";
 import { UITeamBadge } from "./UITeamBadge";
 
 describe("UITeamBadge", () => {
-  it("draws a square in the team colour", () => {
-    const { container } = render(<UITeamBadge colorToken="team-2" />);
-    const svg = container.querySelector("svg");
-    expect(svg?.style.getPropertyValue("--team-color")).toBe("var(--color-team-2)");
-    expect(container.querySelector("rect")).not.toBeNull();
+  it("shows the team's emblem, or a dot in the team colour if the file is missing", () => {
+    const { container } = render(<UITeamBadge emblem="Bento" color="#e03131" />);
+    expect(container.querySelector(".ui-team-emblem")).not.toBeNull();
   });
 });

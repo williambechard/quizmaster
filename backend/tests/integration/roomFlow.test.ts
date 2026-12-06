@@ -119,8 +119,13 @@ describe("room flow over HTTP and Socket.IO", () => {
     ).rejects.toThrow(/unauthorized/);
   });
 
-  it("restores a dropped player with the same seat", async () => {
+  it("restores a dropped player with the same seat while the game is running", async () => {
     const room = await createRoom();
+    const host = await openSocket({
+      role: "host",
+      roomCode: room.roomCode,
+      hostToken: room.hostToken,
+    });
     const player = await openSocket();
     const join = await ask<{ ok: boolean; playerToken: string; teamId: number }>(
       player,
@@ -130,6 +135,7 @@ describe("room flow over HTTP and Socket.IO", () => {
         displayName: "Margaret",
       },
     );
+    await ask(host, "room:start", { roomCode: room.roomCode });
     player.disconnect();
 
     const again = await openSocket();
@@ -139,6 +145,23 @@ describe("room flow over HTTP and Socket.IO", () => {
     });
     expect(resumed.ok).toBe(true);
     expect(resumed.teamId).toBe(join.teamId);
+  });
+
+  it("does not restore a player in the lobby, so they start again from the code screen", async () => {
+    const room = await createRoom();
+    const player = await openSocket();
+    const join = await ask<{ ok: boolean; playerToken: string }>(player, "room:join", {
+      roomCode: room.roomCode,
+      displayName: "Margaret",
+    });
+    player.disconnect();
+
+    const again = await openSocket();
+    const resumed = await ask<{ ok: boolean; error?: string }>(again, "session:resume", {
+      roomCode: room.roomCode,
+      playerToken: join.playerToken,
+    });
+    expect(resumed).toEqual({ ok: false, error: "resume_refused" });
   });
 
   it("survives an oversized payload without crashing the server", async () => {

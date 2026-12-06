@@ -1,0 +1,43 @@
+@use "tokens" as *;
+
+// The final screen: the team bars and the individual standings side by side, in the same height.
+.ui-final-board {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: $space-6 $space-10 $space-10;
+
+  &__title {
+    margin: 0 0 $space-6;
+    font-size: $font-size-display;
+    font-weight: $font-weight-bold;
+    text-align: center;
+  }
+
+  &__body {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: $space-10;
+    align-items: stretch;
+  }
+
+  // The team bars take their own width, a little narrower than on the round screens so the
+  // leaderboard fits beside them.
+  .ui-team-bars {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: $space-12;
+    padding: 0;
+  }
+
+  // Roughly double the round screen's spacing between teams: the gap plus wider padding on each side.
+  .ui-team-bars__item {
+    padding: 0 $space-6;
+  }
+
+  .ui-team-bar {
+    width: 5rem;
+  }
+}

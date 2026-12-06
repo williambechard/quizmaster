@@ -75,7 +75,7 @@ beforeAll(async () => {
   const config = loadConfig();
   quiz = buildServer(env, {
     ...config,
-    game: { ...config.game, questions: { ...config.game.questions, readySeconds: 0 } },
+    game: { ...config.game, questions: { ...config.game.questions, readySeconds: 0, typeMsPerCharacter: 0 } },
   });
   await new Promise<void>((resolve) => quiz.httpServer.listen(0, "127.0.0.1", resolve));
   const { port } = quiz.httpServer.address() as AddressInfo;
