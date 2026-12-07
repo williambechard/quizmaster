@@ -22,6 +22,13 @@ const config = audioJson as AudioConfig;
 const MODES: SoundMode[] = ["all", "music-off", "muted"];
 const STORAGE_KEY = "quiz-projector-sound-mode";
 
+/** Starts a file. A blocked or failed play is logged, so it shows in the browser console. */
+function playAudio(audio: HTMLAudioElement, file: string): void {
+  audio.play().catch((error: unknown) => {
+    console.warn(`Projector sound did not play (${file}):`, error);
+  });
+}
+
 function loadMode(): SoundMode {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -93,7 +100,7 @@ class ProjectorAudio {
     const play = () => {
       const audio = new Audio(entry.file);
       audio.volume = entry.volume;
-      void audio.play().catch(() => undefined);
+      playAudio(audio, entry.file);
     };
     if (entry.delayMs && entry.delayMs > 0) {
       setTimeout(play, entry.delayMs);
@@ -111,7 +118,7 @@ class ProjectorAudio {
       return;
     }
     if (this.music && this.music.src.endsWith(entry.file)) {
-      void this.music.play().catch(() => undefined);
+      playAudio(this.music, entry.file);
       return;
     }
     this.music?.pause();
@@ -119,7 +126,7 @@ class ProjectorAudio {
     audio.loop = true;
     audio.volume = entry.volume;
     this.music = audio;
-    void audio.play().catch(() => undefined);
+    playAudio(audio, entry.file);
   }
 }
 

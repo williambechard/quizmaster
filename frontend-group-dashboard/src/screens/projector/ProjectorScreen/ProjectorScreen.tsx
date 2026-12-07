@@ -88,6 +88,31 @@ export function ProjectorScreen({ roomCode, hostToken }: ProjectorScreenProps) {
   // The flash, the landing, and when the team bars start to tally.
   const sequence = useRevealSequence(reveal, round?.options ?? null, round?.deadlineMs ?? 0);
 
+  // Browsers block sound until the page gets a click or key press. The first one anywhere on the
+  // projector unlocks sound, so the host does not have to find the sound button.
+  useEffect(() => {
+    if (projectorAudio.isUnlocked()) {
+      return undefined;
+    }
+    function unlockOnGesture(event: Event) {
+      // Buttons handle their own clicks, so their presses are left to them. Otherwise the sound
+      // toggle would unlock here and then change its mode in its own click handler.
+      if (event.target instanceof Element && event.target.closest("button")) {
+        return;
+      }
+      window.removeEventListener("pointerdown", unlockOnGesture);
+      window.removeEventListener("keydown", unlockOnGesture);
+      projectorAudio.unlock();
+      setSoundOn(true);
+    }
+    window.addEventListener("pointerdown", unlockOnGesture);
+    window.addEventListener("keydown", unlockOnGesture);
+    return () => {
+      window.removeEventListener("pointerdown", unlockOnGesture);
+      window.removeEventListener("keydown", unlockOnGesture);
+    };
+  }, []);
+
   // Announce once the room state is loaded, and again whenever the host asks.
   useEffect(() => {
     if (ready) {
@@ -239,8 +264,13 @@ export function ProjectorScreen({ roomCode, hostToken }: ProjectorScreenProps) {
           mode={soundMode}
           label={copy.projector.sound[soundMode]}
           onClick={() => {
-            projectorAudio.unlock();
-            projectorAudio.cycleMode();
+            // The first click only unlocks sound. Changing the mode waits for the next click, so the
+            // first click does not silence the music.
+            if (projectorAudio.isUnlocked()) {
+              projectorAudio.cycleMode();
+            } else {
+              projectorAudio.unlock();
+            }
             setSoundOn(true);
           }}
         />
