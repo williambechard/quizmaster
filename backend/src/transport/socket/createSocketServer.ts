@@ -10,6 +10,7 @@ import {
   hostAuthSchema,
   joinPayloadSchema,
   removeSeatPayloadSchema,
+  resetPayloadSchema,
   resumePayloadSchema,
   roomChannel,
   startPayloadSchema,
@@ -310,7 +311,7 @@ export function createSocketServer(
     });
 
     socket.on(CLIENT_EVENTS.hostReset, (raw: unknown, ack: unknown) => {
-      const parsed = startPayloadSchema.safeParse(raw);
+      const parsed = resetPayloadSchema.safeParse(raw);
       if (!parsed.success) {
         respond(ack, { ok: false, error: "invalid_payload" });
         return;
@@ -324,7 +325,8 @@ export function createSocketServer(
         respond(ack, { ok: false, error: "game_running" });
         return;
       }
-      const result = roomService.resetRoom(parsed.data.roomCode, token);
+      const { roomCode, ...settings } = parsed.data;
+      const result = roomService.resetRoom(roomCode, token, settings);
       if (!result.ok) {
         respond(ack, { ok: false, error: result.error });
         return;

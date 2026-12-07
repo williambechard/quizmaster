@@ -9,7 +9,7 @@ describe("JoinScreen", () => {
     render(<JoinScreen initialCode="k7xq9m" onJoin={onJoin} />);
 
     expect(screen.getByDisplayValue("K7XQ9M")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(copy.player.nameLabel), {
+    fireEvent.change(screen.getByLabelText(new RegExp(copy.player.nameLabel)), {
       target: { value: "  Ada  " },
     });
     fireEvent.click(screen.getByRole("button", { name: copy.player.joinTitle }));

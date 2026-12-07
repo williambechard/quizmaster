@@ -1,0 +1,97 @@
+@use "tokens" as *;
+
+// The fireworks layer sits above the projector backdrop and below the stage (the stage comes later in
+// the DOM and is positioned), so the standings always draw on top of it.
+.ui-fireworks {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  &__burst {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  // A brief bright flash at the centre of the burst. It is centred on the burst by its transform.
+  &__flash {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: $size-firework-flash;
+    height: $size-firework-flash;
+    border-radius: $radius-pill;
+    background: var(--firework-color);
+    animation: ui-firework-flash 0.5s ease-out forwards;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
+  // One spark. It flies out along its own direction (--dx, --dy) and fades.
+  &__spark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: $size-firework-spark;
+    height: $size-firework-spark;
+    border-radius: $radius-pill;
+    background: var(--firework-color);
+    box-shadow: 0 0 $size-firework-spark var(--firework-color);
+    animation: ui-firework-spark 1.4s ease-out forwards;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
+  &__burst--tone-0 {
+    --firework-color: #{$color-accent-red};
+  }
+
+  &__burst--tone-1 {
+    --firework-color: #{$color-accent-amber};
+  }
+
+  &__burst--tone-2 {
+    --firework-color: #{$color-team-4};
+  }
+
+  &__burst--tone-3 {
+    --firework-color: #{$color-neutral-0};
+  }
+
+  &__burst--tone-4 {
+    --firework-color: #{$color-team-3};
+  }
+
+  &__burst--tone-5 {
+    --firework-color: #{$color-team-8};
+  }
+}
+
+@keyframes ui-firework-flash {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(6);
+  }
+}
+
+@keyframes ui-firework-spark {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)));
+  }
+}

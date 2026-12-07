@@ -44,7 +44,12 @@ export function JoinScreen({ initialCode, notice = null, onJoin }: JoinScreenPro
           />
         </label>
         <label className="join-screen__label">
-          {copy.player.nameLabel}
+          {copy.player.nameLabel}{" "}
+          <span className="join-screen__name-note">
+            <span className="join-screen__name-warning">{copy.player.nameNoteWarning}</span>
+            {" - "}
+            <span className="join-screen__name-reason">{copy.player.nameNoteReason}</span>
+          </span>
           <input
             className="join-screen__input"
             name="displayName"

@@ -21,10 +21,22 @@ describe("EndScreen", () => {
     expect(screen.getByText(/120/)).toBeInTheDocument();
   });
 
-  it("returns to the room code screen from the button", () => {
+  it("asks for confirmation before returning to the room code, and leaves only when confirmed", () => {
     const onLeave = vi.fn();
     render(<EndScreen ended={ended} teamId={1} playerTotal={120} onLeave={onLeave} />);
     fireEvent.click(screen.getByRole("button", { name: copy.game.backToJoin }));
+    expect(onLeave).not.toHaveBeenCalled();
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: copy.game.leaveConfirm }));
     expect(onLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays in the game when the player cancels", () => {
+    const onLeave = vi.fn();
+    render(<EndScreen ended={ended} teamId={1} playerTotal={120} onLeave={onLeave} />);
+    fireEvent.click(screen.getByRole("button", { name: copy.game.backToJoin }));
+    fireEvent.click(screen.getByRole("button", { name: copy.game.leaveCancel }));
+    expect(onLeave).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 });

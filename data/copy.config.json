@@ -6,7 +6,9 @@
   "player": {
     "joinTitle": "Join the quiz",
     "roomCodeLabel": "Room code",
-    "nameLabel": "Your name",
+    "nameLabel": "First and Last Name",
+    "nameNoteWarning": "*visible to all",
+    "nameNoteReason": "use real name to claim prize(s)",
     "errors": {
       "join_refused": "We could not join that room. Check the code and try again.",
       "room_full": "This game is full.",
@@ -103,6 +105,10 @@
     "nextRound": "Next question coming up...",
     "endTitle": "Game over",
     "backToJoin": "Back to room code",
+    "leaveConfirmTitle": "Leave this room?",
+    "leaveConfirmBody": "Are you sure you want to return to the starting room? If the host decides to start a new session with the current players, leaving now means you will have to re-enter the room code and re-join. Please be sure you want to leave. Otherwise, press Cancel.",
+    "leaveCancel": "Cancel",
+    "leaveConfirm": "Ok I want to Quit!",
     "lockedIn": "Locked in",
     "teamReveal": "You are on",
     "multiplierReset": "reset",

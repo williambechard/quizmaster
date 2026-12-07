@@ -1,7 +1,7 @@
 // Room lifecycle and lobby rules (design/06_rooms_and_joining.md). Pure in-memory state,
 // with the clock and join log injected so every rule can be tested with a fake clock.
 import { randomUUID } from "node:crypto";
-import type { QuestionSet, RoomState, TeamView } from "@quiz/shared";
+import type { QuestionSet, RoomSettings, RoomState, TeamView } from "@quiz/shared";
 import type { AppConfig } from "../../config/loadConfig";
 import { staticQuestionSets, type QuestionSetSource } from "../../data/questionSetCache";
 import type { GameRow } from "../../data/persistence";
@@ -78,7 +78,8 @@ export type RemoveResult =
     };
 
 export type ResetResult =
-  { ok: true } | { ok: false; error: "forbidden" | "not_found" | "not_started" };
+  | { ok: true }
+  | { ok: false; error: "forbidden" | "not_found" | "not_started" | "unknown_question_set" };
 
 export interface SweepResult {
   closed: RoomState[];
@@ -115,8 +116,8 @@ export interface RoomService {
   touchHost(socketId: string): void;
   startRoom(roomCode: string, hostToken: string): HostResult;
   removeSeat(roomCode: string, hostToken: string, playerId: string): RemoveResult;
-  /** Puts a started room back in the lobby with the same code and seats. */
-  resetRoom(roomCode: string, hostToken: string): ResetResult;
+  /** Puts a started room back in the lobby with the same code and seats, and the new settings. */
+  resetRoom(roomCode: string, hostToken: string, settings: RoomSettings): ResetResult;
   detachSocket(socketId: string): string[];
   snapshot(roomCode: string): RoomState | null;
   sweep(): SweepResult;
@@ -213,6 +214,7 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
       phase,
       version: room.version,
       maxPlayers: rules.maxPlayersPerRoom,
+      settings: { ...room.settings },
       teams: teamsFor(room),
       players: room.seats.map((seat) => ({
         id: seat.id,
@@ -463,7 +465,7 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
       return { ok: true, removedSocketId: seat.socketId };
     },
 
-    resetRoom(roomCode, hostToken) {
+    resetRoom(roomCode, hostToken, settings) {
       const room = findRoom(roomCode);
       if (!room) {
         return { ok: false, error: "not_found" };
@@ -474,9 +476,17 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
       if (room.phase !== "started") {
         return { ok: false, error: "not_started" };
       }
+      if (!questionSets.get(settings.setId)) {
+        return { ok: false, error: "unknown_question_set" };
+      }
+      room.settings = { ...settings };
       room.phase = "lobby";
       room.version += 1;
-      logAudit("game.reset", room.code, { players: String(room.seats.length) });
+      logAudit("game.reset", room.code, {
+        players: String(room.seats.length),
+        setId: settings.setId,
+        rounds: String(settings.rounds),
+      });
       return { ok: true };
     },
 

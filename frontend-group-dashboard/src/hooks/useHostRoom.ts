@@ -7,6 +7,7 @@ import {
   type BonusAnnouncement,
   type GameEnded,
   type RevealView,
+  type RoomSettings,
   type RoomState,
   type RoundView,
 } from "@quiz/shared";
@@ -24,8 +25,8 @@ export interface HostRoom {
   start(): Promise<string | null>;
   removeSeat(playerId: string): Promise<string | null>;
   control(event: "next" | "pause" | "resume" | "end"): Promise<string | null>;
-  /** Puts the ended game's room back in the lobby with the same players and code. */
-  resetGame(): Promise<string | null>;
+  /** Puts the ended game's room back in the lobby with the same players and code, using new settings. */
+  resetGame(settings: RoomSettings): Promise<string | null>;
 }
 
 type Ack = { ok: boolean; error?: string };
@@ -114,9 +115,9 @@ export function useHostRoom(roomCode: string, hostToken: string | null): HostRoo
     return response.ok ? null : (response.error ?? "unknown");
   }
 
-  async function resetGame(): Promise<string | null> {
+  async function resetGame(settings: RoomSettings): Promise<string | null> {
     if (!socket) return "not_connected";
-    const response = await ask(socket, CLIENT_EVENTS.hostReset, { roomCode });
+    const response = await ask(socket, CLIENT_EVENTS.hostReset, { roomCode, ...settings });
     return response.ok ? null : (response.error ?? "unknown");
   }
 

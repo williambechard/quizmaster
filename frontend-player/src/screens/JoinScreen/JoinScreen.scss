@@ -53,4 +53,13 @@
     color: $color-danger;
     margin: 0;
   }
+
+  &__name-warning {
+    color: $color-accent-red;
+    font-weight: $font-weight-bold;
+  }
+
+  &__name-reason {
+    color: $color-accent-amber;
+  }
 }

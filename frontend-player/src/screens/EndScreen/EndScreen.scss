@@ -83,4 +83,71 @@
     color: $color-text-on-brand;
     box-shadow: $shadow-md;
   }
+
+  // Full-screen cover behind the confirmation dialog.
+  &__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: $z-modal;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: $space-4;
+    box-sizing: border-box;
+    background: $color-scrim;
+  }
+
+  &__dialog {
+    box-sizing: border-box;
+    max-width: 32rem;
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    padding: $space-6;
+    border-radius: $radius-lg;
+    background: $color-neutral-700;
+    color: $color-neutral-0;
+    box-shadow: $shadow-md;
+    text-align: left;
+  }
+
+  &__dialog-title {
+    margin: 0;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+  }
+
+  &__dialog-body {
+    margin: 0;
+    font-size: $font-size-md;
+    line-height: $line-height-tight;
+  }
+
+  &__dialog-actions {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+  }
+
+  &__dialog-cancel,
+  &__dialog-confirm {
+    min-height: 3.5rem;
+    padding: $space-3 $space-6;
+    font-size: $font-size-md;
+    font-weight: $font-weight-bold;
+    border-radius: $radius-pill;
+    border: 2px solid $color-brand-primary;
+    cursor: pointer;
+  }
+
+  &__dialog-cancel {
+    background: $color-neutral-0;
+    color: $color-neutral-900;
+    border-color: $color-neutral-0;
+  }
+
+  &__dialog-confirm {
+    background: $color-brand-primary;
+    color: $color-text-on-brand;
+  }
 }

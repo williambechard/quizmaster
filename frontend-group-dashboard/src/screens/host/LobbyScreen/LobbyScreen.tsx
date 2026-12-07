@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, Space, Typography } from "antd";
+import { Alert, Button, Form, InputNumber, Select, Space, Typography } from "antd";
+import type { RoomSettings } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
 import { useHostRoom } from "../../../hooks/useHostRoom";
 import { UIPlayerRow } from "../../../components/molecules/UIPlayerRow/UIPlayerRow";
 import { UIRoomCodeCard } from "../../../components/molecules/UIRoomCodeCard/UIRoomCodeCard";
 import { UIHostControls } from "../../../components/molecules/UIHostControls/UIHostControls";
-import { joinUrl, projectorUrl } from "../../../services/roomApi";
+import {
+  joinUrl,
+  listQuestionSets,
+  projectorUrl,
+  type QuestionSetSummary,
+} from "../../../services/roomApi";
 import { onReady, sendHello } from "../../../lib/projectorSignal";
 import { useFeedback } from "../../../hooks/useFeedback";
 import "./LobbyScreen.scss";
@@ -34,6 +40,17 @@ export function LobbyScreen({ roomCode, hostToken, onNewRoom }: LobbyScreenProps
   // A projector on another device cannot signal this window, so the host may start without it.
   const [startAnyway, setStartAnyway] = useState(false);
   const started = room?.phase === "started";
+  // Question sets for the game-over form. The form starts from the room's current settings.
+  const [sets, setSets] = useState<QuestionSetSummary[]>([]);
+  const [nextSettings, setNextSettings] = useState<RoomSettings | null>(null);
+  const currentSettings: RoomSettings | null = nextSettings ?? room?.settings ?? null;
+  const gameEnded = host.ended !== null;
+
+  useEffect(() => {
+    if (gameEnded) {
+      void listQuestionSets().then(setSets);
+    }
+  }, [gameEnded]);
 
   // If the projector window was closed, it is no longer open or ready.
   useEffect(() => {
@@ -120,13 +137,22 @@ export function LobbyScreen({ roomCode, hostToken, onNewRoom }: LobbyScreenProps
     }
   }
 
-  // After a game ends, the same players can play again in this room, or the host can make a new room.
+  // After a game ends, the same players can play again in this room with new settings, or the host
+  // can make a new room.
   async function handlePlayAgain() {
-    const error = await host.resetGame();
+    if (!currentSettings) return;
+    const error = await host.resetGame(currentSettings);
     if (error) {
       feedback.notify("error", `${copy.host.actionFailed}: ${error}`);
     } else {
+      setNextSettings(null);
       feedback.notify("success", copy.host.playAgainDone);
+    }
+  }
+
+  function changeNextSettings(patch: Partial<RoomSettings>) {
+    if (currentSettings) {
+      setNextSettings({ ...currentSettings, ...patch });
     }
   }
 
@@ -154,8 +180,47 @@ export function LobbyScreen({ roomCode, hostToken, onNewRoom }: LobbyScreenProps
       {started && host.ended ? (
         <section className="lobby-screen__game">
           <Typography.Paragraph type="secondary">{copy.host.gameOverNote}</Typography.Paragraph>
+          {currentSettings ? (
+            <Form layout="inline" className="lobby-screen__next-game">
+              <Form.Item label={copy.host.chooseSet}>
+                <Select
+                  aria-label={copy.host.chooseSet}
+                  value={currentSettings.setId}
+                  onChange={(value: string) => changeNextSettings({ setId: value })}
+                  options={sets.map((set) => ({
+                    value: set.id,
+                    label: `${set.title} (${set.questionCount})`,
+                  }))}
+                  className="lobby-screen__set-select"
+                />
+              </Form.Item>
+              <Form.Item label={copy.host.roundsLabel}>
+                <InputNumber
+                  aria-label={copy.host.roundsLabel}
+                  min={1}
+                  max={50}
+                  value={currentSettings.rounds}
+                  onChange={(value) => changeNextSettings({ rounds: value ?? 1 })}
+                />
+              </Form.Item>
+              <Form.Item label={copy.host.timeLabel}>
+                <InputNumber
+                  aria-label={copy.host.timeLabel}
+                  min={5}
+                  max={120}
+                  value={currentSettings.timeLimitSeconds}
+                  onChange={(value) => changeNextSettings({ timeLimitSeconds: value ?? 5 })}
+                />
+              </Form.Item>
+            </Form>
+          ) : null}
           <Space wrap>
-            <Button type="primary" size="large" onClick={() => void handlePlayAgain()}>
+            <Button
+              type="primary"
+              size="large"
+              disabled={!currentSettings}
+              onClick={() => void handlePlayAgain()}
+            >
               {copy.host.playAgainButton}
             </Button>
             <Button size="large" onClick={() => onNewRoom?.()}>

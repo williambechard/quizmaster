@@ -23,6 +23,10 @@
       "file": "/audio/sfx/correct-472358.mp3",
       "volume": 0.8
     },
+    "firework": {
+      "file": "/audio/sfx/firework.mp3",
+      "volume": 0.7
+    },
     "type": {
       "file": "/audio/sfx/type-229861.mp3",
       "volume": 0.2

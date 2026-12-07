@@ -42,6 +42,12 @@ export const startPayloadSchema = z.strictObject({
   roomCode: roomCodeSchema,
 });
 
+/** Host reset: the room goes back to the lobby with new settings (same rules as room creation). */
+export const resetPayloadSchema = z.strictObject({
+  roomCode: roomCodeSchema,
+  ...createRoomBodySchema.shape,
+});
+
 export const removeSeatPayloadSchema = z.strictObject({
   roomCode: roomCodeSchema,
   playerId: z.uuid(),

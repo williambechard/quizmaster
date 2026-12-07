@@ -33,6 +33,15 @@
     justify-content: flex-end;
     gap: $space-2;
   }
+
+  &__next-game {
+    flex-wrap: wrap;
+    row-gap: $space-2;
+  }
+
+  &__set-select {
+    min-width: 16rem;
+  }
 }
 
 // Stack the code card above the list on narrow screens.

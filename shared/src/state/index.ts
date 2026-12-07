@@ -19,6 +19,13 @@ export interface TeamView {
   memberCount: number;
 }
 
+/** The game settings a room plays with. The host can change them when a game is reset. */
+export interface RoomSettings {
+  rounds: number;
+  timeLimitSeconds: number;
+  setId: string;
+}
+
 export interface RoomState {
   roomCode: string;
   phase: RoomPhase;
@@ -26,6 +33,8 @@ export interface RoomState {
   maxPlayers: number;
   teams: TeamView[];
   players: PlayerView[];
+  /** The server always sends this. It is optional so test fixtures can leave it out. */
+  settings?: RoomSettings;
 }
 
 export type QuestionKind = "true_false" | "multiple_choice" | "numeric";

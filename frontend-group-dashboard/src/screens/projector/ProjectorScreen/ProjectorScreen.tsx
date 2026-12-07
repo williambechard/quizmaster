@@ -5,6 +5,7 @@ import copy from "@quiz/data/copy.config.json";
 import { useHostRoom } from "../../../hooks/useHostRoom";
 import { UIBonusBanner } from "../../../components/organisms/UIBonusBanner/UIBonusBanner";
 import { UIFinalBoard } from "../../../components/organisms/UIFinalBoard/UIFinalBoard";
+import { UIFireworks } from "../../../components/organisms/UIFireworks/UIFireworks";
 import { UICelebration, UISoundToggle } from "@quiz/ui";
 import { UIProjectorBackground } from "../../../components/organisms/UIProjectorBackground/UIProjectorBackground";
 import {
@@ -174,6 +175,7 @@ export function ProjectorScreen({ roomCode, hostToken }: ProjectorScreenProps) {
     <>
       <UIProjectorBackground step={round?.deadlineMs ?? 0} />
       <main className="projector-screen">
+        {host.ended ? <UIFireworks /> : null}
         <div className="projector-stage" ref={screenRef} style={stageFit}>
           <div className="projector-content">
             {" "}
