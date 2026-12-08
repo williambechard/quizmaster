@@ -1,5 +1,5 @@
 import "@quiz/ui/styles";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { CSSProperties } from "react";
 import type { RoundView } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
@@ -17,6 +17,25 @@ function entranceDelayMs(style: CSSProperties | undefined): number {
 export interface QuestionScreenProps {
   round: RoundView;
   onAnswer: (value: string | number) => Promise<string | null>;
+}
+
+/** Question text size, in rem: the normal size, the smallest it may shrink to, and each step down. */
+const QUESTION_MAX_REM = 1.5;
+const QUESTION_MIN_REM = 1;
+const QUESTION_STEP_REM = 0.0625;
+
+/**
+ * Shrinks the question text step by step until the whole question fits on the screen without
+ * scrolling, so the answers never sit below the fold. Long questions get smaller text, and the
+ * smallest size is the limit.
+ */
+function fitQuestionText(text: HTMLElement): void {
+  let size = QUESTION_MAX_REM;
+  text.style.fontSize = `${size}rem`;
+  while (document.documentElement.scrollHeight > window.innerHeight && size > QUESTION_MIN_REM) {
+    size = Math.max(QUESTION_MIN_REM, size - QUESTION_STEP_REM);
+    text.style.fontSize = `${size}rem`;
+  }
 }
 
 /** A padlock, drawn large over the chosen answer. */
@@ -51,6 +70,19 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
   }, [round.serverNowMs, round.deadlineMs]);
   const [numberText, setNumberText] = useState("");
   const closed = secondsLeft === 0 || round.paused || leadIn || answersOpenIn > 0 || locked;
+
+  // Refit the question whenever it changes, when the lead-in ends, and when the window resizes.
+  const questionRef = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const fit = () => {
+      if (questionRef.current) {
+        fitQuestionText(questionRef.current);
+      }
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [round.text, round.kind, leadIn]);
 
   async function submit(value: string | number, tappedAt: number) {
     // The tap time (from the tap event), on the server's clock, before the server replies.
@@ -137,7 +169,9 @@ export function QuestionScreen({ round, onAnswer }: QuestionScreenProps) {
           <span className="question-screen__timer-label">{copy.game.paused}</span>
         ) : null}
       </div>
-      <h1 className="question-screen__text">{round.text}</h1>
+      <h1 className="question-screen__text" ref={questionRef}>
+        {round.text}
+      </h1>
 
       {round.kind === "numeric" ? (
         <form

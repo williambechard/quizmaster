@@ -87,6 +87,7 @@ export const ACK_ERRORS = [
   "already_answered",
   "not_in_game",
   "unknown_question_set",
+  "too_many_rounds",
   "not_running",
 ] as const;
 

@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { CSSProperties } from "react";
 import type { BonusAnnouncement, RevealView } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
@@ -15,6 +22,7 @@ import {
 import { UIQuestionPanel } from "../../../components/organisms/UIQuestionPanel/UIQuestionPanel";
 import { UITeamBars } from "../../../components/organisms/UITeamBars/UITeamBars";
 import { measureFlights } from "../../../lib/revealFlights";
+import { fitProjectorQuestion } from "../../../lib/projectorFit";
 import { projectorAudio } from "../../../lib/audio";
 import { useRevealSequence } from "../../../lib/revealSequence";
 import { onHello, sendReady } from "../../../lib/projectorSignal";
@@ -79,6 +87,13 @@ export function ProjectorScreen({ roomCode, hostToken }: ProjectorScreenProps) {
     null,
   );
   const stageFit = useStageFit();
+  // Shrink a long question so the team bars stay on screen. Runs after each render, since the
+  // question, the reveal, and the final board all change the height of the content.
+  useLayoutEffect(() => {
+    if (screenRef.current) {
+      fitProjectorQuestion(screenRef.current);
+    }
+  });
   // A new bonus event opens the banner. Only the dismissed event stays closed.
   const takeover = host.bonus && host.bonus !== dismissedBonus ? host.bonus : null;
   const dismissBonus = useCallback(() => setDismissedBonus(host.bonus), [host.bonus]);

@@ -75,6 +75,7 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
   }
 
   function handleAdd(): string {
+    feedback.notify("info", "Question added. Save the set to keep it.");
     const question = newQuestion("true_false");
     setQuestions((current) => [...current, question]);
     setScope((current) => (current ? new Set([...current, question.id]) : current));
@@ -82,6 +83,7 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
   }
 
   function handleRemove(id: string) {
+    feedback.notify("info", "Question removed. Save the set to keep the change.");
     setQuestions((current) => current.filter((question) => question.id !== id));
     setScope((current) => {
       if (!current) return current;
@@ -104,6 +106,7 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
       feedback.notify("warning", "Fix the problems above before saving.");
       return;
     }
+    feedback.notify("info", "Saving…");
     const error = await saveSet(setId, title.trim(), questions);
     if (error) {
       feedback.notify("error", `Not saved: ${error}`);
@@ -117,6 +120,7 @@ export function SetEditorScreen({ setId, userId, role }: SetEditorScreenProps) {
       feedback.notify("warning", "A set needs at least one question before it can be published.");
       return;
     }
+    feedback.notify("info", publish ? "Publishing…" : "Unpublishing…");
     const error = await setPublished(setId, publish);
     if (error) {
       feedback.notify("error", `Not changed: ${error}`);

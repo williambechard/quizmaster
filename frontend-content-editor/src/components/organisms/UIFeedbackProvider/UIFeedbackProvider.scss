@@ -1,1 +1,14 @@
-// No styles: notices use antd's message component, themed through the bridge.
+@use "tokens" as *;
+
+// Notices use antd's message component, themed through the bridge. Info notices are light grey, so
+// they read as neutral progress rather than a success or a failure.
+.ui-feedback--info {
+  .ant-message-notice-content {
+    background: $color-neutral-400;
+    color: $color-neutral-900;
+  }
+
+  .anticon {
+    color: $color-neutral-700;
+  }
+}

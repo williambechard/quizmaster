@@ -19,6 +19,7 @@ export function UIAddEditorForm({ onAdd }: UIAddEditorFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    feedback.notify("info", "Adding editor…");
     const error = await onAdd(email.trim(), role);
     if (error) {
       feedback.notify("error", `Not added: ${error}`);

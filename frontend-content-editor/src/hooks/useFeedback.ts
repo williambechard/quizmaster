@@ -3,7 +3,7 @@
 // nothing, so screens and tests run without one.
 import { createContext, useContext } from "react";
 
-export type FeedbackKind = "success" | "error" | "warning";
+export type FeedbackKind = "success" | "error" | "warning" | "info";
 
 export interface Feedback {
   notify: (kind: FeedbackKind, text: string) => void;

@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import copy from "@quiz/data/copy.config.json";
 import { App } from "./App";
 
-vi.mock("../services/roomApi", () => ({
+vi.mock("../services/roomApi", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../services/roomApi")>()),
   createRoom: vi.fn(),
   listQuestionSets: () => Promise.resolve([]),
 }));

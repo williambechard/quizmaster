@@ -38,6 +38,7 @@ export function SetsScreen({ userId, role }: SetsScreenProps) {
   }));
 
   async function handleCreate(slug: string, title: string): Promise<string | null> {
+    feedback.notify("info", "Creating set…");
     const result = await createSet(slug, title, userId);
     if ("error" in result) {
       return result.error;

@@ -35,6 +35,7 @@ export function CsvImportScreen({ userId, role }: CsvImportScreenProps) {
 
   async function handleImport() {
     if (!result) return;
+    feedback.notify("info", "Importing…");
     const outcome = await importQuestionSet(
       slug,
       result.title ?? slug,

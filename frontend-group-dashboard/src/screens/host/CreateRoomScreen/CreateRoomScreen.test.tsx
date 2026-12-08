@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { CreateRoomScreen } from "./CreateRoomScreen";
 
 const createRoomMock = vi.fn();
-vi.mock("../../../services/roomApi", () => ({
+vi.mock("../../../services/roomApi", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../services/roomApi")>()),
   createRoom: (...args: unknown[]) => createRoomMock(...args),
   listQuestionSets: () =>
     Promise.resolve([{ id: "sample-question-set", title: "Sample", questionCount: 13 }]),

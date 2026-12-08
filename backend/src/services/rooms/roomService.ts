@@ -49,7 +49,12 @@ export type CreateRoomResult =
   | { ok: true; roomCode: string; hostToken: string }
   | {
       ok: false;
-      error: "room_creation_disabled" | "rate_limited" | "too_many_rooms" | "unknown_question_set";
+      error:
+        | "room_creation_disabled"
+        | "rate_limited"
+        | "too_many_rooms"
+        | "unknown_question_set"
+        | "too_many_rounds";
     };
 
 export type JoinResult =
@@ -79,7 +84,10 @@ export type RemoveResult =
 
 export type ResetResult =
   | { ok: true }
-  | { ok: false; error: "forbidden" | "not_found" | "not_started" | "unknown_question_set" };
+  | {
+      ok: false;
+      error: "forbidden" | "not_found" | "not_started" | "unknown_question_set" | "too_many_rounds";
+    };
 
 export interface SweepResult {
   closed: RoomState[];
@@ -272,8 +280,13 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
       if (createLimiter.isLimited(clientIp)) {
         return { ok: false, error: "rate_limited" };
       }
-      if (!questionSets.get(setId)) {
+      const set = questionSets.get(setId);
+      if (!set) {
         return { ok: false, error: "unknown_question_set" };
+      }
+      // A game can't have more rounds than the set has questions.
+      if (rounds > set.questions.length) {
+        return { ok: false, error: "too_many_rounds" };
       }
       if (openRoomCount() >= limits.maxActiveRooms) {
         return { ok: false, error: "too_many_rooms" };
@@ -476,8 +489,12 @@ export function createRoomService(deps: RoomServiceDeps): RoomService {
       if (room.phase !== "started") {
         return { ok: false, error: "not_started" };
       }
-      if (!questionSets.get(settings.setId)) {
+      const set = questionSets.get(settings.setId);
+      if (!set) {
         return { ok: false, error: "unknown_question_set" };
+      }
+      if (settings.rounds > set.questions.length) {
+        return { ok: false, error: "too_many_rounds" };
       }
       room.settings = { ...settings };
       room.phase = "lobby";

@@ -35,6 +35,17 @@
     color: $color-neutral-0;
   }
 
+  // When the question is too long even at its smallest size, the team bars move to the bottom edge
+  // and sit over the answers. The scrim keeps them readable on top of the answer buttons.
+  .projector-stage--teams-overlay .ui-team-bars {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: $z-overlay;
+    background: $color-scrim;
+  }
+
   // The sound button sits over the backdrop, so a 1px white outline keeps it visible on any colour.
   .ui-sound-toggle {
     border: 1px solid #fff;

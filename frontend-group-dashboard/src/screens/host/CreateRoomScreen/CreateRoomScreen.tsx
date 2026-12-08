@@ -4,6 +4,7 @@ import copy from "@quiz/data/copy.config.json";
 import {
   createRoom,
   listQuestionSets,
+  maxRoundsFor,
   type CreatedRoom,
   type QuestionSetSummary,
 } from "../../../services/roomApi";
@@ -18,6 +19,9 @@ export function CreateRoomScreen({ onCreated }: CreateRoomScreenProps) {
   const [timeLimitSeconds, setTimeLimitSeconds] = useState(20);
   const [sets, setSets] = useState<QuestionSetSummary[]>([]);
   const [setId, setSetId] = useState("");
+  const maxRounds = maxRoundsFor(sets, setId);
+  // Rounds can't exceed the chosen set's question count, so the value shown is the one submitted.
+  const roundsValue = Math.min(rounds, maxRounds);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -30,7 +34,7 @@ export function CreateRoomScreen({ onCreated }: CreateRoomScreenProps) {
 
   async function handleSubmit() {
     setSubmitting(true);
-    const outcome = await createRoom(rounds, timeLimitSeconds, setId);
+    const outcome = await createRoom(roundsValue, timeLimitSeconds, setId);
     setSubmitting(false);
     if (outcome.ok) {
       onCreated(outcome.room);
@@ -61,8 +65,8 @@ export function CreateRoomScreen({ onCreated }: CreateRoomScreenProps) {
             <InputNumber
               aria-label={copy.host.roundsLabel}
               min={1}
-              max={50}
-              value={rounds}
+              max={maxRounds}
+              value={roundsValue}
               onChange={(value) => setRounds(value ?? 1)}
               className="create-room-screen__number"
             />

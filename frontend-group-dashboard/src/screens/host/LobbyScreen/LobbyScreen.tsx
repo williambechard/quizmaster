@@ -9,6 +9,7 @@ import { UIHostControls } from "../../../components/molecules/UIHostControls/UIH
 import {
   joinUrl,
   listQuestionSets,
+  maxRoundsFor,
   projectorUrl,
   type QuestionSetSummary,
 } from "../../../services/roomApi";
@@ -44,6 +45,11 @@ export function LobbyScreen({ roomCode, hostToken, onNewRoom }: LobbyScreenProps
   const [sets, setSets] = useState<QuestionSetSummary[]>([]);
   const [nextSettings, setNextSettings] = useState<RoomSettings | null>(null);
   const currentSettings: RoomSettings | null = nextSettings ?? room?.settings ?? null;
+  // Rounds can't exceed the chosen set's question count. The settings that get submitted use the cap.
+  const maxRounds = maxRoundsFor(sets, currentSettings?.setId ?? "");
+  const readySettings: RoomSettings | null = currentSettings
+    ? { ...currentSettings, rounds: Math.min(currentSettings.rounds, maxRounds) }
+    : null;
   const gameEnded = host.ended !== null;
 
   useEffect(() => {
@@ -140,8 +146,8 @@ export function LobbyScreen({ roomCode, hostToken, onNewRoom }: LobbyScreenProps
   // After a game ends, the same players can play again in this room with new settings, or the host
   // can make a new room.
   async function handlePlayAgain() {
-    if (!currentSettings) return;
-    const error = await host.resetGame(currentSettings);
+    if (!readySettings) return;
+    const error = await host.resetGame(readySettings);
     if (error) {
       feedback.notify("error", `${copy.host.actionFailed}: ${error}`);
     } else {
@@ -198,8 +204,8 @@ export function LobbyScreen({ roomCode, hostToken, onNewRoom }: LobbyScreenProps
                 <InputNumber
                   aria-label={copy.host.roundsLabel}
                   min={1}
-                  max={50}
-                  value={currentSettings.rounds}
+                  max={maxRounds}
+                  value={readySettings?.rounds ?? 1}
                   onChange={(value) => changeNextSettings({ rounds: value ?? 1 })}
                 />
               </Form.Item>

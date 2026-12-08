@@ -12,6 +12,7 @@ function statusFor(error: string): number {
     case "rate_limited":
       return 429;
     case "unknown_question_set":
+    case "too_many_rounds":
       return 400;
     default:
       return 409;

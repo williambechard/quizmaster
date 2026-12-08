@@ -21,7 +21,7 @@ function Bridge({ children }: { children: ReactNode }) {
   const value = useMemo<Feedback>(
     () => ({
       notify: (kind: FeedbackKind, text: string) => {
-        void message[kind](text);
+        void message[kind]({ content: text, className: `ui-feedback ui-feedback--${kind}` });
       },
     }),
     [message],

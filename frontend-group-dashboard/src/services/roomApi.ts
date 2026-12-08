@@ -18,6 +18,14 @@ export async function listQuestionSets(): Promise<QuestionSetSummary[]> {
   return response.ok ? ((await response.json()) as QuestionSetSummary[]) : [];
 }
 
+/** The most rounds a game can have: the set's question count, and never more than the form allows. */
+export const MAX_ROUNDS = 50;
+
+export function maxRoundsFor(sets: QuestionSetSummary[], setId: string): number {
+  const count = sets.find((set) => set.id === setId)?.questionCount;
+  return count === undefined ? MAX_ROUNDS : Math.min(MAX_ROUNDS, Math.max(1, count));
+}
+
 export async function createRoom(
   rounds: number,
   timeLimitSeconds: number,

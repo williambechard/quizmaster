@@ -26,6 +26,7 @@ export function EditorsScreen() {
   }
 
   async function change(id: string, next: { role?: EditorRoleValue; isActive?: boolean }) {
+    feedback.notify("info", "Updating editor…");
     const error = await updateEditor(id, next);
     if (error) {
       feedback.notify("error", `Not changed: ${error}`);
