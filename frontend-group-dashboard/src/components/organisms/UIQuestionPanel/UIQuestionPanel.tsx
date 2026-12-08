@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { RevealView, RoundView } from "@quiz/shared";
 import copy from "@quiz/data/copy.config.json";
 import { TimerDisk, useEntrance, useRoundClock, useSecondsUntil } from "@quiz/ui";
 import { projectorAudio } from "../../../lib/audio";
+import { fitProjectorQuestion } from "../../../lib/projectorFit";
 import { UIAnswerOption } from "../../molecules/UIAnswerOption/UIAnswerOption";
 import "./UIQuestionPanel.scss";
 
@@ -66,6 +67,7 @@ export function UIQuestionPanel({
   flashIndex = null,
 }: UIQuestionPanelProps) {
   const { secondsLeft, fraction } = useRoundClock(round);
+  const panelRef = useRef<HTMLElement>(null);
   const hasReveal = reveal !== null;
   const typed = useTypedCount(round);
   const typedDone = hasReveal || typed >= round.text.length;
@@ -120,6 +122,15 @@ export function UIQuestionPanel({
     }
   }, [shownSeconds, timerShowing]);
 
+  // This panel re-renders as the question types out, and the parent does not, so the question is
+  // refitted here too. Otherwise a question would keep the size it had while it was still short.
+  useLayoutEffect(() => {
+    const stage = panelRef.current?.closest<HTMLElement>(".projector-stage");
+    if (stage) {
+      fitProjectorQuestion(stage);
+    }
+  }, [typed, hasReveal, landed, reveal, round.text, round.options, leadIn]);
+
   if (leadIn) {
     // Before the first question: only the "get ready" label and the countdown.
     return (
@@ -130,7 +141,7 @@ export function UIQuestionPanel({
     );
   }
   return (
-    <section className="ui-question-panel">
+    <section className="ui-question-panel" ref={panelRef}>
       <p className="ui-question-panel__progress">
         {round.roundNumber} / {round.totalRounds}
       </p>
