@@ -26,6 +26,8 @@ import { fitProjectorQuestion } from "../../../lib/projectorFit";
 import { projectorAudio } from "../../../lib/audio";
 import { useRevealSequence } from "../../../lib/revealSequence";
 import { onHello, sendReady } from "../../../lib/projectorSignal";
+import { joinUrl, playerAppUrl } from "../../../services/roomApi";
+import { UIRoomCodeCard } from "../../../components/molecules/UIRoomCodeCard/UIRoomCodeCard";
 import "./ProjectorScreen.scss";
 
 /** Matches -tally in ui/src/styles/tokens/_motion.scss. The bonus banner waits for the tally. */
@@ -247,7 +249,18 @@ export function ProjectorScreen({ roomCode, hostToken }: ProjectorScreenProps) {
               </>
             ) : (
               <>
-                <p className="projector-screen__waiting">{copy.projector.waitingForStart}</p>
+                <p className="projector-screen__waiting projector-screen__waiting--lobby">
+                  {copy.projector.waitingForStart}
+                </p>
+                <div className="projector-screen__lobby">
+                  <UIRoomCodeCard
+                    roomCode={roomCode}
+                    joinUrl={joinUrl(`/join/${roomCode}`)}
+                    variant="projector"
+                    playerAppUrl={playerAppUrl()}
+                    playerCount={host.room?.players.length ?? 0}
+                  />
+                </div>
                 {soundOn ? null : (
                   <button
                     type="button"

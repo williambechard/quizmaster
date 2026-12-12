@@ -35,6 +35,11 @@
     color: $color-neutral-0;
   }
 
+  // The lobby's "host will start" message, in bright blue to match the green and amber on the join card.
+  &__waiting--lobby {
+    color: $color-accent-blue;
+  }
+
   // When the question is too long even at its smallest size, the team bars move to the bottom edge
   // and sit over the answers. The scrim keeps them readable on top of the answer buttons.
   .projector-stage--teams-overlay .ui-team-bars {
@@ -49,6 +54,15 @@
   // The sound button sits over the backdrop, so a 1px white outline keeps it visible on any colour.
   .ui-sound-toggle {
     border: 1px solid #fff;
+  }
+
+  // The room code and QR code fill the rest of the lobby screen below the waiting message.
+  &__lobby {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
   }
 
   &__sound {

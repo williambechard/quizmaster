@@ -20,4 +20,60 @@
     max-width: 100%;
     margin: 0 auto $space-4;
   }
+
+  // Projector: the code on the left and the QR code on the right, both sized for the big screen.
+  // Text takes the colour of the projector backdrop (white), not the Ant Design default.
+  &--projector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-12;
+    color: $color-neutral-0;
+
+    .ant-typography {
+      color: inherit;
+    }
+
+    .ui-room-code-card__details {
+      text-align: left;
+    }
+
+    .ui-room-code-card__label {
+      font-size: $font-size-projector-label;
+    }
+
+    .ui-room-code-card__code {
+      font-size: $font-size-room-code !important;
+      line-height: $line-height-tight;
+      white-space: nowrap;
+      color: $color-accent-green !important;
+    }
+
+    .ui-room-code-card__hint {
+      margin: 0;
+      font-size: $font-size-projector-text;
+    }
+
+    .ui-room-code-card__url {
+      display: block;
+      margin-top: $space-4;
+      font-size: $font-size-display;
+      font-weight: $font-weight-bold;
+      color: $color-accent-amber;
+      overflow-wrap: anywhere;
+    }
+
+    .ui-room-code-card__count {
+      margin: $space-4 0 0;
+      font-size: $font-size-projector-text;
+    }
+
+    .ui-room-code-card__qr {
+      flex: none;
+      width: 600px;
+      height: 600px;
+      max-width: none;
+      margin: 0;
+    }
+  }
 }

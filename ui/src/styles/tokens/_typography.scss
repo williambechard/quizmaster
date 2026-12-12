@@ -12,6 +12,11 @@ $font-size-md: 1rem;
 $font-size-lg: 1.25rem;
 $font-size-xl: 1.5rem;
 $font-size-display: 4.5rem;
+// The room code on the projector lobby screen, large enough to read from the back of the room.
+$font-size-room-code: 8rem;
+// Projector lobby text: the "Join with the room code" label, the instructions, and the player app URL.
+$font-size-projector-label: 3rem;
+$font-size-projector-text: 2.25rem;
 
 $font-weight-regular: 400;
 $font-weight-medium: 500;
